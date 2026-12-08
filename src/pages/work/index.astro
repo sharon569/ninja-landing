@@ -8,6 +8,7 @@ import ProofStat from '../../components/ui/ProofStat.astro';
 import CaseCard from '../../components/ui/CaseCard.astro';
 import PillarGlyph from '../../components/ui/PillarGlyph.astro';
 import CTABand from '../../components/ui/CTABand.astro';
+import HomeStickyCTA from '../../components/home/HomeStickyCTA.astro';
 import { caseList } from '../../data/cases';
 import { services, pillars, pillarOrder, type PillarKey } from '../../data/services';
 import { facts } from '../../data/brand-facts';
@@ -22,6 +23,7 @@ const wallFacts = [facts.clientsServed, facts.googleAdsAccounts, facts.smartLand
 <Layout
   title="עבודות: תיקי עבודה אמיתיים מישראל ומארה״ב | NINJA Digital"
   description="תיקי עבודה אמיתיים מישראל ומארה״ב: דפי נחיתה, Google Ads, SEO מקומי, חנויות אונליין, עוזרי AI ומערכות עסקיות. בכל תיק: האתגר, המהלך והמספרים."
+  hideFloatWA
 >
   <Fragment slot="head">
     <script type="application/ld+json" set:html={JSON.stringify({
@@ -115,6 +117,7 @@ const wallFacts = [facts.clientsServed, facts.googleAdsAccounts, facts.smartLand
     primary={{ href: '/contact', label: 'לשיחת היכרות' }}
     secondary={{ href: '/services', label: 'לכל השירותים' }}
   />
+  <HomeStickyCTA hero=".wk-hero" label="לשיחת היכרות" />
 </Layout>
 
 <script>

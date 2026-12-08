@@ -13,7 +13,9 @@
  * Every number comes from src/data/brand-facts.ts (beforeAfter / caseMetrics).
  * No money amounts, no client names.
  *
- * Motion: IntersectionObserver + CSS transitions on transform/opacity only —
+ * Motion: a rAF-throttled scroll read (the last step past the reading line
+ * wins, so fast jumps still land on "after") + CSS transitions on
+ * transform/opacity only —
  * no layout shift (scenes have fixed sizes, counters fixed widths).
  * Without JS the scenes render their final state. Under reduced motion the
  * states still change with the steps, but instantly.
@@ -246,25 +248,55 @@ const promoRatio = ba.coffeeShoppingDay.to / ba.coffeeShoppingDay.from;
 
   function setStep(ch: HTMLElement, step: number) {
     if (ch.dataset.step === String(step)) return;
+    const prev = parseInt(ch.dataset.step || '0', 10);
     ch.dataset.step = String(step);
     const final = parseInt(ch.dataset.final || '1', 10);
+    // The payoff: a blade sweeps the scene and the number flashes gold, once
+    // per arrival at the final step (pure CSS, skipped under reduced motion).
+    if (step >= final && prev > 0 && prev < final && !reduce) {
+      ch.classList.remove('is-landed');
+      void ch.offsetWidth;
+      ch.classList.add('is-landed');
+      window.setTimeout(() => ch.classList.remove('is-landed'), 1800);
+    }
     ch.querySelectorAll<HTMLElement>('.hp-step').forEach((s) => s.classList.toggle('is-on', s.dataset.step === String(step)));
     ch.querySelectorAll<HTMLElement>('[data-ba-from]').forEach((el) => runNumber(el, step >= final));
   }
 
-  if ('IntersectionObserver' in window) {
+  // Which step is active = the last step whose top has passed the reading
+  // line (mid-screen on desktop; below the sticky scene on phones). This is
+  // computed from positions on every scroll frame, so a fast jump (Space,
+  // PageDown, a fling) can never skip the payoff: once the "after" step has
+  // passed the line, or the whole chapter has left the top of the screen,
+  // the chapter shows its final state.
+  if (chapters.length) {
     chapters.forEach((ch) => {
-      // Start every story at its first step; the final state is the no-JS fallback.
       ch.dataset.step = '';
       ch.classList.add('is-live');
       setStep(ch, 1);
-      const io = new IntersectionObserver((entries) => {
-        entries.forEach((en) => {
-          if (en.isIntersecting) setStep(ch, parseInt((en.target as HTMLElement).dataset.step || '1', 10));
-        });
-      }, { rootMargin: mobile ? '-52% 0px -33% 0px' : '-45% 0px -45% 0px' });
-      ch.querySelectorAll('.hp-step').forEach((s) => io.observe(s));
     });
+    const steps = chapters.map((ch) => [...ch.querySelectorAll<HTMLElement>('.hp-step')]);
+    let queued = false;
+    const update = () => {
+      queued = false;
+      const vh = window.innerHeight;
+      const line = vh * (mobile ? 0.62 : 0.5);
+      chapters.forEach((ch, ci) => {
+        const r = ch.getBoundingClientRect();
+        if (r.top > vh * 1.5) return; // not reached yet: keep its state
+        const final = parseInt(ch.dataset.final || '1', 10);
+        if (r.bottom < line) { setStep(ch, final); return; }
+        let step = 1;
+        steps[ci].forEach((s) => {
+          if (s.getBoundingClientRect().top < line) step = parseInt(s.dataset.step || '1', 10);
+        });
+        setStep(ch, step);
+      });
+    };
+    const onScroll = () => { if (!queued) { queued = true; requestAnimationFrame(update); } };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+    update();
   }
 </script>
 
@@ -516,6 +548,29 @@ const promoRatio = ba.coffeeShoppingDay.to / ba.coffeeShoppingDay.from;
   .hp-scene--bars .hp-scene__num { transition: opacity var(--dur-base) var(--ease-out); }
   .hp-ch[data-chapter='coffee'][data-step='2'] .hp-scene__side { opacity: 1; transition-delay: 700ms; }
 
+  /* ---- Landing: blade sweep + gold flash when a story reaches "after" ---- */
+  .hp-scene::after {
+    content: '';
+    position: absolute;
+    inset: -20% auto -20% 0;
+    width: 28%;
+    background: linear-gradient(100deg, transparent 30%, rgba(255,209,102,0.0) 38%, rgba(255,209,102,0.5) 49%, rgba(255,42,60,0.6) 51%, transparent 62%);
+    transform: translateX(-120%) skewX(-14deg);
+    opacity: 0;
+    pointer-events: none;
+  }
+  .hp-ch.is-landed .hp-scene::after { animation: hpSweep 900ms var(--ease-blade, cubic-bezier(.7,0,.2,1)) both; }
+  .hp-ch.is-landed .hp-scene__num { animation: hpFlash 1400ms var(--ease-out) both; }
+  @keyframes hpSweep {
+    0% { transform: translateX(-120%) skewX(-14deg); opacity: 0; }
+    15% { opacity: 1; }
+    100% { transform: translateX(460%) skewX(-14deg); opacity: 0; }
+  }
+  @keyframes hpFlash {
+    0%, 100% { filter: none; }
+    35% { filter: drop-shadow(0 0 14px rgba(255,209,102,0.85)) brightness(1.35); }
+  }
+
   .hp-stories__all { text-align: center; margin-top: var(--space-8); }
 
   /* ---- Mobile: the scene sticks under the header, steps scroll beneath ---- */
@@ -524,10 +579,13 @@ const promoRatio = ba.coffeeShoppingDay.to / ba.coffeeShoppingDay.from;
     .hp-ch__body { grid-template-columns: 1fr; gap: 0; }
     .hp-scene {
       order: -1; top: 76px; z-index: 2; padding: var(--space-4) var(--space-5);
-      /* Opaque: the steps scroll underneath. */
+      /* Opaque: the steps scroll underneath. The shadows paint the page colour
+         over the gap above (up to the header) and fade the text below, so no
+         half lines peek around the card. */
       background:
         radial-gradient(ellipse at 30% 0%, rgba(255,42,60,0.12), transparent 60%),
         var(--bg-1);
+      box-shadow: 0 -24px 0 6px var(--bg-0), 0 26px 22px -6px var(--bg-0);
     }
     .hp-scene__num { font-size: 2.6rem; }
     .hp-scene__ratio { font-size: var(--fs-lg); }
@@ -541,5 +599,6 @@ const promoRatio = ba.coffeeShoppingDay.to / ba.coffeeShoppingDay.from;
     .hp-step, .hp-lead :global(.shuriken-bullet), .hp-leads__cut, .hp-scene__ratio, .hp-scene__side,
     .hp-rank__mark, .hp-rank__mark :global(.shuriken-bullet), .hp-bar__fill,
     .hp-rank__trail, .hp-rank__ghost, .hp-scene--bars .hp-scene__num { transition: none !important; }
+    .hp-ch.is-landed .hp-scene::after, .hp-ch.is-landed .hp-scene__num { animation: none !important; }
   }
 </style>

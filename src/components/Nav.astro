@@ -1,13 +1,14 @@
 ---
 import Shuriken from './Shuriken.astro';
 import { pillars, pillarOrder, servicesByPillar } from '../data/services';
+import { caseMetrics } from '../data/brand-facts';
 
 const path = Astro.url.pathname;
 const isActive = (p: string) => path === p || path.startsWith(p + '/');
 const activeClass = (p: string) => isActive(p) ? 'active' : '';
 const ariaCurrent = (p: string) => isActive(p) ? 'page' : undefined;
 
-const navGroups = pillarOrder.map((key) => ({ pillar: pillars[key], items: servicesByPillar(key) }));
+const navGroups = pillarOrder.map((key) => ({ key, pillar: pillars[key], items: servicesByPillar(key) }));
 ---
 
 <header class="nav" id="nav">
@@ -31,8 +32,10 @@ const navGroups = pillarOrder.map((key) => ({ pillar: pillars[key], items: servi
         </button>
         <div class="dd-panel" id="ddPanel">
           {navGroups.map((g) => (
-            <div class="dd-group">
+            <div class="dd-group" data-pillar={g.key}>
+              <span class="dd-group-art" aria-hidden="true"></span>
               <span class="dd-group-title">{g.pillar.title}</span>
+              <span class="dd-group-tag">{g.pillar.tagline}</span>
               {g.items.map((svc) => (
                 <a href={`/services/${svc.slug}`} class="dd-item" data-cursor="link" >{svc.subtitle}</a>
               ))}
@@ -49,6 +52,13 @@ const navGroups = pillarOrder.map((key) => ({ pillar: pillars[key], items: servi
           <path fill="currentColor" d="M12 2a5 5 0 00-5 5v3H6a2 2 0 00-2 2v8a2 2 0 002 2h12a2 2 0 002-2v-8a2 2 0 00-2-2h-1V7a5 5 0 00-5-5zm-3 8V7a3 3 0 016 0v3H9z"/>
         </svg>
         כניסת לקוחות
+      </a>
+      <a href="/work/chimney-boston-landing" class="nav-drawer-proof" data-cta-location="menu">
+        <span class="nav-drawer-proof__v" dir="ltr">{caseMetrics.chimneyLeads.value}</span>
+        <span class="nav-drawer-proof__t">
+          <span class="nav-drawer-proof__k">מקרה אמיתי · ארה״ב</span>
+          <span>{caseMetrics.chimneyLeads.label} לחברת ארובות בבוסטון</span>
+        </span>
       </a>
       <div class="nav-drawer-foot">
         <a href="https://wa.me/972545822451" class="nav-drawer-ch" data-cta-location="menu">
@@ -91,7 +101,6 @@ const navGroups = pillarOrder.map((key) => ({ pillar: pillars[key], items: servi
     backdrop-filter: blur(28px) saturate(180%);
     border: 1px solid var(--line-2);
     border-radius: 14px;
-    padding: 8px;
     box-shadow: 0 30px 80px rgba(0,0,0,0.6), 0 0 60px rgba(255,42,60,0.08);
     opacity: 0;
     visibility: hidden;
@@ -99,10 +108,35 @@ const navGroups = pillarOrder.map((key) => ({ pillar: pillars[key], items: servi
     transition: opacity 220ms cubic-bezier(.16,1,.3,1), transform 220ms cubic-bezier(.16,1,.3,1), visibility 220ms;
     z-index: 200;
     display: grid;
-    grid-template-columns: repeat(4, minmax(150px, 1fr));
+    grid-template-columns: repeat(4, minmax(170px, 1fr));
     gap: 4px 8px;
+    padding: 10px;
   }
   .dd-group { display: flex; flex-direction: column; }
+  /* Desktop mega menu: each column opens with its pillar still + tagline. */
+  .dd-group-art {
+    display: block;
+    height: 76px;
+    margin: 4px 4px 2px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background-position: center 45%;
+    background-size: cover;
+    background-repeat: no-repeat;
+  }
+  .dd-group[data-pillar='build'] .dd-group-art { background-image: linear-gradient(180deg, transparent 40%, rgba(8,9,12,0.6)), image-set(url('/media/redesign/pillar-build.avif') type('image/avif'), url('/media/redesign/pillar-build.webp') type('image/webp')); }
+  .dd-group[data-pillar='ads'] .dd-group-art { background-image: linear-gradient(180deg, transparent 40%, rgba(8,9,12,0.6)), image-set(url('/media/redesign/pillar-ads.avif') type('image/avif'), url('/media/redesign/pillar-ads.webp') type('image/webp')); }
+  .dd-group[data-pillar='organic'] .dd-group-art { background-image: linear-gradient(180deg, transparent 40%, rgba(8,9,12,0.6)), image-set(url('/media/redesign/pillar-organic.avif') type('image/avif'), url('/media/redesign/pillar-organic.webp') type('image/webp')); }
+  .dd-group[data-pillar='retention'] .dd-group-art { background-image: linear-gradient(180deg, transparent 40%, rgba(8,9,12,0.6)), image-set(url('/media/redesign/pillar-retention.avif') type('image/avif'), url('/media/redesign/pillar-retention.webp') type('image/webp')); }
+  .dd-group-tag {
+    display: block;
+    padding: 0 14px 6px;
+    color: var(--ink-mute);
+    font-size: 0.78rem;
+    line-height: 1.4;
+    min-height: 2.8em;
+    white-space: normal;
+  }
   .dd-group-title {
     padding: 8px 14px 4px;
     font-size: 0.78rem; font-weight: 800;
@@ -112,6 +146,7 @@ const navGroups = pillarOrder.map((key) => ({ pillar: pillars[key], items: servi
     .dd-panel { grid-template-columns: repeat(2, minmax(140px, 1fr)); }
   }
   @media (max-width: 900px) {
+    .dd-group-art, .dd-group-tag { display: none; }
     .nav-dd.dd-open .dd-panel { max-height: 1400px; }
     .dd-group-title { padding: 10px 16px 2px; }
   }
@@ -198,5 +233,5 @@ const navGroups = pillarOrder.map((key) => ({ pillar: pillars[key], items: servi
   .nav-portal::after { display: none !important; }
 
   /* Drawer-only extras (hidden on desktop) */
-  .nav-drawer-foot, .nav-drawer-slogan { display: none; }
+  .nav-drawer-foot, .nav-drawer-slogan, .nav-drawer-proof { display: none; }
 </style>

@@ -93,8 +93,10 @@ const hasLead = Boolean(lead) || Astro.slots.has('default');
     position: relative;
     display: inline-block;
     font-style: normal;
-    /* At weight 900 a double yod ("קולניים") otherwise closes up into "״". */
-    letter-spacing: 0.02em;
+    /* Rubik 900 draws a double yod ("קולניים") small and high, so it reads as
+       "״". Heebo 900 keeps full-height yods (checked at 390px, DPR 3). */
+    font-family: 'Heebo', var(--font-display);
+    letter-spacing: 0.01em;
     font-kerning: none;
     color: transparent;
     -webkit-text-fill-color: transparent;

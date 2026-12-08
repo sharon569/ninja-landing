@@ -7,6 +7,7 @@ import SectionTitle from '../../components/ui/SectionTitle.astro';
 import PillarGlyph from '../../components/ui/PillarGlyph.astro';
 import ProofStat from '../../components/ui/ProofStat.astro';
 import CTABand from '../../components/ui/CTABand.astro';
+import HomeStickyCTA from '../../components/home/HomeStickyCTA.astro';
 import Shuriken from '../../components/Shuriken.astro';
 import { pillars, pillarOrder, servicesByPillar, serviceList, entryPaths, services } from '../../data/services';
 import { cases } from '../../data/cases';
@@ -19,6 +20,7 @@ const paths = entryPaths.map((p) => ({ ...p, caseStudy: cases[p.caseSlug] }));
 <Layout
   title="השירותים של NINJA Digital: בנייה, פרסום, אורגני ושימור"
   description="כל מה שעסק צריך כדי לצמוח אונליין, תחת ארבעה תחומים: אתרים, חנויות ומערכות; Google Ads, Meta וקריאייטיב; SEO ותוכן; דיוור ב-Flashy ומועדוני לקוחות."
+  hideFloatWA
 >
   <Fragment slot="head">
     <script type="application/ld+json" set:html={JSON.stringify({
@@ -57,7 +59,7 @@ const paths = entryPaths.map((p) => ({ ...p, caseStudy: cases[p.caseSlug] }));
         <Eyebrow>השירותים שלנו</Eyebrow>
         <h1 id="sx-title" class="sx-hero__title">ארבעה תחומים. <em>צוות&nbsp;אחד.</em></h1>
         <p class="sx-hero__lead">
-          בונים את האתר והמערכות, מביאים תנועה מגוגל ומטא, מדרגים אורגנית ומחזירים לקוחות שכבר קנו.
+          בונים את האתר והמערכות, מביאים תנועה מגוגל ומ-<bdi>Meta</bdi>, מדרגים אורגנית ומחזירים לקוחות שכבר קנו.
           אפשר לבחור תחום אחד, ואפשר שהכול ירוץ אצלנו ויעבוד יחד.
         </p>
         <p class="sx-hero__creds">{credentials.googlePartner.name} · {credentials.flashyPartner.name} · {markets.line}</p>
@@ -70,7 +72,8 @@ const paths = entryPaths.map((p) => ({ ...p, caseStudy: cases[p.caseSlug] }));
           {pillarOrder.map((key, i) => (
             <li class:list={['sx-map__item', `sx-map__item--${key}`]}>
               <a href={`#pillar-${key}`} class="sx-map__link">
-                <PillarGlyph active={[key]} size={40} />
+                <span class="sx-map__art" aria-hidden="true"></span>
+                <PillarGlyph active={[key]} size={34} />
                 <span class="sx-map__name">{pillars[key].title}</span>
                 <span class="sx-map__en" dir="ltr">{String(i + 1).padStart(2, '0')}</span>
               </a>
@@ -141,6 +144,7 @@ const paths = entryPaths.map((p) => ({ ...p, caseStudy: cases[p.caseSlug] }));
     primary={{ href: '/contact', label: 'לשיחת היכרות' }}
     secondary={{ href: '/work', label: 'לעבודות שלנו' }}
   />
+  <HomeStickyCTA hero=".sx-hero" label="לשיחת היכרות" />
 </Layout>
 
 <style>
@@ -176,9 +180,19 @@ const paths = entryPaths.map((p) => ({ ...p, caseStudy: cases[p.caseSlug] }));
     grid-template-columns: repeat(3, 1fr);
     grid-template-rows: repeat(3, auto);
     gap: var(--space-3);
-    max-width: 420px;
+    max-width: 540px;
     margin-inline: auto;
     position: relative;
+  }
+  /* A red halo behind the whole map: the hub is the light source. */
+  .sx-map__list::before {
+    content: '';
+    position: absolute;
+    inset: 18%;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,42,60,0.28), transparent 70%);
+    filter: blur(10px);
+    pointer-events: none;
   }
   /* The hub is the mark itself; each pillar sits on its blade, clockwise from
      the top like the brand book: build ↑, ads → (right), organic ↓, retention ← (left).
@@ -187,14 +201,15 @@ const paths = entryPaths.map((p) => ({ ...p, caseStudy: cases[p.caseSlug] }));
     grid-area: 2 / 2;
     align-self: center;
     justify-self: center;
-    width: 96px;
-    height: 96px;
+    width: 112px;
+    height: 112px;
     display: grid;
     place-items: center;
-    filter: drop-shadow(0 0 22px rgba(255,42,60,0.45));
+    filter: drop-shadow(0 0 28px rgba(255,42,60,0.6));
     transition: transform 600ms var(--ease-out), filter var(--t-base);
   }
-  .sx-map__hub :global(.logo-mark) { width: 96px; height: 96px; }
+  .sx-map__hub :global(.logo-mark) { width: 112px; height: 112px; }
+  @media (max-width: 600px) { .sx-map__hub, .sx-map__hub :global(.logo-mark) { width: 72px; height: 72px; } .sx-map__name { font-size: var(--fs-body) !important; } }
   .sx-map__list:has(.sx-map__link:hover, .sx-map__link:focus-visible) .sx-map__hub { filter: drop-shadow(0 0 30px rgba(255,209,102,0.6)); }
   .sx-map__list:has(.sx-map__item--ads .sx-map__link:hover) .sx-map__hub { transform: rotate(0deg) scale(1.06); }
   .sx-map__list:has(.sx-map__item--organic .sx-map__link:hover) .sx-map__hub { transform: rotate(45deg); }
@@ -204,19 +219,45 @@ const paths = entryPaths.map((p) => ({ ...p, caseStudy: cases[p.caseSlug] }));
   .sx-map__item--ads { grid-area: 2 / 1; }
   .sx-map__item--organic { grid-area: 3 / 2; }
   .sx-map__item--retention { grid-area: 2 / 3; }
+  /* Each tile is the pillar's still (the same Higgsfield art as the home page),
+     square, with the name over a dark foot for contrast. */
   .sx-map__link {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    aspect-ratio: 1;
     display: flex;
     flex-direction: column;
+    justify-content: flex-end;
     align-items: center;
-    gap: var(--space-1);
-    padding: var(--space-4) var(--space-2);
-    border: 1px solid var(--line);
+    gap: 2px;
+    padding: var(--space-3) var(--space-2);
+    border: 1px solid var(--line-2);
     border-radius: var(--radius);
-    background: var(--surface-card);
+    background: var(--bg-0, #08090c);
     color: var(--ink);
     text-align: center;
     transition: border-color var(--t-base), transform var(--t-base), box-shadow var(--t-base);
   }
+  .sx-map__art {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-size: cover;
+    background-position: center;
+    transition: transform 900ms var(--ease-out);
+  }
+  .sx-map__art::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(8,9,12,0.05) 20%, rgba(8,9,12,0.88) 85%);
+  }
+  .sx-map__link:hover .sx-map__art { transform: scale(1.08); }
+  .sx-map__item--build .sx-map__art { background-image: image-set(url('/media/redesign/pillar-build.avif') type('image/avif'), url('/media/redesign/pillar-build.webp') type('image/webp')); }
+  .sx-map__item--ads .sx-map__art { background-image: image-set(url('/media/redesign/pillar-ads.avif') type('image/avif'), url('/media/redesign/pillar-ads.webp') type('image/webp')); }
+  .sx-map__item--organic .sx-map__art { background-image: image-set(url('/media/redesign/pillar-organic.avif') type('image/avif'), url('/media/redesign/pillar-organic.webp') type('image/webp')); }
+  .sx-map__item--retention .sx-map__art { background-image: image-set(url('/media/redesign/pillar-retention.avif') type('image/avif'), url('/media/redesign/pillar-retention.webp') type('image/webp')); }
   .sx-map__link:hover,
   .sx-map__link:focus-visible { border-color: var(--red); box-shadow: 0 0 0 1px var(--red), var(--shadow-card); transform: translateY(-3px); }
   .sx-map__name { font-family: var(--font-display); font-weight: 900; font-size: var(--fs-lg); }
@@ -314,5 +355,6 @@ const paths = entryPaths.map((p) => ({ ...p, caseStudy: cases[p.caseSlug] }));
   @media (prefers-reduced-motion: reduce) {
     .sx-card:hover, .sx-map__link:hover, .sx-map__link:focus-visible { transform: none; }
     .sx-map__hub { transition: none; transform: none !important; }
+    .sx-map__art, .sx-map__link:hover .sx-map__art { transition: none; transform: none; }
   }
 </style>

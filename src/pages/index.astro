@@ -32,15 +32,16 @@ import { cases } from '../data/cases';
 import { serviceList } from '../data/services';
 
 /* Early work: breadth of what we build. The three result stories (Boston,
-   butcher chain, coffee store) are told in motion further down. */
+   butcher chain, coffee store) are told in motion further down.
+   Cards only for work with a result number; the capability cases (no
+   "after" metric yet) are listed as links under the grid. */
 const workSlugs = [
   'dynamic-landing-platform-usa',
   'ai-store-assistants',
-  'roastery-operations',
-  'b2b-quote-configurator',
   'b2b-catalog-ai-studio',
 ];
 const workCases = workSlugs.map((s) => cases[s]).filter(Boolean);
+const moreWork = ['roastery-operations', 'b2b-quote-configurator'].map((s) => cases[s]).filter(Boolean);
 
 const faq = [
   {
@@ -161,14 +162,23 @@ const faq = [
       eyebrow="עבודות"
       title="מה בנינו"
       accent="ללקוחות שלנו."
-      lead="דפי נחיתה שמשתנים לפי הגולש, עוזרי AI, מערכות תפעול, קונפיגורטור B2B וקטלוגים. כל כרטיס הוא עבודה אמיתית, והמספר עליו מגיע מהדוח."
+      lead="דפי נחיתה שמשתנים לפי הגולש, עוזרי AI וקטלוגים של אלפי מוצרים. כל כרטיס הוא עבודה אמיתית, והמספר עליו מגיע מהדוח."
     />
+    <div class="hp-work__horizon" aria-hidden="true"></div>
     <div class="hp-work__grid">
       {workCases.map((c, i) => (
         <CaseCard item={c} variant={i === 0 ? 'feature' : 'default'} class={i === 0 ? 'hp-work__feature' : undefined} />
       ))}
     </div>
-    <p class="hp-work__all"><a href="/work" class="link-arrow">לכל העבודות ←</a></p>
+    <div class="hp-work__more">
+      <span class="hp-work__more-k">ועוד מהעבודה:</span>
+      <ul>
+        {moreWork.map((c) => (
+          <li><a href={`/work/${c.slug}`}>{c.headline.split(':').slice(-1)[0].trim()}</a></li>
+        ))}
+      </ul>
+      <a href="/work" class="link-arrow hp-work__all">לכל העבודות ←</a>
+    </div>
   </Section>
 
   <HomePillars />
@@ -205,21 +215,32 @@ const faq = [
     gap: var(--space-5);
   }
   .hp-work__grid :global(.hp-work__feature) { grid-column: 1 / -1; }
-  .hp-work__all { text-align: center; margin-top: var(--space-6); }
+  .hp-work__more {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2) var(--space-5);
+    margin-top: var(--space-6);
+    color: var(--ink-mute);
+    font-size: var(--fs-sm);
+  }
+  .hp-work__more ul { list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-2) var(--space-5); }
+  .hp-work__more li a { color: var(--ink-dim); border-bottom: 1px solid var(--line-2); transition: color var(--t-fast), border-color var(--t-fast); }
+  .hp-work__more li a:hover { color: var(--ink); border-color: var(--gold); }
+  .hp-work__more .hp-work__all { font-size: var(--fs-body); }
   /* Cards in the left column open their number definition toward the right. */
   .hp-work__grid > :global(.case-card:nth-child(odd):not(:first-child) .proof__tip) { right: auto; left: -8px; }
-  /* A thin gold horizon behind the section head (the work starts here). */
-  :global(.hp-work) { isolation: isolate; }
-  :global(.hp-work)::after {
-    content: '';
-    position: absolute;
-    inset: 0 0 auto;
-    height: min(46vw, 560px);
-    z-index: -1;
-    background: image-set(url('/media/redesign/cases-horizon@2x.avif') type('image/avif'), url('/media/redesign/cases-horizon@2x.webp') type('image/webp')) center top / cover no-repeat;
-    opacity: 0.55;
-    -webkit-mask-image: linear-gradient(180deg, transparent, #000 20%, #000 55%, transparent);
-    mask-image: linear-gradient(180deg, transparent, #000 20%, #000 55%, transparent);
+  /* The gold horizon (Higgsfield still) as a divider between the head and
+     the cards: it never runs through text or a card. The line sits at 64% of
+     the image height; background-position keeps it mid-strip at any width. */
+  .hp-work__horizon {
+    height: clamp(72px, 9vw, 120px);
+    margin: calc(var(--space-6) * -1) 0 var(--space-5);
+    background: image-set(url('/media/redesign/cases-horizon@2x.avif') type('image/avif'), url('/media/redesign/cases-horizon@2x.webp') type('image/webp')) center 64% / cover no-repeat;
+    opacity: 0.85;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent);
     pointer-events: none;
   }
   @media (max-width: 700px) {

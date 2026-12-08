@@ -1259,11 +1259,14 @@ html.js .page-hero [data-reveal] {
     width: 110vw;
     aspect-ratio: 1;
     background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 4 L38 26 L60 32 L38 38 L32 60 L26 38 L4 32 L26 26 Z' fill='%23ff2a3c' stroke='%23ffd166' stroke-width='0.6'/%3E%3C/svg%3E") center / contain no-repeat;
-    opacity: 0.06;
-    transform: rotate(12deg);
+    opacity: 0.11;
+    transform: rotate(-8deg);
+    transition: transform 900ms var(--ease-out);
     pointer-events: none;
     z-index: -1;
   }
+  /* One quiet turn as the drawer opens (transform only; off under reduced motion). */
+  .nav-links.open::before { transform: rotate(12deg); }
   /* Logo stays visible above the open drawer. */
   .nav .logo { position: relative; z-index: 101; }
   .nav-links.open > * { animation: drawerItemIn 420ms var(--ease-out) both; }
@@ -1327,8 +1330,31 @@ html.js .page-hero [data-reveal] {
   .nav-dd:hover .nav-caret { color: inherit; }
   .nav-dd:not(.dd-open):hover .nav-caret { transform: none; }
 
+  /* Drawer proof: one real result fills the space above the channels. */
+  .nav-links > a.nav-drawer-proof {
+    display: flex; align-items: center; gap: 16px;
+    width: 100%;
+    font-family: var(--font-body);
+    margin-top: auto;
+    padding: 14px 18px;
+    border: 1px solid var(--line-2); border-radius: 14px;
+    background: linear-gradient(135deg, rgba(255,42,60,0.10), rgba(255,209,102,0.04));
+    color: var(--ink);
+    font-size: var(--fs-sm); font-weight: 500; line-height: 1.4;
+  }
+  .nav-links > a.nav-drawer-proof::after { display: none !important; }
+  .nav-links > a.nav-drawer-proof:hover { border-color: var(--gold); background: linear-gradient(135deg, rgba(255,42,60,0.14), rgba(255,209,102,0.06)); }
+  .nav-drawer-proof__v {
+    flex: none;
+    font-family: var(--font-display); font-weight: 900; font-size: 2.2rem; line-height: 1;
+    background: var(--grad-blade); -webkit-background-clip: text; background-clip: text; color: transparent;
+    unicode-bidi: isolate;
+  }
+  .nav-drawer-proof__t { display: grid; gap: 2px; color: var(--ink-dim); }
+  .nav-drawer-proof__k { color: var(--gold); font-size: var(--fs-xs); font-weight: 700; }
+
   /* Drawer footer: quick channels + slogan */
-  .nav-drawer-foot { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: auto; padding-top: 18px; }
+  .nav-drawer-foot { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; padding-top: 0; }
   .nav-links .nav-drawer-ch {
     display: inline-flex; align-items: center; justify-content: center; gap: 8px;
     min-height: 48px; padding: 10px 14px;

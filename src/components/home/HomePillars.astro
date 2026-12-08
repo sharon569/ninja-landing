@@ -195,6 +195,8 @@ const pathsFor = (slug: string) => entryPaths.filter((p) => (p.services as reado
   .hp-pillar__num { font-family: var(--font-display); font-size: var(--fs-sm); font-weight: 800; color: var(--gold); }
   .hp-pillar__title { font-family: var(--font-display); font-weight: 900; font-size: var(--fs-2xl); margin-top: var(--space-3); }
   .hp-pillar__tag { color: var(--ink-dim); font-size: var(--fs-body-sm); }
+  /* Four columns: reserve two lines so every service list starts on the same row. */
+  @media (min-width: 1101px) { .hp-pillar__tag { line-height: 1.5; min-height: 3em; } }
   .hp-pillar__list { list-style: none; display: grid; gap: var(--space-1); margin-top: var(--space-4); }
   .hp-pillar__list li {
     display: grid;

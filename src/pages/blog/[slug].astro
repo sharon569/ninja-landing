@@ -18,6 +18,12 @@ const { Content } = await render(post);
 const allPosts = (await getCollection('blog')).sort(
   (a, b) => new Date(b.data.date).getTime() - new Date(a.data.date).getTime()
 );
+/** Category → pillar art, same mapping as the blog index cards. */
+const art =
+  /google|ads|גוגל|פרסום|meta/i.test(post.data.category) ? 'ads'
+  : /seo|תוכן|אורגני/i.test(post.data.category) ? 'organic'
+  : /flashy|מועדון|דיוור|שימור/i.test(post.data.category) ? 'retention'
+  : 'build';
 const related = allPosts.filter(p => p.id !== post.id && p.data.category === post.data.category).slice(0, 2);
 ---
 
@@ -69,6 +75,14 @@ const related = allPosts.filter(p => p.id !== post.id && p.data.category === pos
       <span>{post.data.readTime} דק׳ קריאה</span>
       <span>·</span>
       <span>{post.data.author}</span>
+    </div>
+
+    <div class="post-art" aria-hidden="true">
+      <picture>
+        <source type="image/avif" srcset={`/media/redesign/pillar-${art}.avif 560w, /media/redesign/pillar-${art}@2x.avif 1120w`} sizes="(max-width: 800px) 92vw, 760px" />
+        <source type="image/webp" srcset={`/media/redesign/pillar-${art}.webp 560w, /media/redesign/pillar-${art}@2x.webp 1120w`} sizes="(max-width: 800px) 92vw, 760px" />
+        <img src={`/media/redesign/pillar-${art}.jpg`} alt="" width="1120" height="420" decoding="async" />
+      </picture>
     </div>
 
     <h1>{post.data.title}</h1>
@@ -130,6 +144,91 @@ const related = allPosts.filter(p => p.id !== post.id && p.data.category === pos
     margin-bottom: 32px;
     border-bottom: 1px solid var(--line);
   }
+
+  /* Opening art: the pillar still of the post's category, as a wide band. */
+  .post-art {
+    position: relative;
+    aspect-ratio: 8 / 3;
+    margin-bottom: 28px;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg, 18px);
+    background: var(--bg-0, #08090c);
+  }
+  .post-art img { width: 100%; height: 100%; display: block; object-fit: cover; object-position: center 45%; }
+  .post-art::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 50% 50%, transparent 35%, rgba(8,9,12,0.65) 100%), linear-gradient(180deg, transparent 55%, rgba(8,9,12,0.6));
+  }
+
+  /* Diagrams in posts (HTML, not ASCII art): a vertical flow and a tree. */
+  .post-body :global(figure) { margin: 28px 0 32px; }
+  .post-body :global(figcaption) { margin-top: 12px; color: var(--ink-mute); font-size: 0.88rem; text-align: center; }
+  .post-body :global(.post-flow ol) { list-style: none; padding: 0; margin: 0 auto; max-width: 420px; display: grid; gap: 30px; counter-reset: none; }
+  .post-body :global(.post-flow li),
+  .post-body :global(.post-tree__top),
+  .post-body :global(.post-tree li) {
+    position: relative;
+    display: grid;
+    gap: 2px;
+    margin: 0;
+    padding: 12px 18px;
+    border: 1px solid var(--line-2);
+    border-radius: 12px;
+    background: var(--surface-card, rgba(255,255,255,0.03));
+    color: var(--ink);
+    font-weight: 700;
+    text-align: center;
+  }
+  .post-body :global(.post-flow li small),
+  .post-body :global(.post-tree small) { color: var(--ink-mute); font-weight: 500; font-size: 0.82rem; }
+  .post-body :global(.post-flow li:not(:last-child)::after) {
+    content: '↓';
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    translate: -50% 2px;
+    color: var(--gold);
+    font-size: 1.1rem;
+    line-height: 26px;
+  }
+  .post-body :global(.post-flow li.is-hot) { border-color: var(--red); background: rgba(255,42,60,0.08); box-shadow: 0 0 24px rgba(255,42,60,0.15); }
+  .post-body :global(.post-flow li.is-hot small) { color: var(--gold); }
+  .post-body :global(.post-tree) { display: grid; justify-items: center; gap: 28px; }
+  .post-body :global(.post-tree__top) { min-width: 200px; border-color: var(--gold); }
+  .post-body :global(.post-tree ul) {
+    list-style: none;
+    padding: 18px 0 0;
+    margin: 0;
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    border-top: 2px solid var(--line-2);
+  }
+  .post-body :global(.post-tree li) { font-size: 0.95rem; }
+  .post-body :global(.post-serp__card) {
+    display: grid;
+    gap: 4px;
+    max-width: 520px;
+    margin: 0 auto;
+    padding: 16px 20px;
+    border: 1px solid var(--line-2);
+    border-radius: 12px;
+    background: var(--surface-card, rgba(255,255,255,0.03));
+    color: var(--ink-dim);
+    font-size: 0.92rem;
+  }
+  .post-body :global(.post-serp__card--rich) { grid-template-columns: 1fr auto; border-color: var(--gold); }
+  .post-body :global(.post-serp__card--rich > :not(.post-serp__img)) { grid-column: 1; }
+  .post-body :global(.post-serp__img) { grid-column: 2; grid-row: 1 / span 4; width: 72px; height: 72px; border-radius: 8px; background: linear-gradient(135deg, var(--line-2), rgba(255,255,255,0.04)); }
+  .post-body :global(.post-serp__title) { color: #8ab4f8; font-weight: 700; font-size: 1.05rem; }
+  .post-body :global(.post-serp__url) { color: var(--ink-mute); font-size: 0.82rem; }
+  .post-body :global(.post-serp__stars) { color: var(--ink); }
+  .post-body :global(.post-serp__stars span) { color: var(--gold); letter-spacing: 1px; }
+  .post-body :global(.post-serp__chips) { color: var(--ink-mute); font-size: 0.85rem; }
 
   .post-body { font-size: 1.05rem; line-height: 1.8; color: var(--ink); }
   .post-body :global(h2) { font-family: var(--font-display); font-size: 1.8rem; font-weight: 900; margin: 48px 0 16px; letter-spacing: -0.01em; }

@@ -76,11 +76,21 @@ const artFor = (cat: string) =>
         return (
         <a href={`/blog/${post.id}`} class:list={['bp-card', { 'bp-card--lead': i === 0 }]} data-tilt data-cursor="link" data-cat={post.data.category}>
           <span class="bp-art" aria-hidden="true">
-            <picture>
-              <source type="image/avif" srcset={`/media/redesign/pillar-${art}.avif 560w, /media/redesign/pillar-${art}@2x.avif 1120w`} sizes={i === 0 ? '(max-width: 1024px) 92vw, 620px' : '(max-width: 1024px) 92vw, 400px'} />
-              <source type="image/webp" srcset={`/media/redesign/pillar-${art}.webp 560w, /media/redesign/pillar-${art}@2x.webp 1120w`} sizes={i === 0 ? '(max-width: 1024px) 92vw, 620px' : '(max-width: 1024px) 92vw, 400px'} />
-              <img src={`/media/redesign/pillar-${art}.jpg`} alt="" width="560" height="560" loading={i < 3 ? 'eager' : 'lazy'} decoding="async" />
-            </picture>
+            {i === 0 ? (
+              /* The lead post gets the wide hero still, so it never repeats the
+                 pillar art of the card next to it. */
+              <picture>
+                <source type="image/avif" srcset="/media/redesign/hero-shuriken-wide.avif 1x, /media/redesign/hero-shuriken-wide@2x.avif 2x" />
+                <source type="image/webp" srcset="/media/redesign/hero-shuriken-wide.webp 1x, /media/redesign/hero-shuriken-wide@2x.webp 2x" />
+                <img src="/media/redesign/hero-shuriken-wide.jpg" alt="" width="960" height="543" loading="eager" decoding="async" />
+              </picture>
+            ) : (
+              <picture>
+                <source type="image/avif" srcset={`/media/redesign/pillar-${art}.avif 560w, /media/redesign/pillar-${art}@2x.avif 1120w`} sizes="(max-width: 1024px) 92vw, 400px" />
+                <source type="image/webp" srcset={`/media/redesign/pillar-${art}.webp 560w, /media/redesign/pillar-${art}@2x.webp 1120w`} sizes="(max-width: 1024px) 92vw, 400px" />
+                <img src={`/media/redesign/pillar-${art}.jpg`} alt="" width="560" height="560" loading={i < 3 ? 'eager' : 'lazy'} decoding="async" />
+              </picture>
+            )}
           </span>
           <span class="bp-tag">{post.data.category}</span>
           <h3 class="bp-title">{post.data.title}</h3>

@@ -202,7 +202,7 @@ const topicGroups = [
   .ct-ch svg { flex: none; color: var(--gold); }
   .ct-ch > span { display: flex; flex-direction: column; }
   .ct-ch__l { font-size: var(--fs-xs); color: var(--ink-mute); font-weight: 700; }
-  .ct-ch strong { font-family: var(--font-display); font-weight: 800; unicode-bidi: isolate; align-self: flex-start; }
+  .ct-ch strong { font-family: var(--font-display); font-weight: 800; unicode-bidi: isolate; align-self: flex-start; white-space: nowrap; }
   .ct-ch--wa { border-color: rgba(37,211,102,0.35); }
   .ct-ch--wa svg { color: #25d366; }
 
@@ -245,8 +245,13 @@ const topicGroups = [
   @media (max-width: 900px) {
     /* Israelis reach for WhatsApp first: channels before the form on phones. */
     .ct__grid { grid-template-columns: 1fr; grid-template-areas: 'intro' 'aside' 'form'; grid-template-rows: auto; }
+    /* WhatsApp gets the full row (the main channel); call + mail share the next. */
     .ct__channels { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); }
-    .ct__channels li:last-child { grid-column: 1 / -1; }
+    .ct__channels li:first-child { grid-column: 1 / -1; }
+  }
+  @media (max-width: 560px) {
+    /* Phones: one channel per row, so the number never breaks. */
+    .ct__channels { grid-template-columns: minmax(0, 1fr); }
     .ct__next { display: none; }
   }
   @media (prefers-reduced-motion: reduce) {

@@ -59,11 +59,12 @@ const M = '/media/redesign';
       </div>
 
       <p class="hp-hero__trust">
-        <span lang="en">{credentials.googlePartner.name}</span>
-        <span class="hp-hero__dot" aria-hidden="true">·</span>
-        <span lang="en">{credentials.flashyPartner.name}</span>
-        <span class="hp-hero__dot" aria-hidden="true">·</span>
-        <span><bdi dir="ltr">{facts.yearsGoogle.value}</bdi> {facts.yearsGoogle.label}</span>
+        <span class="hp-hero__creds">
+          <span lang="en">{credentials.googlePartner.name}</span>
+          <span class="hp-hero__dot" aria-hidden="true">·</span>
+          <span lang="en">{credentials.flashyPartner.name}</span>
+        </span>
+        <span class="hp-hero__years"><bdi dir="ltr">{facts.yearsGoogle.value}</bdi> {facts.yearsGoogle.label}</span>
       </p>
     </div>
 
@@ -232,6 +233,14 @@ const M = '/media/redesign';
   .hp-hero__trust [lang='en'] { color: var(--ink-dim); font-family: var(--font-display); font-weight: 700; }
   .hp-hero__trust bdi { color: var(--gold); font-family: var(--font-display); font-weight: 800; }
   .hp-hero__dot { color: var(--gold); }
+  /* Two groups that wrap as units: no orphan separator at a line end. */
+  .hp-hero__creds { display: inline-flex; align-items: center; gap: var(--space-2); white-space: nowrap; }
+  .hp-hero__years { display: inline-flex; align-items: center; gap: 0.3em; }
+  .hp-hero__years::before { content: ''; width: 1px; height: 1em; margin-inline-end: var(--space-2); background: var(--line-2); }
+  @media (max-width: 600px) {
+    .hp-hero__trust { flex-direction: column; align-items: flex-start; }
+    .hp-hero__years::before { display: none; }
+  }
 
   .hp-hero__paths-q {
     font-size: var(--fs-xs);
@@ -284,9 +293,9 @@ const M = '/media/redesign';
   .hp-proofs {
     position: absolute;
     z-index: 3;
-    left: -4%;
+    left: 0;
     bottom: -6%;
-    width: min(290px, 58%);
+    width: min(300px, 58%);
   }
   .hp-proof {
     display: grid;
@@ -304,7 +313,9 @@ const M = '/media/redesign';
   .hp-proof[hidden] { display: none; }
   .hp-proof.is-on { animation: hpProofIn var(--dur-elegant) var(--ease-out) both; }
   .hp-proof:hover, .hp-proof:focus-visible { border-color: var(--gold); }
-  .hp-proof :global(.proof__value) { font-size: clamp(2.4rem, 3.6vw, 3.3rem); }
+  /* Sized by the card, not the viewport: "×3.75" always keeps its padding. */
+  .hp-proof { container-type: inline-size; }
+  .hp-proof :global(.proof__value) { font-size: min(3.3rem, 19cqi); }
   .hp-proof__kicker { font-size: var(--fs-xs); font-weight: 700; color: var(--gold); }
   .hp-proof__cap { color: var(--ink-dim); font-size: var(--fs-sm); line-height: var(--lh-body); }
   .hp-proof__cap bdi { color: var(--ink); font-weight: 700; }
@@ -341,7 +352,7 @@ const M = '/media/redesign';
   }
   @media (max-width: 600px) {
     .hp-hero { padding-top: 100px; }
-    .hp-hero__media { top: 70px; left: -34vw; width: 96vw; opacity: 0.3; }
+    .hp-hero__media { top: 70px; left: -34vw; width: 96vw; opacity: 0.42; }
     .hp-hero__actions :global(.btn) { flex: 1 1 auto; justify-content: center; }
     .hp-hero__paths ul { grid-template-columns: 1fr; }
     .hp-proof { grid-template-columns: minmax(0, 1fr); }

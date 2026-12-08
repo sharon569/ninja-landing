@@ -37,11 +37,14 @@ const canCount =
    backwards in RTL and the long string breaks mid-number in narrow cards.
    Show the result as the hero number and the starting point as a small
    "before" line. The value itself still comes verbatim from brand-facts. */
+/* Values with a Hebrew unit ("3.3 שנ׳") must not be forced LTR, or they read
+   "שנ׳ 3.3". Pure numbers/symbols stay LTR so "×3.75" and "+30%" keep order. */
+const valueDir = /[֐-׿]/.test(fact.value) ? 'rtl' : 'ltr';
 const pair = fact.value.includes('→') ? fact.value.split('→').map((v) => v.trim()) : null;
 ---
 
 <div class:list={['proof', `proof--${size}`, `proof--${align}`, extra]}>
-  <div class="proof__value" dir="ltr">
+  <div class="proof__value" dir={valueDir}>
     {pair ? (
       <span>{pair[1]}</span>
     ) : canCount ? (
@@ -164,10 +167,10 @@ const pair = fact.value.includes('→') ? fact.value.split('→').map((v) => v.t
   .proof--md .proof__value { font-size: var(--fs-stat); }
   .proof--lg .proof__value { font-size: clamp(3.4rem, 8vw, 5.5rem); }
 
+  /* Block + inline icon: when the label wraps, the (i) stays right after the
+     last word instead of floating at the far edge of the column. */
   .proof__label {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-2);
+    display: block;
     color: var(--ink-dim);
     font-size: var(--fs-body-sm);
     font-weight: 500;
@@ -175,7 +178,7 @@ const pair = fact.value.includes('→') ? fact.value.split('→').map((v) => v.t
   }
   .proof--sm .proof__label { font-size: var(--fs-sm); }
 
-  .proof__info { position: relative; display: inline-flex; }
+  .proof__info { position: relative; display: inline-flex; vertical-align: middle; margin-inline-start: 0.3em; }
   .proof__btn {
     display: inline-grid;
     place-items: center;

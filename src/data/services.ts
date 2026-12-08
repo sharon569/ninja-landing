@@ -126,7 +126,9 @@ export const services: Record<string, Service> = {
   'ecommerce': {
     slug: 'ecommerce',
     pillar: 'build',
-    title: 'חנויות אונליין: WooCommerce ו-Shopify',
+    // U+2060 (word joiner) keeps "ו-Shopify" together: a break after the hyphen
+    // strands "ו-" at the end of an RTL line, next to WooCommerce.
+    title: 'חנויות אונליין: WooCommerce ו-⁠Shopify',
     subtitle: 'איקומרס',
     tagline: 'חנות שעובדת גם ביום מבצע.',
     description: 'הקמה, שדרוג וניהול שוטף של חנויות WooCommerce ו-Shopify: קטלוג, סינון, עמודי מוצר, תשלום, חיבור למלאי ולמשלוחים, ופיד מוצרים לגוגל.',

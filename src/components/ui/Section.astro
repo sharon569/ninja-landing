@@ -50,7 +50,8 @@ const {
   .ui-section {
     position: relative;
     z-index: 2;
-    padding-block: clamp(var(--section-y-sm), 9vw, var(--section-y));
+    /* Tighter on desktop: two stacked sections used to leave ~220px of nothing. */
+    padding-block: clamp(56px, 5.5vw, 80px);
   }
   .ui-section--sm { padding-block: clamp(var(--space-7), 6vw, var(--space-8)); }
   .ui-section--lg { padding-block: clamp(var(--space-9), 12vw, var(--space-10)); }

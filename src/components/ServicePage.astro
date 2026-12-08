@@ -2,7 +2,7 @@
 /**
  * <ServicePage> — the template for every /services/<slug> page.
  *
- * Order: hero (pillar art + one real proof) → who it is for → what is
+ * Order: hero (pillar art plate + one real proof on it) → who it is for → what is
  * included → real cases → how we work → FAQ → more in this pillar → CTA.
  *
  * Substance comes only from src/data/services.ts; proof only from real cases
@@ -10,7 +10,6 @@
  * "metrics", no inline styles.
  */
 import Layout from '../layouts/Layout.astro';
-import PillarArt from './PillarArt.astro';
 import Eyebrow from './ui/Eyebrow.astro';
 import Section from './ui/Section.astro';
 import SectionTitle from './ui/SectionTitle.astro';
@@ -122,19 +121,32 @@ const base = 'https://www.samp.ninja';
       </div>
 
       <div class="svc-hero__visual">
-        <PillarArt pillar={service.pillar} />
-        <a class="svc-hero__proof" href={`/work/${heroCase.slug}`}>
-          <ProofStat fact={heroProof.fact} size="sm" align="start" plain />
-          <span class="svc-hero__proof-meta">
-            {heroCase.client} · <span class="svc-hero__proof-link">לתיק העבודה ←</span>
+        <div class="svc-plate">
+          <div class="svc-plate__art" aria-hidden="true">
+            <picture>
+              <source type="image/avif" srcset={`/media/redesign/pillar-${service.pillar}.avif 560w, /media/redesign/pillar-${service.pillar}@2x.avif 1120w`} sizes="(max-width: 900px) 92vw, 520px" />
+              <source type="image/webp" srcset={`/media/redesign/pillar-${service.pillar}.webp 560w, /media/redesign/pillar-${service.pillar}@2x.webp 1120w`} sizes="(max-width: 900px) 92vw, 520px" />
+              <img src={`/media/redesign/pillar-${service.pillar}.jpg`} alt="" width="560" height="560" decoding="async" />
+            </picture>
+          </div>
+          <span class="svc-plate__tag" aria-hidden="true">
+            <PillarGlyph active={[service.pillar]} size={28} />
+            <span>{pillar.title}</span>
           </span>
-        </a>
+          <a class="svc-hero__proof" href={`/work/${heroCase.slug}`}>
+            <span class="svc-hero__proof-k">מקרה אמיתי</span>
+            <ProofStat fact={heroProof.fact} size="sm" align="start" plain />
+            <span class="svc-hero__proof-meta">
+              {heroCase.client} · <span class="svc-hero__proof-link">לתיק העבודה ←</span>
+            </span>
+          </a>
+        </div>
       </div>
     </div>
   </section>
 
   <Section space="sm" width="narrow" labelledby="svc-for">
-    <SectionTitle id="svc-for" eyebrow="למי זה מתאים" title="זה בשבילכם" accent="אם..." />
+    <SectionTitle id="svc-for" eyebrow="התאמה" title="למי זה" accent="מתאים." />
     <ul class="svc-for">
       {service.forWho.map((w) => (
         <li><Shuriken variant="bullet" /><span>{w}</span></li>
@@ -292,20 +304,68 @@ const base = 'https://www.samp.ninja';
   .svc-hero__lead { color: var(--ink-dim); font-size: var(--fs-lead); line-height: var(--lh-relaxed); max-width: 60ch; }
   .svc-hero__actions { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-6); }
 
-  .svc-hero__visual { display: flex; flex-direction: column; gap: var(--space-4); }
+  .svc-hero__visual { display: flex; flex-direction: column; }
+  /* The pillar art from the home page (Higgsfield stills), as a plate with the
+     real proof sitting on it. Fixed aspect ratio: no layout shift. */
+  .svc-plate {
+    position: relative;
+    width: 100%;
+    max-width: 520px;
+    margin-inline: auto;
+    aspect-ratio: 1;
+    overflow: hidden;
+    border: 1px solid var(--line-2);
+    border-radius: var(--radius-lg);
+    background: var(--bg-0, #08090c);
+    box-shadow: var(--shadow-lift), 0 0 80px rgba(255,42,60,0.12);
+    container-type: inline-size;
+  }
+  .svc-plate__art { position: absolute; inset: 0; }
+  .svc-plate__art picture, .svc-plate__art img { width: 100%; height: 100%; display: block; object-fit: cover; }
+  .svc-plate__art img { transform: scale(1.04); transition: transform 1200ms var(--ease-out); }
+  .svc-plate:hover .svc-plate__art img { transform: scale(1.08); }
+  .svc-plate__art::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(circle at 50% 38%, transparent 30%, rgba(8,9,12,0.55) 72%),
+      linear-gradient(180deg, rgba(8,9,12,0.15) 0%, transparent 35%, rgba(8,9,12,0.72) 68%, rgba(8,9,12,0.94) 100%);
+  }
+  .svc-plate__tag {
+    position: absolute;
+    top: var(--space-4);
+    inset-inline-start: var(--space-4);
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: 4px var(--space-3) 4px 6px;
+    border: 1px solid var(--line-2);
+    border-radius: var(--radius-pill);
+    background: rgba(8,9,12,0.7);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    color: var(--ink-dim);
+    font-size: var(--fs-xs);
+    font-weight: 700;
+  }
   .svc-hero__proof {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: var(--space-3);
+    position: absolute;
+    inset-inline: var(--space-4);
+    bottom: var(--space-4);
+    display: grid;
+    gap: var(--space-1);
     padding: var(--space-4) var(--space-5);
-    border: 1px solid var(--line);
+    border: 1px solid var(--line-2);
     border-radius: var(--radius);
-    background: var(--surface-glass);
+    background: rgba(10,12,16,0.78);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
     color: var(--ink);
     transition: border-color var(--t-base);
   }
+  .svc-hero__proof-k { font-size: var(--fs-xs); font-weight: 700; color: var(--gold); }
+  .svc-hero__proof :global(.proof--sm .proof__value) { font-size: clamp(2rem, 12cqi, 3rem); }
   .svc-hero__proof:hover { border-color: var(--gold); }
   .svc-hero__proof-meta { color: var(--ink-mute); font-size: var(--fs-sm); }
   .svc-hero__proof-link { color: var(--gold); font-weight: 700; }
@@ -437,14 +497,20 @@ const base = 'https://www.samp.ninja';
   /* Long ratio values (e.g. 25.3% to 30.7%) must fit a 390px card. */
   .svc-proof :global(.proof--md .proof__value) { font-size: clamp(1.9rem, 9vw, var(--fs-stat)); overflow-wrap: anywhere; }
   @media (max-width: 900px) {
-    .svc-hero__grid { grid-template-columns: 1fr; }
+    .svc-hero__grid { grid-template-columns: minmax(0, 1fr); }
     .svc-hero__visual { order: 2; }
+    .svc-plate { max-width: 560px; aspect-ratio: 4 / 3; margin-inline: 0; }
     .svc-features { grid-template-columns: 1fr; }
   }
   @media (max-width: 600px) {
     .svc-hero__actions :global(.btn) { flex: 1 1 100%; justify-content: center; }
+    /* Phones: the art as a band, the proof card overlapping its foot. */
+    .svc-plate { aspect-ratio: auto; }
+    .svc-plate__art { position: relative; height: 200px; }
+    .svc-hero__proof { position: relative; inset: auto; margin: -56px var(--space-3) var(--space-3); }
   }
   @media (prefers-reduced-motion: reduce) {
     .svc-more__card:hover { transform: none; }
+    .svc-plate__art img, .svc-plate:hover .svc-plate__art img { transition: none; transform: scale(1.04); }
   }
 </style>
