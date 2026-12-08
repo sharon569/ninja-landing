@@ -159,6 +159,7 @@ const base = 'https://www.samp.ninja';
     <ol class="svc-features">
       {service.features.map((f, i) => (
         <li class="svc-feature">
+          <span class="svc-feature__glyph" aria-hidden="true"><PillarGlyph active={[service.pillar]} size={40} /></span>
           <span class="svc-feature__num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
           <h3 class="svc-feature__title">{f.title}</h3>
           <p>{f.desc}</p>
@@ -392,11 +393,18 @@ const base = 'https://www.samp.ninja';
     gap: var(--space-5);
   }
   .svc-feature {
+    position: relative;
     padding: var(--space-6);
     border: 1px solid var(--line);
     border-radius: var(--radius-lg);
-    background: var(--surface-card);
+    background:
+      radial-gradient(ellipse at 0% 0%, rgba(255,42,60,0.07), transparent 55%),
+      var(--surface-card);
+    transition: border-color var(--t-base);
   }
+  .svc-feature:hover { border-color: var(--line-2); }
+  /* The pillar's blade marks each item (the shuriken as a system). */
+  .svc-feature__glyph { position: absolute; top: var(--space-5); inset-inline-end: var(--space-5); opacity: 0.85; }
   .svc-feature__num {
     display: block;
     font-family: var(--font-display);
