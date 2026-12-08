@@ -832,14 +832,18 @@ document.querySelectorAll('a[href^="#"]').forEach(a => {
     t.style.animationDelay = (-Math.random() * 5).toFixed(2) + 's';
   });
 
-  // Lazy place — wait until arena has size
+  // Lazy place — wait until arena has size. Inside a closed <details>
+  // (homepage easter egg) wait for it to open instead of polling every frame.
+  const gameBox = arena.closest('details');
   function tryPlace() {
+    if (gameBox && !gameBox.open) return; // placed when the box opens
     if (arena.getBoundingClientRect().width < 100) {
       requestAnimationFrame(tryPlace);
     } else {
       placeAll();
     }
   }
+  if (gameBox) gameBox.addEventListener('toggle', () => { if (gameBox.open) tryPlace(); });
   tryPlace();
 
   let resizeTO;

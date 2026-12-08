@@ -300,3 +300,76 @@ export const headlineFacts: FactKey[] = [
   'smartLandingBusinesses',
   'aiAssistantsLive',
 ];
+
+/* ------------------------------------------------------------------ */
+/* Before → after pairs for animated visuals (homepage case stories).  */
+/* Same sources as the caseMetrics above; the visuals animate `from`   */
+/* to `to`. No money amounts, ever.                                    */
+/* ------------------------------------------------------------------ */
+
+export interface BeforeAfter {
+  from: number;
+  to: number;
+  /** Decimal places to show while animating. */
+  decimals?: number;
+  /** Printed after the number, e.g. "%". */
+  unit?: string;
+  /** Length of each comparison window, as displayed. */
+  period?: string;
+  label: string;
+  definition: string;
+  /** Internal: where the number comes from. NEVER rendered. */
+  source: string;
+}
+
+export const beforeAfter = {
+  chimneyLeads: {
+    from: 8,
+    to: 30,
+    period: '12 ימים',
+    label: 'פניות מגוגל',
+    definition: caseMetrics.chimneyLeads.definition,
+    source: caseMetrics.chimneyLeads.source,
+  },
+  chimneyCallRate: {
+    from: 1.3,
+    to: 7.7,
+    decimals: 1,
+    unit: '%',
+    label: 'מהמבקרים בדף חייגו',
+    definition: caseMetrics.chimneyCallRate.definition,
+    source: caseMetrics.chimneyCallRate.source,
+  },
+  butcherKiryatOno: {
+    from: 10.7,
+    to: 3.8,
+    decimals: 1,
+    period: '9 ימים',
+    label: 'מיקום ממוצע בגוגל',
+    definition: caseMetrics.butcherKiryatOno.definition,
+    source: caseMetrics.butcherKiryatOno.source,
+  },
+  butcherHodHasharon: {
+    from: 6.7,
+    to: 3.8,
+    decimals: 1,
+    label: 'מיקום ממוצע, סניף נוסף',
+    definition: caseMetrics.butcherHodHasharon.definition,
+    source: caseMetrics.butcherHodHasharon.source,
+  },
+  butcherRamatHasharon: {
+    from: 8.1,
+    to: 3.7,
+    decimals: 1,
+    label: 'מיקום ממוצע, סניף שלישי',
+    definition: caseMetrics.butcherRamatHasharon.definition,
+    source: caseMetrics.butcherRamatHasharon.source,
+  },
+  coffeeShoppingDay: {
+    from: 1,
+    to: 7,
+    label: 'הכנסה יומית, יום רגיל מול יום מבצע',
+    definition: caseMetrics.coffeeShoppingDay.definition,
+    source: caseMetrics.coffeeShoppingDay.source,
+  },
+} satisfies Record<string, BeforeAfter>;

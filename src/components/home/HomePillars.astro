@@ -1,0 +1,202 @@
+---
+/**
+ * <HomePillars> — the two entry paths + the four pillars with every service.
+ *
+ * Entry paths (#for-store / #for-leads) are the targets of the hero links.
+ * Each path card lists its services, so the answer is there without JS.
+ * With JS, the active path (from the URL hash, or the card under the pointer
+ * or keyboard focus) also lights its services inside the pillars.
+ *
+ * Pillars use PillarGlyph (the shuriken as a system: one blade per pillar).
+ * Every service from src/data/services.ts is listed with its short card copy.
+ */
+import Section from '../ui/Section.astro';
+import SectionTitle from '../ui/SectionTitle.astro';
+import PillarGlyph from '../ui/PillarGlyph.astro';
+import Shuriken from '../Shuriken.astro';
+import { pillars, pillarOrder, servicesByPillar, services, entryPaths, serviceCount } from '../../data/services';
+import { cases } from '../../data/cases';
+
+const pathsFor = (slug: string) => entryPaths.filter((p) => (p.services as readonly string[]).includes(slug)).map((p) => p.key).join(' ');
+---
+
+<Section class="hp-pillars" id="services" labelledby="pillars-title" data-cta-location="pillars">
+    <SectionTitle
+      id="pillars-title"
+      eyebrow="מה אנחנו עושים"
+      title="ארבעה תחומים."
+      accent="צוות אחד."
+      lead={`בנייה, פרסום, אורגני ושימור. ${serviceCount} שירותים שעובדים יחד, או כל אחד לבד. תתחילו מהשאלה מה העסק שלכם צריך:`}
+    />
+
+    <div class="hp-paths">
+      {entryPaths.map((p) => {
+        const c = cases[p.caseSlug];
+        return (
+          <article class="hp-pathcard" id={`for-${p.key}`} data-path={p.key} aria-labelledby={`for-${p.key}-t`}>
+            <h3 class="hp-pathcard__title" id={`for-${p.key}-t`}>{p.title}</h3>
+            <p class="hp-pathcard__desc">{p.desc}</p>
+            <ul class="hp-pathcard__chips" aria-label="השירותים שמתאימים">
+              {p.services.map((slug) => services[slug] && (
+                <li><a href={`/services/${slug}`}>{services[slug].title}</a></li>
+              ))}
+            </ul>
+            {c && (
+              <a class="hp-pathcard__case" href={`/work/${c.slug}`}>
+                <span class="hp-pathcard__case-k">ככה זה נראה אצל לקוח</span>
+                <span class="hp-pathcard__case-t">{c.client}: <bdi dir="ltr">{c.bigNumber.value}</bdi> {c.bigNumber.label}</span>
+              </a>
+            )}
+          </article>
+        );
+      })}
+    </div>
+
+    <div class="hp-pgrid">
+      {pillarOrder.map((key) => (
+        <article class="hp-pillar" data-pillar={key} aria-labelledby={`pillar-${key}-t`}>
+          <div class="hp-pillar__top">
+            <PillarGlyph active={[key]} size={44} />
+            <span class="hp-pillar__en" lang="en">{pillars[key].en}</span>
+          </div>
+          <h3 class="hp-pillar__title" id={`pillar-${key}-t`}>{pillars[key].title}</h3>
+          <p class="hp-pillar__tag">{pillars[key].tagline}</p>
+          <ul class="hp-pillar__list">
+            {servicesByPillar(key).map((s) => (
+              <li data-paths={pathsFor(s.slug)}>
+                <Shuriken variant="bullet" />
+                <a href={`/services/${s.slug}`}>
+                  <span class="hp-pillar__svc">{s.title}</span>
+                  <span class="hp-pillar__desc">{s.cardDesc}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </article>
+      ))}
+    </div>
+
+    <p class="hp-pillars__all"><a href="/services" class="link-arrow">לכל השירותים בפירוט ←</a></p>
+</Section>
+
+<script>
+  // Light the services of the active entry path inside the pillars.
+  const sec = document.querySelector<HTMLElement>('.hp-pillars');
+  if (sec) {
+    const cards = [...sec.querySelectorAll<HTMLElement>('.hp-pathcard')];
+    const fromHash = () => {
+      const m = location.hash.match(/^#for-(store|leads)$/);
+      return m ? m[1] : '';
+    };
+    const set = (p: string) => {
+      if (p) sec.dataset.active = p;
+      else delete sec.dataset.active;
+      cards.forEach((c) => c.classList.toggle('is-active', c.dataset.path === p));
+    };
+    cards.forEach((card) => {
+      const p = card.dataset.path || '';
+      card.addEventListener('pointerenter', () => set(p));
+      card.addEventListener('pointerleave', () => set(fromHash()));
+      card.addEventListener('focusin', () => set(p));
+      card.addEventListener('focusout', (e) => {
+        if (!card.contains(e.relatedTarget as Node)) set(fromHash());
+      });
+    });
+    window.addEventListener('hashchange', () => set(fromHash()));
+    set(fromHash());
+  }
+</script>
+
+<style>
+  :global(.hp-pillars) { scroll-margin-top: 80px; }
+
+  /* ---- Entry paths ---- */
+  .hp-paths { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-5); margin-bottom: var(--space-7); }
+  .hp-pathcard {
+    scroll-margin-top: 96px;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    padding: var(--space-6);
+    border: 1px solid var(--line-red);
+    border-radius: var(--radius-lg);
+    background: linear-gradient(135deg, var(--tint-red), rgba(15,17,22,0.6));
+    transition: border-color var(--t-base), box-shadow var(--t-base);
+  }
+  .hp-pathcard.is-active, :global(html:not(.js)) .hp-pathcard:target { border-color: var(--red); box-shadow: var(--shadow-glow); }
+  .hp-pathcard__title { font-family: var(--font-display); font-weight: 900; font-size: var(--fs-xl); }
+  .hp-pathcard__desc { color: var(--ink-dim); line-height: var(--lh-body); }
+  .hp-pathcard__chips { list-style: none; display: flex; flex-wrap: wrap; gap: var(--space-2); }
+  .hp-pathcard__chips a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    padding: var(--space-1) var(--space-3);
+    border: 1px solid var(--line-2);
+    border-radius: var(--radius-pill);
+    color: var(--ink);
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    transition: border-color var(--t-fast), color var(--t-fast);
+  }
+  .hp-pathcard__chips a:hover, .hp-pathcard__chips a:focus-visible { border-color: var(--gold); color: var(--gold); }
+  .hp-pathcard__case {
+    margin-top: auto;
+    display: grid;
+    gap: 2px;
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--line);
+    color: var(--ink);
+  }
+  .hp-pathcard__case-k { color: var(--gold); font-weight: 700; font-size: var(--fs-sm); }
+  .hp-pathcard__case-t { color: var(--ink-dim); font-size: var(--fs-body-sm); }
+  .hp-pathcard__case-t bdi { color: var(--ink); font-weight: 800; font-family: var(--font-display); }
+  .hp-pathcard__case:hover .hp-pathcard__case-k { text-decoration: underline; }
+
+  /* ---- Pillars ---- */
+  .hp-pgrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-4); }
+  .hp-pillar {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding: var(--space-6) var(--space-5);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    background: var(--surface-card);
+  }
+  .hp-pillar__top { display: flex; align-items: center; justify-content: space-between; }
+  .hp-pillar__en { font-size: var(--fs-xs); font-weight: 800; letter-spacing: var(--tracking-caps); text-transform: uppercase; color: var(--gold); }
+  .hp-pillar__title { font-family: var(--font-display); font-weight: 900; font-size: var(--fs-2xl); margin-top: var(--space-3); }
+  .hp-pillar__tag { color: var(--ink-dim); font-size: var(--fs-body-sm); }
+  .hp-pillar__list { list-style: none; display: grid; gap: var(--space-1); margin-top: var(--space-4); }
+  .hp-pillar__list li {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: var(--space-2);
+    align-items: baseline;
+    padding: var(--space-2);
+    margin-inline: calc(var(--space-2) * -1);
+    border-radius: var(--radius-sm);
+    transition: background var(--t-fast), opacity var(--t-fast);
+  }
+  .hp-pillar__list a { display: grid; gap: 2px; color: var(--ink); }
+  .hp-pillar__svc { font-weight: 700; font-size: var(--fs-body-sm); line-height: 1.35; }
+  .hp-pillar__desc { color: var(--ink-mute); font-size: var(--fs-sm); line-height: 1.5; }
+  .hp-pillar__list a:hover .hp-pillar__svc, .hp-pillar__list a:focus-visible .hp-pillar__svc { color: var(--red); }
+
+  /* Active entry path: light its services, quiet the rest (never hidden). */
+  :global(.hp-pillars[data-active='store']) .hp-pillar__list li:not([data-paths~='store']),
+  :global(.hp-pillars[data-active='leads']) .hp-pillar__list li:not([data-paths~='leads']) { opacity: 0.55; }
+  :global(.hp-pillars[data-active='store']) .hp-pillar__list li[data-paths~='store'],
+  :global(.hp-pillars[data-active='leads']) .hp-pillar__list li[data-paths~='leads'] { background: var(--tint-red); }
+
+  .hp-pillars__all { text-align: center; margin-top: var(--space-6); }
+
+  @media (max-width: 1100px) { .hp-pgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 720px) {
+    .hp-paths, .hp-pgrid { grid-template-columns: 1fr; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hp-pillar__list li, .hp-pathcard { transition: none; }
+  }
+</style>

@@ -1,0 +1,129 @@
+---
+/**
+ * <FounderBlock> — who is behind the work.
+ *
+ * PORTRAIT: there is no real photo of Sharon in the repo yet. The frame below
+ * is a designed monogram, not a person. When a real portrait exists, put it at
+ * public/images/founder-sharon.jpg (4:5, at least 800x1000) and replace the
+ * monogram <div> with an <img> (width/height set, loading="lazy",
+ * alt="שרון, מייסד NINJA Digital"). Never use a generated face.
+ *
+ * Experience is the founder's (12+ years in Google), never an agency age.
+ */
+import Section from '../ui/Section.astro';
+import Eyebrow from '../ui/Eyebrow.astro';
+import ProofStat from '../ui/ProofStat.astro';
+import Shuriken from '../Shuriken.astro';
+import { facts, credentials } from '../../data/brand-facts';
+---
+
+<Section id="founder" labelledby="founder-title" class="hp-founder" data-cta-location="founder">
+  <div class="hp-founder__grid">
+    <figure class="hp-founder__portrait" data-portrait-slot="founder">
+      <div class="hp-founder__mono" aria-hidden="true">
+        <Shuriken variant="mark" spin={false} class="hp-founder__mark" />
+        <span class="hp-founder__initial">ש</span>
+      </div>
+      <figcaption>שרון · מייסד NINJA Digital</figcaption>
+    </figure>
+
+    <div class="hp-founder__text">
+      <Eyebrow tone="quiet">מי עומד מאחורי העבודה</Eyebrow>
+      <h2 id="founder-title" class="hp-founder__h">את NINJA Digital הקים שרון, <span class="hp-founder__accent"><bdi dir="ltr">{facts.yearsGoogle.value}</bdi> {facts.yearsGoogle.label}.</span></h2>
+      <p>
+        ראינו יותר מדי עסקים שמשלמים על קמפיינים, אתרים ודיוור אצל ספקים שונים, כשכל אחד מהם מדווח על הצלחה משלו
+        והמכירות לא זזות. לכן אצלנו צוות אחד אחראי על כל הדרך: מהאתר, דרך הפרסום ועד הלקוח שחוזר לקנות.
+      </p>
+      <p>
+        אתם מדברים ישירות עם האנשים שעושים את העבודה, ומקבלים דוחות שמראים מה השתנה ולמה.
+      </p>
+      <div class="hp-founder__facts">
+        <ProofStat fact={facts.yearsGoogle} size="sm" align="start" />
+        <ProofStat fact={facts.googleAdsAccounts} size="sm" align="start" />
+        <a class="hp-founder__cred" href={credentials.googlePartner.profileUrl} target="_blank" rel="noopener">
+          <span lang="en">{credentials.googlePartner.name}</span>
+          <span class="hp-founder__cred-sub">לפרופיל באתר של גוגל</span>
+          <span class="visually-hidden">(נפתח בחלון חדש)</span>
+        </a>
+      </div>
+      <a href="/about" class="link-arrow">עוד עלינו ←</a>
+    </div>
+  </div>
+</Section>
+
+<style>
+  .hp-founder__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 0.75fr) minmax(0, 1.25fr);
+    gap: clamp(var(--space-6), 6vw, var(--space-9));
+    align-items: center;
+  }
+  .hp-founder__portrait { margin: 0; display: grid; gap: var(--space-3); }
+  .hp-founder__mono {
+    position: relative;
+    aspect-ratio: 4 / 5;
+    display: grid;
+    place-items: center;
+    border: 1px solid var(--line-2);
+    border-radius: var(--radius-lg);
+    background:
+      radial-gradient(circle at 50% 40%, rgba(255,42,60,0.16), transparent 60%),
+      linear-gradient(160deg, var(--bg-2), var(--bg-0));
+    overflow: hidden;
+  }
+  .hp-founder__mono :global(.hp-founder__mark) { position: absolute; width: 78%; height: 78%; opacity: 0.16; }
+  .hp-founder__initial {
+    position: relative;
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-size: clamp(6rem, 14vw, 10rem);
+    line-height: 1;
+    background: var(--grad-steel);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .hp-founder__portrait figcaption { color: var(--ink-mute); font-size: var(--fs-sm); text-align: center; }
+
+  .hp-founder__text { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-4); }
+  .hp-founder__text :global(.eyebrow) { margin-bottom: 0; }
+  .hp-founder__h {
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-size: clamp(1.8rem, 3.6vw, 2.8rem);
+    line-height: 1.15;
+    text-wrap: balance;
+  }
+  .hp-founder__accent { background: var(--grad-blade); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .hp-founder__text p { color: var(--ink-dim); font-size: var(--fs-lead); line-height: var(--lh-relaxed); max-width: 60ch; }
+  .hp-founder__facts {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-5) var(--space-7);
+    padding-block: var(--space-4);
+    border-block: 1px solid var(--line);
+    width: 100%;
+  }
+  .hp-founder__cred {
+    display: grid;
+    padding: var(--space-2) var(--space-4);
+    border: 1px solid var(--line-2);
+    border-radius: var(--radius);
+    color: var(--ink);
+    font-family: var(--font-display);
+    font-weight: 800;
+    transition: border-color var(--t-fast);
+  }
+  .hp-founder__cred:hover, .hp-founder__cred:focus-visible { border-color: var(--gold); }
+  .hp-founder__cred-sub { color: var(--ink-mute); font-family: var(--font-body); font-weight: 500; font-size: var(--fs-sm); }
+
+  @media (max-width: 860px) {
+    .hp-founder__grid { grid-template-columns: 1fr; }
+    /* Anchor number definitions to the facts row so they stay on screen. */
+    .hp-founder__facts { position: relative; }
+    .hp-founder__facts :global(.proof), .hp-founder__facts :global(.proof__info) { position: static; }
+    .hp-founder__facts :global(.proof__tip) { right: 0; left: auto; max-width: 100%; }
+    .hp-founder__portrait { max-width: 260px; margin-inline: auto; }
+  }
+</style>

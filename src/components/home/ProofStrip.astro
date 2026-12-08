@@ -1,0 +1,92 @@
+---
+/**
+ * <ProofStrip> — compact proof right under the hero.
+ * The only two credentials (Google Partner, Flashy Partner — monochrome, per
+ * the brand book's third-party-logo rule) and the headline facts from
+ * brand-facts. Every fact has its definition one tap away (ProofStat).
+ */
+import ProofStat from '../ui/ProofStat.astro';
+import { credentials, facts, headlineFacts } from '../../data/brand-facts';
+
+const creds = [credentials.googlePartner, credentials.flashyPartner];
+---
+
+<section class="hp-strip" id="strip" aria-label="שותפויות ומספרים" data-cta-location="proof-strip">
+  <div class="container hp-strip__inner">
+    <ul class="hp-strip__creds" aria-label="שותפויות">
+      {creds.map((c) => (
+        <li>
+          <a href={c.profileUrl} target="_blank" rel="noopener" class="hp-cred" title={c.note}>
+            <svg class="hp-cred__tick" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false">
+              <path d="M8 1l1.8 1.3 2.2-.1.7 2.1 1.8 1.3-.7 2.1.7 2.1-1.8 1.3-.7 2.1-2.2-.1L8 15l-1.8-1.3-2.2.1-.7-2.1L1.5 10.4l.7-2.1-.7-2.1 1.8-1.3.7-2.1 2.2.1z" fill="none" stroke="currentColor" stroke-width="1.2" />
+              <path d="M5.2 8.2l1.9 1.8 3.7-3.8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            <span lang="en">{c.name}</span>
+            <span class="visually-hidden">(נפתח בחלון חדש)</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+    <div class="hp-strip__facts">
+      {headlineFacts.map((k) => (
+        <ProofStat fact={facts[k]} size="sm" align="start" />
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .hp-strip {
+    position: relative;
+    z-index: 2;
+    padding-block: var(--space-6);
+    border-block: 1px solid var(--line);
+    background: linear-gradient(180deg, rgba(17,20,27,0.6), rgba(12,14,19,0.3));
+  }
+  .hp-strip__inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-6) var(--space-7);
+    flex-wrap: wrap;
+  }
+  .hp-strip__creds { list-style: none; display: flex; flex-wrap: wrap; gap: var(--space-3); }
+  .hp-cred {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 44px;
+    padding: var(--space-2) var(--space-4);
+    border: 1px solid var(--line-2);
+    border-radius: var(--radius-pill);
+    color: var(--ink);
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: var(--fs-body-sm);
+    transition: border-color var(--t-fast);
+  }
+  .hp-cred:hover, .hp-cred:focus-visible { border-color: var(--gold); }
+  .hp-cred__tick { color: var(--gold); }
+
+  .hp-strip__facts {
+    display: grid;
+    grid-template-columns: repeat(4, auto);
+    gap: var(--space-4) clamp(var(--space-5), 4vw, var(--space-8));
+  }
+  .hp-strip__facts :global(.proof__label) { max-width: 18ch; }
+  /* Facts on the left half open their definition toward the right, so the
+     tooltip never pushes past the viewport edge. */
+  .hp-strip__facts > :global(.proof:nth-child(n+3) .proof__tip) { right: auto; left: -8px; }
+  @media (max-width: 720px) {
+    .hp-strip__facts > :global(.proof:nth-child(n+3) .proof__tip) { right: -8px; left: auto; }
+    .hp-strip__facts > :global(.proof:nth-child(even) .proof__tip) { right: auto; left: -8px; }
+  }
+
+  @media (max-width: 1100px) {
+    .hp-strip__inner { justify-content: center; }
+  }
+  @media (max-width: 720px) {
+    .hp-strip__facts { grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; }
+    .hp-strip__creds { justify-content: center; width: 100%; }
+  }
+</style>

@@ -1,0 +1,209 @@
+---
+/**
+ * <HomeHero> — the homepage hero.
+ *
+ * Positioning in one breath (one team: build · ads · organic · retention, for
+ * online stores and lead-driven businesses, Israel + USA), one real proof
+ * stat (the Boston landing-page case), one primary CTA + WhatsApp, and the
+ * two entry paths. The entry paths are anchors (#for-store / #for-leads) into
+ * the pillars section, so they work without JS.
+ *
+ * Signature moment of this screen: the proof card slides in over the slowly
+ * turning shuriken. Everything else is still. Reduced motion: no entrance,
+ * no spin (global rule).
+ *
+ * id="hero" is observed by <HomeStickyCTA> (bar/FAB appear after the hero).
+ */
+import Shuriken from '../Shuriken.astro';
+import SectionTitle from '../ui/SectionTitle.astro';
+import ProofStat from '../ui/ProofStat.astro';
+import { caseMetrics, markets } from '../../data/brand-facts';
+import { entryPaths } from '../../data/services';
+
+const proof = caseMetrics.chimneyLeads;
+const pathHints: Record<string, string> = {
+  store: 'חנות, פרסום, דיוור ומועדון',
+  leads: 'דפי נחיתה, גוגל ו-SEO מקומי',
+};
+---
+
+<section class="hp-hero" id="hero" aria-labelledby="hero-title" data-cta-location="hero">
+  <div class="container hp-hero__inner">
+    <div class="hp-hero__text">
+      <SectionTitle
+        id="hero-title"
+        level={1}
+        align="start"
+        eyebrow={`סוכנות שיווק דיגיטלי · ${markets.line}`}
+        title="בונים, מפרסמים, מקדמים"
+        accent="ומחזירים לקוחות."
+        class="hp-hero__title"
+      >
+        <p>
+          צוות אחד לחנויות אונליין ולעסקים שחיים מלידים ושיחות: האתר או החנות, Google Ads ו-Meta,
+          SEO, ודיוור ומועדוני לקוחות ב-Flashy. אחריות אחת על כל הדרך, ומספרים שאפשר לבדוק.
+        </p>
+      </SectionTitle>
+
+      <div class="hp-hero__actions">
+        <a href="/contact" class="btn btn-primary lg" data-magnetic>לפגישת היכרות</a>
+        <a href="https://wa.me/972545822451" class="btn btn-ghost lg hp-hero__wa" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.95.5 3.84 1.46 5.51L2 22l4.74-1.55a9.9 9.9 0 005.3 1.45h.01c5.46 0 9.9-4.45 9.9-9.91 0-2.65-1.03-5.13-2.9-7-1.86-1.87-4.34-2.9-7-2.9zm5.86 14.13c-.25.7-1.45 1.34-2 1.42-.51.07-1.16.1-1.86-.12a16 16 0 01-1.7-.63c-3-1.3-4.94-4.31-5.09-4.5-.15-.2-1.21-1.6-1.21-3.05 0-1.45.76-2.16 1.03-2.46.27-.3.59-.37.78-.37l.57.01c.18.01.43-.07.67.51l.94 2.27c.07.16.13.34.02.54l-.27.42-.4.46c-.13.13-.27.28-.12.55.16.27.7 1.16 1.5 1.87 1.03.93 1.9 1.21 2.17 1.35.27.13.43.11.6-.07.16-.18.69-.8.88-1.07.18-.27.36-.22.6-.13l1.65.78c.28.13.46.2.53.31.07.1.07.6-.18 1.3z"/></svg>
+          <span>WhatsApp</span>
+          <span class="visually-hidden">(נפתח בחלון חדש)</span>
+        </a>
+      </div>
+
+      <nav class="hp-hero__paths" aria-label="מה מתאים לכם?">
+        <p class="hp-hero__paths-q">מה מתאים לכם?</p>
+        <ul>
+          {entryPaths.map((p) => (
+            <li>
+              <a href={`#for-${p.key}`} class="hp-path" data-path={p.key} data-cta>
+                <span class="hp-path__title">{p.title}</span>
+                <span class="hp-path__hint">{pathHints[p.key]}</span>
+                <span class="hp-path__arrow" aria-hidden="true">←</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </div>
+
+    <div class="hp-hero__visual">
+      <div class="hp-hero__mark" aria-hidden="true">
+        <Shuriken variant="hero" />
+      </div>
+      <a href="#stories" class="hp-proof">
+        <span class="hp-proof__kicker">מקרה אמיתי · ארה״ב</span>
+        <ProofStat fact={proof} size="lg" align="start" plain />
+        <span class="hp-proof__cap" id="hero-proof-cap">
+          חברת ארובות בבוסטון: <bdi>30</bdi> פניות במקום <bdi>8</bdi>, אחרי שהחלפנו את האתר בדף נחיתה לכל שירות.
+        </span>
+        <span class="hp-proof__more">איך זה קרה <span aria-hidden="true">↓</span></span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .hp-hero {
+    position: relative;
+    z-index: 2;
+    padding-block: clamp(110px, 14vw, 160px) clamp(var(--space-8), 8vw, var(--space-9));
+    overflow: hidden;
+  }
+  .hp-hero::before {
+    /* One quiet light source behind the mark. */
+    content: '';
+    position: absolute;
+    inset-inline-start: -10%;
+    top: 10%;
+    width: 60%;
+    aspect-ratio: 1;
+    background: radial-gradient(circle, rgba(255,42,60,0.14), transparent 65%);
+    pointer-events: none;
+  }
+  .hp-hero__inner {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    gap: clamp(var(--space-7), 6vw, var(--space-9));
+    align-items: center;
+  }
+
+  .hp-hero__text :global(.hp-hero__title) { margin: 0 0 var(--space-6); max-width: 680px; }
+  .hp-hero__text :global(.hp-hero__title .ui-title__h) { font-size: clamp(2.3rem, 5.6vw, 4.6rem); }
+  .hp-hero__text :global(.hp-hero__title .ui-title__lead) { font-size: var(--fs-lead-lg); line-height: var(--lh-relaxed); max-width: 60ch; }
+
+  .hp-hero__actions { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+  .hp-hero__wa svg { color: #25d366; }
+
+  .hp-hero__paths { margin-top: var(--space-7); }
+  .hp-hero__paths-q {
+    font-size: var(--fs-xs);
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--ink-mute);
+    margin-bottom: var(--space-3);
+  }
+  .hp-hero__paths ul { list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); }
+  .hp-path {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 2px var(--space-3);
+    align-items: center;
+    height: 100%;
+    padding: var(--space-4) var(--space-5);
+    border: 1px solid var(--line-2);
+    border-radius: var(--radius);
+    background: var(--surface-glass);
+    color: var(--ink);
+    transition: border-color var(--t-fast), background var(--t-fast), transform var(--t-fast);
+  }
+  .hp-path:hover, .hp-path:focus-visible { border-color: var(--red); background: var(--tint-red); transform: translateY(-2px); }
+  .hp-path__title { font-family: var(--font-display); font-weight: 800; font-size: var(--fs-lg); grid-column: 1; }
+  .hp-path__hint { color: var(--ink-mute); font-size: var(--fs-sm); grid-column: 1; }
+  .hp-path__arrow { grid-column: 2; grid-row: 1 / span 2; color: var(--gold); font-size: var(--fs-xl); transition: transform var(--t-fast); }
+  .hp-path:hover .hp-path__arrow { transform: translateX(-4px); }
+
+  /* ---- Visual: mark + proof card ---- */
+  .hp-hero__visual {
+    position: relative;
+    display: grid;
+    place-items: center;
+    aspect-ratio: 1;
+    max-width: 520px;
+    width: 100%;
+    margin-inline: auto;
+  }
+  .hp-hero__mark { position: absolute; inset: 4%; opacity: 0.9; }
+  .hp-hero__mark :global(.hero-shuriken) { filter: drop-shadow(0 0 50px var(--red-glow)); }
+
+  .hp-proof {
+    position: relative;
+    z-index: 3;
+    display: grid;
+    gap: var(--space-3);
+    width: min(330px, 86%);
+    padding: var(--space-6);
+    border: 1px solid var(--line-2);
+    border-radius: var(--radius-lg);
+    background: rgba(10,12,16,0.82);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    box-shadow: var(--shadow-lift);
+    color: var(--ink);
+    transform: translate(-14%, 22%);
+    animation: hpProofIn var(--dur-elegant) var(--ease-out) 250ms both;
+    transition: border-color var(--t-fast);
+  }
+  .hp-proof:hover, .hp-proof:focus-visible { border-color: var(--gold); }
+  .hp-proof__kicker { font-size: var(--fs-xs); font-weight: 700; color: var(--gold); letter-spacing: 0.06em; }
+  .hp-proof__cap { color: var(--ink-dim); font-size: var(--fs-sm); line-height: var(--lh-body); }
+  .hp-proof__cap bdi { color: var(--ink); font-weight: 700; }
+  .hp-proof__more { color: var(--gold); font-weight: 700; font-size: var(--fs-sm); }
+  @keyframes hpProofIn {
+    from { opacity: 0; transform: translate(-14%, calc(22% + 24px)); }
+    to { opacity: 1; transform: translate(-14%, 22%); }
+  }
+
+  @media (max-width: 960px) {
+    .hp-hero__inner { grid-template-columns: 1fr; }
+    .hp-hero__visual { max-width: 420px; aspect-ratio: auto; min-height: 300px; }
+    .hp-hero__mark { inset: 0 12%; aspect-ratio: 1; }
+    .hp-proof { transform: none; animation-name: hpProofInFlat; margin-block: var(--space-7) var(--space-4); }
+    @keyframes hpProofInFlat { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+  }
+  @media (max-width: 600px) {
+    .hp-hero { padding-top: 104px; }
+    .hp-hero__actions :global(.btn) { flex: 1 1 auto; justify-content: center; }
+    .hp-hero__paths ul { grid-template-columns: 1fr; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hp-proof { animation: none; }
+    .hp-path, .hp-path__arrow { transition: none; }
+    .hp-path:hover, .hp-path:focus-visible { transform: none; }
+  }
+</style>

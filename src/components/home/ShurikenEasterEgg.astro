@@ -1,0 +1,89 @@
+---
+/**
+ * <ShurikenEasterEgg> — the shuriken target game, kept as a small, opt-in
+ * easter egg after the FAQ. Purpose: a breather that still tells the truth —
+ * every target is a real number from brand-facts, and a hit says where it
+ * comes from. Closed by default (<details>), so it costs nothing to skip.
+ *
+ * Keyboard: Tab between targets, Enter/Space throws (public/site.js).
+ * The game script waits for the <details> to open before placing targets.
+ */
+import { caseMetrics as m } from '../../data/brand-facts';
+
+const targets = [
+  { key: 'chimneyLeads', short: 'פניות', where: 'חברת ארובות בבוסטון' },
+  { key: 'coffeeShoppingDay', short: 'הכנסה ביום', where: 'חנות קפה אונליין' },
+  { key: 'chimneyCpl', short: 'עלות לפנייה', where: 'חברת ארובות בבוסטון' },
+  { key: 'butcherNonBrand', short: 'קליקים', where: 'רשת קצביות' },
+  { key: 'chimneyCallRate', short: 'חייגו', where: 'חברת ארובות בבוסטון' },
+] as const;
+---
+
+<section class="hp-egg" id="game" aria-label="משחק קטן" data-cta-location="game">
+  <div class="container">
+    <details class="hp-egg__box">
+      <summary class="hp-egg__sum">
+        <svg viewBox="0 0 64 64" width="22" height="22" aria-hidden="true" focusable="false"><path d="M32 4 L38 26 L60 32 L38 38 L32 60 L26 38 L4 32 L26 26 Z" fill="currentColor" /></svg>
+        <span>יש לכם דקה? <b>חמש מטרות, חמישה מספרים אמיתיים.</b></span>
+        <span class="hp-egg__chev" aria-hidden="true"></span>
+      </summary>
+
+      <div class="game-frame">
+        <div class="game-arena" id="gameArena" role="group" aria-label="משחק זריקת שורקנים על מטרות. Tab למעבר בין מטרות, Enter לזריקה.">
+          <div class="arena-grid" aria-hidden="true"></div>
+          <div class="game-hud" role="status" aria-live="polite" aria-atomic="true">
+            <div class="hud-stat"><span>פגיעות</span><b id="hudHits">0</b></div>
+            <div class="hud-stat"><span>דיוק</span><b id="hudAcc">—</b></div>
+            <div class="hud-stat"><span>שיא</span><b id="hudBest">0</b></div>
+            <button class="hud-reset" id="hudReset" type="button" aria-label="התחל מחדש"><span aria-hidden="true">↻</span></button>
+          </div>
+          <div class="game-hint" id="gameHint">לחצו על מטרה כדי לזרוק שורקן (או Tab ו-Enter)</div>
+          {targets.map((t) => (
+            <div
+              class="target"
+              data-kpi={t.key}
+              data-value={m[t.key].value}
+              tabindex="0"
+              role="button"
+              aria-label={`פגעו במטרה: ${m[t.key].label} ${m[t.key].value}, ${t.where}`}
+              title={`${t.where}: ${m[t.key].definition}`}
+            >
+              <span class="t-label">{t.short}</span><span class="t-value"><bdi dir="ltr">{m[t.key].value}</bdi></span>
+            </div>
+          ))}
+        </div>
+      </div>
+      <p class="game-subline">כל מטרה היא מספר מקייס אמיתי. <a href="#stories" class="link-arrow">הסיפורים מאחורי המספרים ←</a></p>
+    </details>
+  </div>
+</section>
+
+<style>
+  .hp-egg { position: relative; z-index: 2; padding-block: var(--space-5) var(--space-8); }
+  .hp-egg__box { max-width: 900px; margin-inline: auto; }
+  .hp-egg__sum {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-3);
+    min-height: 48px;
+    padding: var(--space-3) var(--space-5);
+    border: 1px dashed var(--line-2);
+    border-radius: var(--radius-pill);
+    color: var(--ink-dim);
+    cursor: pointer;
+    list-style: none;
+    transition: border-color var(--t-fast), color var(--t-fast);
+  }
+  .hp-egg__sum::-webkit-details-marker { display: none; }
+  .hp-egg__sum svg { color: var(--red); flex: none; }
+  .hp-egg__sum b { color: var(--ink); font-weight: 700; }
+  .hp-egg__sum:hover, .hp-egg__sum:focus-visible { border-color: var(--gold); color: var(--ink); }
+  .hp-egg__chev { width: 8px; height: 8px; border-inline-start: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(-45deg); transition: transform var(--t-fast); }
+  .hp-egg__box[open] .hp-egg__chev { transform: rotate(135deg); }
+  .hp-egg__box[open] .hp-egg__sum svg { animation: spin 900ms var(--ease-out) 1; }
+  .hp-egg :global(.game-frame) { margin-top: var(--space-5); }
+  @media (prefers-reduced-motion: reduce) {
+    .hp-egg__box[open] .hp-egg__sum svg { animation: none; }
+  }
+</style>

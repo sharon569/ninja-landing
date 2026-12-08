@@ -1,0 +1,109 @@
+---
+/**
+ * <HowWeWork> — four steps, outcomes not machinery. No internal tool names.
+ * Motion: the blade rule under the steps draws once when the list enters
+ * view (CSS transition toggled by IntersectionObserver); static under
+ * reduced motion and without JS.
+ */
+import Section from '../ui/Section.astro';
+import SectionTitle from '../ui/SectionTitle.astro';
+import { caseMetrics as m } from '../../data/brand-facts';
+
+const steps = [
+  {
+    t: 'קודם מודדים נכון',
+    d: 'לפני שנוגעים בקמפיין, בודקים שהמדידה סופרת פניות ורכישות אמיתיות. באחד האודיטים מצאנו המרות שנספרו פעמיים, וגוגל קיבל תמונה מנופחת.',
+    fact: m.locksmithInflation,
+  },
+  {
+    t: 'תוכנית כתובה לפני כל שינוי',
+    d: 'מה משנים, למה, ומה אמור לקרות. כל שינוי נכתב לפני שהוא יוצא לפועל, ואחרי כמה שבועות בודקים אם זה באמת קרה.',
+  },
+  {
+    t: 'צוות אחד מפעיל את הכול',
+    d: 'האתר, הפרסום, הדיוור והמדידה אצל אותו צוות. מבצע יוצא באותו יום במודעות, באתר, במייל וב-SMS, ואף אחד לא מחכה לספק אחר.',
+  },
+  {
+    t: 'דוח שמראה מה השתנה',
+    d: 'אחרי כל מבצע ובכל חודש: מה עשינו, מה זז ומה הלאה. בשפה פשוטה, ומול האנשים שעושים את העבודה, גם ב-WhatsApp.',
+  },
+];
+---
+
+<Section id="how" labelledby="how-title" tone="raised" class="hp-how" data-cta-location="how">
+  <SectionTitle
+    id="how-title"
+    eyebrow="איך אנחנו עובדים"
+    title="שקט בתהליך."
+    accent="ברור בתוצאה."
+    lead="ארבעה כללים שלא משתנים, לא משנה אם זה חנות, דף נחיתה או קמפיין."
+  />
+  <ol class="hp-how__list">
+    {steps.map((s, i) => (
+      <li class="hp-how__step">
+        <span class="hp-how__num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+        <h3 class="hp-how__t">{s.t}</h3>
+        <p class="hp-how__d">{s.d}</p>
+        {s.fact && (
+          <p class="hp-how__fact"><b dir="ltr">{s.fact.value}</b> {s.fact.label}</p>
+        )}
+      </li>
+    ))}
+  </ol>
+</Section>
+
+<script>
+  const list = document.querySelector<HTMLElement>('.hp-how__list');
+  if (list && 'IntersectionObserver' in window) {
+    list.classList.add('is-armed');
+    const io = new IntersectionObserver((entries) => {
+      if (entries.some((e) => e.isIntersecting)) { list.classList.add('is-drawn'); io.disconnect(); }
+    }, { threshold: 0.35 });
+    io.observe(list);
+  }
+</script>
+
+<style>
+  .hp-how__list {
+    position: relative;
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-5);
+    padding-top: var(--space-6);
+  }
+  /* The blade rule across the steps. */
+  .hp-how__list::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    inset-inline: 0;
+    height: 2px;
+    background: linear-gradient(270deg, var(--red), var(--gold), transparent);
+    transform-origin: right center;
+  }
+  .hp-how__list.is-armed::before { transform: scaleX(0); transition: transform 1200ms var(--ease-blade); }
+  .hp-how__list.is-drawn::before { transform: scaleX(1); }
+
+  .hp-how__step { display: flex; flex-direction: column; gap: var(--space-3); }
+  .hp-how__num {
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-size: var(--fs-3xl);
+    line-height: 1;
+    background: var(--grad-blade);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .hp-how__t { font-family: var(--font-display); font-weight: 800; font-size: var(--fs-lg); line-height: 1.3; }
+  .hp-how__d { color: var(--ink-dim); font-size: var(--fs-body-sm); line-height: var(--lh-relaxed); }
+  .hp-how__fact { margin-top: auto; padding-top: var(--space-3); border-top: 1px solid var(--line); color: var(--ink-mute); font-size: var(--fs-sm); }
+  .hp-how__fact b { color: var(--gold); font-family: var(--font-display); font-weight: 800; unicode-bidi: isolate; }
+
+  @media (max-width: 1000px) { .hp-how__list { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: var(--space-7); } }
+  @media (max-width: 600px) { .hp-how__list { grid-template-columns: 1fr; } }
+  @media (prefers-reduced-motion: reduce) {
+    .hp-how__list.is-armed::before { transform: none; transition: none; }
+  }
+</style>

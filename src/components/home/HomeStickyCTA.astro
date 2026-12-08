@@ -1,0 +1,108 @@
+---
+/**
+ * <HomeStickyCTA> — homepage-only contact shortcuts that appear after the hero.
+ *   mobile (≤900px): bottom bar with "פגישת היכרות" + WhatsApp (the nav CTA
+ *                    lives inside the burger on mobile, so this is the
+ *                    always-visible action).
+ *   desktop:         a WhatsApp FAB.
+ * Hidden while the hero (which has its own CTAs) or the final CTA band is in
+ * view. Hidden = visibility:hidden, so it is out of the tab order too.
+ * Without JS it is simply always visible. The page passes hideFloatWA to
+ * Layout so there is only one WhatsApp float.
+ */
+const WA = 'https://wa.me/972545822451';
+const waIcon = 'M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.95.5 3.84 1.46 5.51L2 22l4.74-1.55a9.9 9.9 0 005.3 1.45h.01c5.46 0 9.9-4.45 9.9-9.91 0-2.65-1.03-5.13-2.9-7-1.86-1.87-4.34-2.9-7-2.9zm5.86 14.13c-.25.7-1.45 1.34-2 1.42-.51.07-1.16.1-1.86-.12a16 16 0 01-1.7-.63c-3-1.3-4.94-4.31-5.09-4.5-.15-.2-1.21-1.6-1.21-3.05 0-1.45.76-2.16 1.03-2.46.27-.3.59-.37.78-.37l.57.01c.18.01.43-.07.67.51l.94 2.27c.07.16.13.34.02.54l-.27.42-.4.46c-.13.13-.27.28-.12.55.16.27.7 1.16 1.5 1.87 1.03.93 1.9 1.21 2.17 1.35.27.13.43.11.6-.07.16-.18.69-.8.88-1.07.18-.27.36-.22.6-.13l1.65.78c.28.13.46.2.53.31.07.1.07.6-.18 1.3z';
+---
+
+<div class="hp-sticky" data-cta-location="sticky">
+  <div class="hp-sticky__bar">
+    <a href="/contact" class="btn btn-primary hp-sticky__main">לפגישת היכרות</a>
+    <a href={WA} class="hp-sticky__wa" target="_blank" rel="noopener" aria-label="שיחת WhatsApp (נפתח בחלון חדש)">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path fill="currentColor" d={waIcon} /></svg>
+      <span class="hp-sticky__wa-t">WhatsApp</span>
+    </a>
+  </div>
+</div>
+
+<script>
+  const el = document.querySelector<HTMLElement>('.hp-sticky');
+  const hero = document.getElementById('hero');
+  const finalCta = document.querySelector('[data-cta-location="final"]');
+  if (el && hero && 'IntersectionObserver' in window) {
+    el.classList.add('is-armed');
+    const visible = new Set<Element>();
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => (e.isIntersecting ? visible.add(e.target) : visible.delete(e.target)));
+      el.classList.toggle('is-shown', visible.size === 0);
+    }, { threshold: 0 });
+    io.observe(hero);
+    if (finalCta) io.observe(finalCta);
+  }
+</script>
+
+<style>
+  .hp-sticky {
+    position: fixed;
+    z-index: 90;
+    inset-inline-end: 24px; /* left in RTL */
+    bottom: 24px;
+    transition: transform var(--dur-base) var(--ease-out), opacity var(--dur-base), visibility 0s;
+  }
+  .hp-sticky.is-armed:not(.is-shown) {
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(24px);
+    transition: transform var(--dur-base) var(--ease-out), opacity var(--dur-base), visibility 0s var(--dur-base);
+  }
+  .hp-sticky__main { display: none; }
+  .hp-sticky__wa {
+    display: grid;
+    place-items: center;
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background: #25d366;
+    color: #fff;
+    box-shadow: 0 12px 30px rgba(37,211,102,0.4);
+    transition: transform var(--t-base);
+  }
+  .hp-sticky__wa:hover { transform: scale(1.08); }
+  .hp-sticky__wa-t {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+  }
+
+  @media (max-width: 900px) {
+    .hp-sticky {
+      inset-inline: 0;
+      bottom: 0;
+      padding: var(--space-2) var(--space-4) calc(var(--space-2) + env(safe-area-inset-bottom));
+      background: rgba(8,9,12,0.94);
+      border-top: 1px solid var(--line-2);
+      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(12px);
+    }
+    .hp-sticky.is-armed:not(.is-shown) { transform: translateY(100%); }
+    .hp-sticky__bar { display: flex; gap: var(--space-2); max-width: 560px; margin-inline: auto; }
+    .hp-sticky__main { display: inline-flex; flex: 1; justify-content: center; padding-block: 12px; }
+    .hp-sticky__wa {
+      width: auto;
+      height: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-2);
+      padding: 0 var(--space-4);
+      border-radius: var(--radius-pill);
+      box-shadow: none;
+      font-weight: 700;
+      color: #04150a;
+    }
+    .hp-sticky__wa-t { position: static; width: auto; height: auto; overflow: visible; clip: auto; }
+    /* Keep the footer's last line clear of the bar. */
+    :global(body:has(.hp-sticky)) { padding-bottom: 72px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hp-sticky, .hp-sticky.is-armed:not(.is-shown) { transition: none; transform: none; }
+    .hp-sticky__wa { transition: none; }
+  }
+</style>

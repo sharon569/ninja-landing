@@ -1,31 +1,87 @@
 ---
 export const prerender = true;
+/**
+ * Homepage — narrative order:
+ *   Hero (positioning, one real proof, CTA + WhatsApp, two entry paths)
+ *   → proof strip (the two credentials + headline facts)
+ *   → real work early (case cards)
+ *   → the 4 pillars with every service (+ the two entry paths)
+ *   → how we work → founder
+ *   → three case stories in scroll motion (the signature moment)
+ *   → FAQ → (opt-in shuriken easter egg) → final CTA.
+ *
+ * Every number comes from src/data/brand-facts.ts; cases from src/data/cases.ts.
+ * No client names, no money amounts, no internal tools.
+ */
 import Layout from '../layouts/Layout.astro';
-import Shuriken from '../components/Shuriken.astro';
-import { getCollection } from 'astro:content';
-import { facts, caseMetrics, credentials, markets, expertise } from '../data/brand-facts';
-import { caseList } from '../data/cases';
-import { pillars, pillarOrder, servicesByPillar, serviceList, entryPaths, services } from '../data/services';
+import Section from '../components/ui/Section.astro';
+import SectionTitle from '../components/ui/SectionTitle.astro';
+import CaseCard from '../components/ui/CaseCard.astro';
+import FAQ from '../components/ui/FAQ.astro';
+import CTABand from '../components/ui/CTABand.astro';
+import HomeHero from '../components/home/HomeHero.astro';
+import ProofStrip from '../components/home/ProofStrip.astro';
+import HomePillars from '../components/home/HomePillars.astro';
+import HowWeWork from '../components/home/HowWeWork.astro';
+import FounderBlock from '../components/home/FounderBlock.astro';
+import CaseStories from '../components/home/CaseStories.astro';
+import ShurikenEasterEgg from '../components/home/ShurikenEasterEgg.astro';
+import HomeStickyCTA from '../components/home/HomeStickyCTA.astro';
+import { facts, caseMetrics as m, credentials, markets } from '../data/brand-facts';
+import { cases } from '../data/cases';
+import { serviceList } from '../data/services';
 
-const heroFacts = [facts.yearsGoogle, facts.clientsServed, facts.smartLandingBusinesses];
-const statFacts = [facts.clientsServed, facts.googleAdsAccounts, facts.smartLandingBusinesses, facts.aiAssistantsLive];
-const previewCases = caseList.slice(0, 5);
-const stripItems = [credentials.googlePartner.name, credentials.flashyPartner.name, ...expertise.filter((e) => e !== 'Google Ads' && e !== 'Flashy')];
+/* Early work: breadth of what we build. The three result stories (Boston,
+   butcher chain, coffee store) are told in motion further down. */
+const workSlugs = [
+  'dynamic-landing-platform-usa',
+  'ai-store-assistants',
+  'roastery-operations',
+  'b2b-quote-configurator',
+  'b2b-catalog-ai-studio',
+];
+const workCases = workSlugs.map((s) => cases[s]).filter(Boolean);
 
-let recentPosts: any[] = [];
-try {
-  const allPosts = await getCollection('blog');
-  recentPosts = allPosts
-    .sort((a, b) => new Date(b.data.date).getTime() - new Date(a.data.date).getTime())
-    .slice(0, 3);
-} catch (e) {
-  recentPosts = [];
-}
+const faq = [
+  {
+    q: 'עם איזה עסקים אתם עובדים?',
+    a: `עם שני סוגים של עסקים: חנויות אונליין, ועסקים שחיים מלידים ושיחות, כמו עסקי שירות מקומיים וחברות B2B. ${markets.line}: עד היום עבדנו עם ⁦${facts.clientsServed.value}⁩ עסקים.`,
+  },
+  {
+    q: 'חייבים לקחת את כל השירותים?',
+    a: 'לא. אפשר להתחיל בתחום אחד, למשל קמפיין בגוגל או דף נחיתה, ולהוסיף בהמשך. היתרון של צוות אחד מורגש כשהאתר, הפרסום והדיוור עובדים יחד, אבל אין חובה להתחיל מהכול.',
+  },
+  {
+    q: 'צריך לבנות את האתר מחדש?',
+    a: 'בדרך כלל לא. הרבה מהעבודה שלנו נבנית מעל מה שכבר קיים: מערכות ליקוט ומלאי מעל חנות Shopify קיימת, עוזר חיפוש AI כתוסף לחנות WooCommerce, ודף נחיתה ייעודי לצד האתר. כשבאמת צריך אתר חדש, נגיד את זה ונסביר למה.',
+  },
+  {
+    q: 'אילו הסמכות יש לכם?',
+    a: `אנחנו ${credentials.googlePartner.name} ו-${credentials.flashyPartner.name}, ואפשר לבדוק את שתיהן. ב-Meta, ב-Shopify וב-WooCommerce אנחנו עובדים כל יום, אבל לא נכתוב "מוסמכים" במקום שאין תעודה.`,
+  },
+  {
+    q: 'איך יודעים שזה עובד?',
+    a: `קודם מוודאים שהמדידה סופרת פניות ורכישות אמיתיות, ורק אז משנים קמפיינים. באחד האודיטים גילינו שגוגל ספר פי ${m.locksmithInflation.value.replace('×', '')} המרות ממה שהיו באמת, בגלל ספירה כפולה. אחרי זה תקבלו דוח שמראה מה השתנה ולמה.`,
+  },
+  {
+    q: 'למה אין באתר שמות של לקוחות?',
+    a: 'בחרנו לא לפרסם שמות, לוגואים או סכומי כסף של לקוחות. כל מספר באתר מגיע מדוח אמיתי, ולצד כל מספר יש הסבר מה בדיוק נספר בו.',
+  },
+  {
+    q: 'אתם עובדים גם עם עסקים בארה״ב?',
+    a: `כן. ${facts.smartLandingBusinesses.value} ${facts.smartLandingBusinesses.label}, ולקוחות נוספים בארה״ב בפרסום, בקטלוגים ובמדידה.`,
+  },
+  {
+    q: 'כמה זה עולה?',
+    a: 'זה תלוי בהיקף: חנות חדשה, קמפיין שוטף או מערכת בהתאמה אישית הם דברים שונים מאוד. אחרי שיחת היכרות ובדיקה של הנתונים שלכם נשלח הצעת מחיר מפורטת, עם מה כלול בה ומה לא.',
+  },
+];
 ---
 
 <Layout
-  title="NINJA Digital | סוכנות שיווק דיגיטלי: אתרים, Google Ads, Meta, SEO ו-Flashy"
-  description="סוכנות שיווק דיגיטלי עם לקוחות בישראל ובארה״ב: אתרים וחנויות, דפי נחיתה, מערכות עסקיות, Google Ads, Meta, SEO מקומי, דיוור ב-Flashy ומועדוני לקוחות. Google Partner ו-Flashy Partner."
+  title="NINJA Digital | אתרים, Google Ads, Meta, SEO ו-Flashy לחנויות ולעסקי לידים"
+  description="סוכנות שיווק דיגיטלי לחנויות אונליין ולעסקים שחיים מלידים ושיחות, עם לקוחות בישראל ובארה״ב: אתרים וחנויות, דפי נחיתה, מערכות עסקיות, Google Ads, Meta, SEO מקומי, דיוור ב-Flashy ומועדוני לקוחות. Google Partner ו-Flashy Partner."
+  hideFloatWA
 >
   <Fragment slot="head">
     <script type="application/ld+json" set:html={JSON.stringify({
@@ -34,18 +90,19 @@ try {
       "@id": "https://www.samp.ninja/#organization",
       "name": "NINJA Digital",
       "alternateName": "נינג'ה דיגיטל",
+      "slogan": "שקטים בעבודה. קולניים בתוצאות.",
       "url": "https://www.samp.ninja",
       "logo": {
         "@type": "ImageObject",
-        "url": "https://www.samp.ninja/og-default.png",
-        "width": 1200,
-        "height": 630
+        "url": "https://www.samp.ninja/icon-512.png",
+        "width": 512,
+        "height": 512
       },
       "image": "https://www.samp.ninja/og-default.png",
-      "description": "סוכנות שיווק דיגיטלי עם לקוחות בישראל ובארה״ב: בנייה, פרסום, אורגני ושימור.",
+      "description": "סוכנות שיווק דיגיטלי לחנויות אונליין ולעסקים שחיים מלידים ושיחות, עם לקוחות בישראל ובארה״ב: בנייה, פרסום, אורגני ושימור.",
       "email": "sharon@samp.ninja",
       "telephone": "+972-54-582-2451",
-            "address": {
+      "address": {
         "@type": "PostalAddress",
         "addressCountry": "IL"
       },
@@ -53,19 +110,26 @@ try {
         { "@type": "Country", "name": "Israel" },
         { "@type": "Country", "name": "United States" }
       ],
+      "founder": {
+        "@type": "Person",
+        "name": "שרון",
+        "jobTitle": "מייסד",
+        "knowsAbout": ["Google Ads", "SEO", "Meta Ads", "WooCommerce", "Shopify", "Flashy"]
+      },
+      "knowsAbout": ["Google Ads", "Meta Ads", "SEO", "Local SEO", "WooCommerce", "Shopify", "Landing pages", "Email marketing", "Customer loyalty programs", "Conversion tracking"],
       "knowsLanguage": ["he", "en"],
-      "sameAs": ["https://wa.me/972545822451"],
+      "sameAs": [credentials.googlePartner.profileUrl],
       "contactPoint": [{
         "@type": "ContactPoint",
         "telephone": "+972-54-582-2451",
         "contactType": "sales",
-        "areaServed": "IL",
+        "areaServed": ["IL", "US"],
         "availableLanguage": ["Hebrew", "English"]
       }, {
         "@type": "ContactPoint",
         "email": "sharon@samp.ninja",
         "contactType": "customer support",
-        "areaServed": "IL",
+        "areaServed": ["IL", "US"],
         "availableLanguage": ["Hebrew", "English"]
       }],
       "hasOfferCatalog": {
@@ -86,400 +150,74 @@ try {
     })} />
   </Fragment>
 
-<!-- HERO -->
-<section class="hero" id="hero">
-  <div class="hero-particles" id="heroParticles" aria-hidden="true"></div>
-  <div class="container hero-inner">
-    <div class="hero-text">
-      <div class="badge" data-reveal>
-        <span class="dot" aria-hidden="true"></span> סוכנות שיווק דיגיטלי · {markets.line}
-      </div>
-      <div class="hero-trust-pills" data-reveal>
-        <span class="trust-pill"><span class="tp-g"><span style="color:#4285F4">G</span><span style="color:#EA4335">o</span><span style="color:#FBBC04">o</span><span style="color:#4285F4">g</span><span style="color:#34A853">l</span><span style="color:#EA4335">e</span></span>&nbsp;Partner ✓</span>
-        <span class="trust-pill flashy-pill">⚡ Flashy Partner ✓</span>
-      </div>
-      <h1 class="hero-title">
-        <span class="line" data-reveal>שיווק שמכה</span>
-        <span class="line glitch" data-text="בדיוק במטרה." data-reveal>
-          בדיוק <em>במטרה.</em>
-        </span>
-      </h1>
-      <p class="hero-sub" data-reveal>
-        בונים, מפרסמים ומודדים.
-        <strong>אתרים וחנויות</strong>, <strong>Google Ads ו-Meta</strong>,
-        <strong>SEO</strong>, ו<strong>דיוור ומועדוני לקוחות</strong> ב-Flashy,
-        צוות אחד שאחראי על כל הצינור.
-      </p>
-      <div class="hero-actions" data-reveal>
-        <a href="/contact" class="btn btn-primary" data-magnetic data-cursor="link">
-          <span>לפגישת היכרות</span>
-          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="currentColor" d="M14 4l-1.4 1.4L17.2 10H4v4h13.2l-4.6 4.6L14 20l8-8z" transform="scale(-1,1) translate(-24,0)"/></svg>
-        </a>
-        <a href="#services" class="btn btn-ghost" data-cursor="link">איך זה עובד? <span class="arrow-down" aria-hidden="true">↓</span></a>
-      </div>
-      <div class="trust" data-reveal>
-        {heroFacts.map((f, i) => (
-          <>
-            {i > 0 && <div class="trust-divider"></div>}
-            <div class="trust-item"><b data-count={f.count} data-suffix={f.suffix}>{f.value}</b><span>{f.label}</span></div>
-          </>
-        ))}
-      </div>
-    </div>
+  <HomeHero />
 
-    <div class="hero-visual" id="heroVisual" aria-hidden="true">
-      <div class="orb"></div>
-      <div class="orb orb-2"></div>
-      <Shuriken variant="hero" />
-      <div class="metric-card m1" data-parallax="0.04">
-        <span class="m-label">פניות · ארובות, בוסטון</span><span class="m-val"><bdi dir="ltr">{caseMetrics.chimneyLeads.value}</bdi></span><span class="m-trend up">▲ 12 ימים</span>
-        <svg class="m-spark" viewBox="0 0 80 24" aria-hidden="true" focusable="false"><polyline points="0,18 12,16 24,14 36,8 48,10 60,4 72,6 80,2" fill="none" stroke="#2ee685" stroke-width="2"/></svg>
-      </div>
-      <div class="metric-card m2" data-parallax="0.07">
-        <span class="m-label">הכנסה ביום מבצע · חנות קפה</span><span class="m-val"><bdi dir="ltr">{caseMetrics.coffeeShoppingDay.value}</bdi></span><span class="m-trend up">▲ מול שבוע רגיל</span>
-        <svg class="m-spark" viewBox="0 0 80 24" aria-hidden="true" focusable="false"><polyline points="0,4 12,8 24,6 36,12 48,14 60,16 72,20 80,22" fill="none" stroke="#2ee685" stroke-width="2"/></svg>
-      </div>
-      <div class="metric-card m3" data-parallax="0.05">
-        <span class="m-label">מיקום בגוגל · רשת קצביות</span><span class="m-val"><bdi dir="ltr">{caseMetrics.butcherKiryatOno.value.split('→')[1]}</bdi></span><span class="m-trend up">▲ ממקום {caseMetrics.butcherKiryatOno.value.split('→')[0]}</span>
-        <svg class="m-spark" viewBox="0 0 80 24" aria-hidden="true" focusable="false"><polyline points="0,22 12,20 24,16 36,14 48,8 60,6 72,4 80,2" fill="none" stroke="#2ee685" stroke-width="2"/></svg>
-      </div>
-      <div class="orbit-ring" aria-hidden="true"></div>
-      <div class="orbit-ring orbit-ring-2" aria-hidden="true"></div>
-    </div>
-  </div>
-  <a href="#strip" class="scroll-indicator" aria-label="גלול למטה"><span></span></a>
-</section>
+  <ProofStrip />
 
-<!-- STRIP: credentials (only 2) + expertise wording -->
-<section class="strip" id="strip" aria-label="שותפויות ותחומי מומחיות">
-  <div class="container">
-    <div class="strip-track" aria-hidden="true">
-      {[...stripItems, ...stripItems].map((t) => (<><span>{t}</span><span>◆</span></>))}
-    </div>
-  </div>
-</section>
-
-<!-- ============= CERTIFIED PARTNERS ============= -->
-<section class="partners">
-  <div class="container">
-    <div class="section-head">
-      <span class="eyebrow" data-reveal>שותפויות</span>
-      <h2 data-reveal>שתי שותפויות. <em>אפשר לבדוק את שתיהן.</em></h2>
-      <p data-reveal>אנחנו Google Partner ו-Flashy Partner. בשאר הפלטפורמות (Meta, Shopify, WooCommerce) אנחנו עובדים כל יום, אבל לא נכתוב "מוסמכים" במקום שאין תעודה.</p>
-    </div>
-
-    <div class="partners-grid">
-      <!-- Google Ads Partner -->
-      <article class="partner-card google" data-tilt>
-        <div class="pc-badge-zone">
-          <div class="goog-badge" aria-label="Google Partner">
-            <span style="color:#4285F4">G</span><span style="color:#EA4335">o</span><span style="color:#FBBC04">o</span><span style="color:#4285F4">g</span><span style="color:#34A853">l</span><span style="color:#EA4335">e</span>
-            <strong>Partner</strong>
-          </div>
-          </div>
-        <h3>Google <em>Partner</em></h3>
-        <p>אנחנו בתוכנית השותפים של Google Ads. הפרופיל שלנו מופיע באתר של גוגל, ואפשר לבדוק אותו בלחיצה.</p>
-        <ul class="pc-benefits">
-          <li><b>{facts.yearsGoogle.value} {facts.yearsGoogle.label}</b><span>הניסיון של שרון, המייסד</span></li>
-          <li><b>{facts.googleAdsAccounts.value} {facts.googleAdsAccounts.label}</b><span>בישראל ובארה״ב</span></li>
-          <li><b>מדידה לפני הכול</b><span>קודם מוודאים שסופרים נכון, ורק אז משנים קמפיינים</span></li>
-        </ul>
-        <a href="https://www.google.com/partners/agency?id=5503016301" target="_blank" rel="noopener" class="pc-link" data-cursor="link" aria-label="הפרופיל של NINJA Digital ב-Google Partners (נפתח בחלון חדש)">
-          לפרופיל שלנו באתר של גוגל
-          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M14 4l-1.4 1.4L17.2 10H4v4h13.2l-4.6 4.6L14 20l8-8z" transform="scale(-1,1) translate(-24,0)"/></svg>
-        </a>
-        <span class="card-glow" aria-hidden="true"></span>
-      </article>
-
-      <!-- Flashy Partner -->
-      <article class="partner-card flashy" data-tilt>
-        <div class="pc-badge-zone">
-          <div class="flashy-badge" aria-label="Flashy Partner">
-            <span class="fb-mark">⚡</span>
-            <strong>Flashy <em>Partner</em></strong>
-          </div>
-          </div>
-        <h3>Flashy <em>Partner</em></h3>
-        <p>אנחנו סוכנות שותפה של Flashy. מקימים ומתפעלים את המערכת אצל הלקוחות שלנו: מייל, SMS, אוטומציות ומועדוני לקוחות.</p>
-        <ul class="pc-benefits">
-          <li><b>הקמה וחיבור לחנות</b><span>WooCommerce ו-Shopify</span></li>
-          <li><b>אוטומציות שמוכרות</b><span>ברוכים הבאים, עגלה נטושה, רכישה חוזרת</span></li>
-          <li><b>{caseMetrics.coffeeEmailPurchases.value} {caseMetrics.coffeeEmailPurchases.label}</b><span>בחנות קפה אונליין</span></li>
-        </ul>
-        <a href="https://flashy.app/" target="_blank" rel="noopener" class="pc-link" data-cursor="link" aria-label="לאתר של Flashy (נפתח בחלון חדש)">
-          לאתר של Flashy
-          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M14 4l-1.4 1.4L17.2 10H4v4h13.2l-4.6 4.6L14 20l8-8z" transform="scale(-1,1) translate(-24,0)"/></svg>
-        </a>
-        <span class="card-glow" aria-hidden="true"></span>
-      </article>
-    </div>
-
-    <div class="partners-bottom" data-reveal>
-      <p><b>{markets.line}.</b> עסקי שירות, חנויות אונליין וחברות B2B.</p>
-    </div>
-  </div>
-</section>
-
-<!-- HUGE MARQUEE -->
-<section class="huge-marquee">
-  <div class="hm-track" aria-hidden="true">
-    <span>NINJA · DIGITAL · PERFORMANCE · NINJA · DIGITAL · PERFORMANCE ·</span>
-    <span>NINJA · DIGITAL · PERFORMANCE · NINJA · DIGITAL · PERFORMANCE ·</span>
-  </div>
-  <div class="hm-track reverse" aria-hidden="true">
-    <span>תוצאות · דיוק · עוצמה · תוצאות · דיוק · עוצמה · תוצאות · דיוק · עוצמה ·</span>
-    <span>תוצאות · דיוק · עוצמה · תוצאות · דיוק · עוצמה · תוצאות · דיוק · עוצמה ·</span>
-  </div>
-</section>
-
-<!-- SERVICES: 2 entry paths + 4 pillars -->
-<section class="services" id="services">
-  <div class="container">
-    <div class="section-head">
-      <span class="eyebrow" data-reveal>מה אנחנו עושים</span>
-      <h2 data-reveal>ארבעה תחומים. <em>צוות אחד.</em></h2>
-      <p data-reveal>בנייה, פרסום, אורגני ושימור. {serviceList.length} שירותים שעובדים יחד, או כל אחד לבד.</p>
-    </div>
-
-    <div class="entry-paths-home">
-      {entryPaths.map((p) => (
-        <a href={`/work/${p.caseSlug}`} class="eph-card" data-cursor="link" data-reveal>
-          <span class="eph-title">{p.title}</span>
-          <span class="eph-desc">{p.desc}</span>
-          <span class="eph-link">ככה זה נראה אצל לקוח ←</span>
-        </a>
+  <!-- Real work, early -->
+  <Section id="work" labelledby="work-title" class="hp-work" data-cta-location="work">
+    <SectionTitle
+      id="work-title"
+      eyebrow="עבודות"
+      title="מה בנינו"
+      accent="ללקוחות שלנו."
+      lead="דפי נחיתה שמשתנים לפי הגולש, עוזרי AI, מערכות תפעול, קונפיגורטור B2B וקטלוגים. כל כרטיס הוא עבודה אמיתית, והמספר עליו מגיע מהדוח."
+    />
+    <div class="hp-work__grid">
+      {workCases.map((c, i) => (
+        <CaseCard item={c} variant={i === 0 ? 'feature' : 'default'} class={i === 0 ? 'hp-work__feature' : undefined} />
       ))}
     </div>
+    <p class="hp-work__all"><a href="/work" class="link-arrow">לכל העבודות ←</a></p>
+  </Section>
 
-    <div class="pillars-grid">
-      {pillarOrder.map((key) => (
-        <div class="service-card pillar-card" data-reveal>
-          <span class="pillar-en">{pillars[key].en}</span>
-          <h3>{pillars[key].title}</h3>
-          <p>{pillars[key].tagline}</p>
-          <ul>
-            {servicesByPillar(key).map((svc) => (
-              <li><a href={`/services/${svc.slug}`} data-cursor="link">{svc.title}</a></li>
-            ))}
-          </ul>
-          <span class="card-glow"></span>
-        </div>
-      ))}
-    </div>
+  <HomePillars />
 
-    <div style="text-align:center;margin-top:28px">
-      <a href="/services" class="link-arrow" data-cursor="link">לכל השירותים בפירוט ←</a>
-    </div>
-  </div>
-</section>
+  <HowWeWork />
 
-<!-- MANIFESTO -->
-<section class="manifesto">
-  <div class="container">
-    <div class="manifesto-block" data-reveal>
-      <span class="ms-quote-mark">״</span>
-      <p>
-        סוכנויות מדברות. <em>אנחנו מבצעים.</em><br>
-        אחרים מציגים סלייד. <em>אנחנו מציגים מספר.</em><br>
-        כולם מבטיחים. <em>אנחנו מספקים.</em>
-      </p>
-      <span class="ms-sign">— צוות NINJA</span>
-    </div>
-  </div>
-</section>
+  <FounderBlock />
 
-<!-- WORK PREVIEW -->
-<section class="work" id="work">
-  <div class="container">
-    <div class="section-head">
-      <span class="eyebrow" data-reveal>תוצאות בשטח</span>
-      <h2 data-reveal>לקוחות אמיתיים. <em>מספרים אמיתיים.</em></h2>
-      <p data-reveal><a href="/work" class="link-arrow" data-cursor="link">לכל העבודות ←</a></p>
-    </div>
-    <div class="bento">
-      {previewCases.map((c, i) => (
-        <a href={`/work/${c.slug}`} class={`bento-card ${i === 0 || i === previewCases.length - 1 ? 'big' : ''}`} data-tilt data-cursor="link">
-          <div class="bento-tag">{c.industry}</div>
-          <h4>{c.headline}</h4>
-          <p>{c.summary}</p>
-          <div class="bento-stats">
-            {[c.bigNumber, ...c.supporting].slice(0, i === 0 || i === previewCases.length - 1 ? 3 : 2).map((r) => (
-              <div><b><bdi dir="ltr">{r.value}</bdi></b><span>{r.label}</span></div>
-            ))}
-          </div>
-          <div class="bento-glow" aria-hidden="true"></div>
-        </a>
-      ))}
-    </div>
-  </div>
-</section>
+  <CaseStories />
 
-<!-- STATS (all from src/data/brand-facts.ts) -->
-<section class="results">
-  <div class="container">
-    <div class="section-head">
-      <span class="eyebrow" data-reveal>במספרים</span>
-      <h2 data-reveal>מה עשינו <em>עד היום.</em></h2>
-    </div>
-    <div class="stats-grid">
-      {statFacts.map((f) => (
-        <div class="stat-card" data-reveal>
-          <svg class="stat-spark" viewBox="0 0 100 30" aria-hidden="true" focusable="false"><polyline points="0,28 14,24 28,20 42,16 56,10 70,8 84,4 100,2" fill="none" style="stroke:var(--gold)" stroke-width="2"/></svg>
-          <div class="stat-num" data-count={f.count} data-suffix={f.suffix}>{f.value}</div>
-          <div class="stat-label">{f.label}</div>
-        </div>
-      ))}
-    </div>
-  </div>
-</section>
+  <Section id="faq" labelledby="faq-title" tone="raised" data-cta-location="faq">
+    <SectionTitle id="faq-title" eyebrow="שאלות" title="מה שואלים אותנו" accent="לפני שמתחילים." />
+    <FAQ items={faq} schema />
+  </Section>
 
-<!-- WHY -->
-<section class="why" id="why">
-  <div class="container why-inner">
-    <div class="why-text">
-      <span class="eyebrow" data-reveal>למה NINJA?</span>
-      <h2 data-reveal>שקטים בעבודה. <em>קולניים בתוצאות.</em></h2>
-      <p class="lead" data-reveal>פחות מצגות, יותר מספרים. כל לקוח מקבל גישה ישירה לאנשים שעושים את העבודה, ודוחות שמראים מה השתנה ולמה.</p>
-      <div class="why-grid">
-        <div class="why-item" data-reveal><div class="why-num">01</div><h4>שקיפות</h4><p>החשבונות והנתונים שלכם. רואים מה עשינו, מה השתנה ומה הלאה.</p></div>
-        <div class="why-item" data-reveal><div class="why-num">02</div><h4>נתונים = החלטות</h4><p>אין החלטה בלי דאטה. בודקים, מודדים, ומשתפרים כל שבוע.</p></div>
-        <div class="why-item" data-reveal><div class="why-num">03</div><h4>צוות אחד לכל הצינור</h4><p>האתר, הפרסום, הדיוור והמדידה אצל אותו צוות, כך שמבצע יוצא בכל הערוצים יחד.</p></div>
-        <div class="why-item" data-reveal><div class="why-num">04</div><h4>שותף, לא ספק</h4><p>ההצלחה שלכם = ההצלחה שלנו. אנחנו ב-WhatsApp שלכם, לא במייל.</p></div>
-      </div>
-    </div>
-  </div>
-</section>
+  <ShurikenEasterEgg />
 
-<!-- BLOG PREVIEW -->
-{recentPosts.length > 0 && (
-<section class="blog-preview">
-  <div class="container">
-    <div class="section-head">
-      <span class="eyebrow" data-reveal>תובנות</span>
-      <h2 data-reveal>מה שאנחנו <em>למדנו השבוע.</em></h2>
-      <p data-reveal><a href="/blog" class="link-arrow" data-cursor="link">לכל הפוסטים ←</a></p>
-    </div>
-    <div class="bp-grid">
-      {recentPosts.map((post: any) => (
-        <a href={`/blog/${post.id}`} class="bp-card" data-tilt data-cursor="link">
-          <span class="bp-tag">{post.data.category}</span>
-          <h4>{post.data.title}</h4>
-          <p>{post.data.description}</p>
-          <span class="bp-meta">{new Date(post.data.date).toLocaleDateString('he-IL')} · {post.data.readTime} דק׳ קריאה</span>
-        </a>
-      ))}
-    </div>
-  </div>
-</section>
-)}
+  <CTABand
+    location="final"
+    title="שקטים בעבודה."
+    accent="קולניים בתוצאות."
+    text="פגישת היכרות בלי התחייבות. נסתכל על הנתונים שלכם ונחזור עם תוכנית עבודה כתובה."
+    primary={{ href: '/contact', label: 'לפגישת היכרות' }}
+    secondary={{ href: 'https://wa.me/972545822451', label: 'לכתוב ב-WhatsApp' }}
+  />
 
-<!-- CTA BAND -->
-<section class="cta-band">
-  <div class="container cta-inner">
-    <h2 data-reveal>מוכנים <em>לעבוד בשקט ולראות תוצאות?</em></h2>
-    <p data-reveal>פגישת היכרות בלי התחייבות. נסתכל על הנתונים שלכם ונחזור עם תוכנית עבודה.</p>
-    <a href="/contact" class="btn btn-primary lg" data-magnetic data-cursor="link">לתיאום פגישה — עכשיו</a>
-  </div>
-</section>
-
-<!-- SHURIKEN TARGET GAME -->
-<section class="shuriken-game" id="game">
-  <div class="container">
-    <div class="section-head">
-      <span class="eyebrow" data-reveal>דיוק במשחק</span>
-      <h2 data-reveal>הוכיחו שיש לכם <em>יד יציבה.</em></h2>
-      <p data-reveal>זרקו שורקנים על המטרות הנעות. כל מטרה היא מספר אמיתי מקייס שלנו. 5 פגיעות לניצחון.</p>
-    </div>
-
-    <div class="game-frame" data-reveal>
-      <div class="game-arena" id="gameArena" data-cursor="link" role="group" aria-label="משחק זריקת שורקנים על מטרות. אפשר לשחק גם במקלדת: Tab למעבר בין מטרות, Enter לזריקה.">
-        <div class="arena-grid" aria-hidden="true"></div>
-
-        <div class="game-hud" role="status" aria-live="polite" aria-atomic="true">
-          <div class="hud-stat"><span>פגיעות</span><b id="hudHits">0</b></div>
-          <div class="hud-stat"><span>דיוק</span><b id="hudAcc">—</b></div>
-          <div class="hud-stat"><span>שיא</span><b id="hudBest">0</b></div>
-          <button class="hud-reset" id="hudReset" type="button" aria-label="התחל מחדש" data-cursor="link"><span aria-hidden="true">↻</span></button>
-        </div>
-
-        <div class="game-hint" id="gameHint">לחצו על מטרה כדי לזרוק שורקן (או Tab ו-Enter)</div>
-
-        <div class="target" data-kpi="chimneyLeads" data-value={caseMetrics.chimneyLeads.value} data-cursor="link" tabindex="0" role="button" aria-label="פגעו במטרה: פניות פי 3.75">
-          <span class="t-label">פניות</span><span class="t-value"><bdi dir="ltr">{caseMetrics.chimneyLeads.value}</bdi></span>
-        </div>
-        <div class="target" data-kpi="coffeeShoppingDay" data-value={caseMetrics.coffeeShoppingDay.value} data-cursor="link" tabindex="0" role="button" aria-label="פגעו במטרה: הכנסה ביום מבצע פי 7">
-          <span class="t-label">הכנסה ביום</span><span class="t-value"><bdi dir="ltr">{caseMetrics.coffeeShoppingDay.value}</bdi></span>
-        </div>
-        <div class="target" data-kpi="chimneyCpl" data-value={caseMetrics.chimneyCpl.value} data-cursor="link" tabindex="0" role="button" aria-label="פגעו במטרה: עלות לפנייה מינוס 49 אחוז">
-          <span class="t-label">עלות לפנייה</span><span class="t-value"><bdi dir="ltr">{caseMetrics.chimneyCpl.value}</bdi></span>
-        </div>
-        <div class="target" data-kpi="butcherNonBrand" data-value={caseMetrics.butcherNonBrand.value} data-cursor="link" tabindex="0" role="button" aria-label="פגעו במטרה: קליקים לא ממותגים פלוס 34 אחוז">
-          <span class="t-label">קליקים</span><span class="t-value"><bdi dir="ltr">{caseMetrics.butcherNonBrand.value}</bdi></span>
-        </div>
-        <div class="target" data-kpi="chimneyCallRate" data-value={caseMetrics.chimneyCallRate.value} data-cursor="link" tabindex="0" role="button" aria-label="פגעו במטרה: שיעור מחייגים פי 6">
-          <span class="t-label">חייגו</span><span class="t-value"><bdi dir="ltr">{caseMetrics.chimneyCallRate.value}</bdi></span>
-        </div>
-      </div>
-    </div>
-
-    <p class="game-subline" data-reveal>זה משחק. הביצועים האמיתיים שלנו <a href="/work" class="link-arrow" data-cursor="link">בעבודות שעשינו ←</a></p>
-  </div>
-</section>
-
+  <HomeStickyCTA />
 </Layout>
 
-<style is:global>
-  .link-arrow { color: var(--gold); font-weight: 700; transition: 200ms; }
-  .link-arrow:hover { color: var(--red); padding-right: 4px; }
-
-  .blog-preview { padding: 110px 0; }
-  .bp-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
-  .bp-card {
-    padding: 28px;
-    border: 1px solid var(--line);
-    border-radius: var(--radius-lg);
-    background: linear-gradient(135deg, rgba(20,22,28,0.7), rgba(15,17,22,0.5));
-    transition: var(--t-base);
-    display: flex; flex-direction: column;
-    color: var(--ink);
+<style>
+  .hp-work__grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-5);
   }
-  .bp-card:hover { transform: translateY(-6px); border-color: var(--red); }
-  .bp-tag {
-    display: inline-block;
-    font-size: 0.72rem; font-weight: 700;
-    letter-spacing: 0.15em; text-transform: uppercase;
-    color: var(--gold);
-    padding: 4px 10px; margin-bottom: 14px;
-    border: 1px solid rgba(255,209,102,0.25);
-    border-radius: 999px;
-    align-self: flex-start;
+  .hp-work__grid :global(.hp-work__feature) { grid-column: 1 / -1; }
+  .hp-work__all { text-align: center; margin-top: var(--space-6); }
+  /* Cards in the left column open their number definition toward the right. */
+  .hp-work__grid > :global(.case-card:nth-child(odd):not(:first-child) .proof__tip) { right: auto; left: -8px; }
+  @media (min-width: 1100px) {
+    .hp-work__grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .hp-work__grid > :global(.case-card:nth-child(3) .proof__tip) { right: -8px; left: auto; }
+    .hp-work__grid > :global(.case-card:nth-child(n+4) .proof__tip) { right: auto; left: -8px; }
   }
-  .bp-card h4 { font-family: 'Rubik'; font-weight: 800; font-size: 1.2rem; margin-bottom: 10px; line-height: 1.3; }
-  .bp-card p { color: var(--ink-dim); font-size: 0.95rem; line-height: 1.6; flex: 1; margin-bottom: 16px; }
-  .bp-meta { font-size: 0.82rem; color: var(--ink-mute); padding-top: 12px; border-top: 1px solid var(--line); }
-  @media (max-width: 1024px) { .bp-grid { grid-template-columns: 1fr; } }
-
-  .entry-paths-home { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; margin-bottom: 22px; }
-  .eph-card {
-    display: flex; flex-direction: column; gap: 8px;
-    padding: 28px 30px;
-    border: 1px solid rgba(255,42,60,0.3);
-    border-radius: var(--radius-lg);
-    background: linear-gradient(135deg, rgba(255,42,60,0.08), rgba(15,17,22,0.6));
-    color: var(--ink);
-    transition: var(--t-base);
+  @media (max-width: 700px) {
+    .hp-work__grid { grid-template-columns: 1fr; }
+    /* One column: anchor the definition to the number block, not the button. */
+    .hp-work__grid :global(.case-card__numbers .proof) { position: relative; }
+    .hp-work__grid :global(.case-card__numbers .proof__info) { position: static; }
+    .hp-work__grid > :global(.case-card .proof__tip) { right: 0 !important; left: auto !important; max-width: 100%; }
   }
-  .eph-card:hover { border-color: var(--red); transform: translateY(-4px); }
-  .eph-title { font-family: 'Rubik'; font-weight: 900; font-size: 1.5rem; }
-  .eph-desc { color: var(--ink-dim); line-height: 1.6; }
-  .eph-link { color: var(--gold); font-weight: 700; margin-top: 6px; }
-  .pillars-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
-  .pillar-card { display: flex; flex-direction: column; }
-  .pillar-card .pillar-en { font-size: 0.75rem; font-weight: 800; letter-spacing: 0.18em; text-transform: uppercase; color: var(--gold); }
-  .pillar-card h3 { font-size: 1.6rem; margin: 6px 0 8px; }
-  .pillar-card ul { list-style: none; padding: 0; margin: 14px 0 0; display: grid; gap: 8px; }
-  .pillar-card li a { color: var(--ink); font-weight: 600; font-size: 0.95rem; transition: 180ms; }
-  .pillar-card li a:hover { color: var(--red); }
-  @media (max-width: 1100px) { .pillars-grid { grid-template-columns: repeat(2, 1fr); } }
-  @media (max-width: 720px) { .pillars-grid, .entry-paths-home { grid-template-columns: 1fr; } }
 </style>
