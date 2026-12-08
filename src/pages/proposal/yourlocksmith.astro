@@ -3,7 +3,7 @@ import Layout from '../../layouts/Layout.astro';
 
 /* ---------------------------------------------------------------------------
  * מחיר — נקבע מול שרון: 2,500 ₪ חד-פעמי לבנייה ולעיצוב מחדש של האתר,
- * ו-1,500 ₪ לחודש לקידום אורגני (קוד, פיתוח וקישורים). כל המחירים לפני מע״מ.
+ * ו-1,500 ₪ לחודש לקידום אורגני (קוד, פיתוח וקישורים). לקוח מחו״ל — ללא מע״מ.
  * ------------------------------------------------------------------------- */
 const BUILD = '2,500';
 const MONTHLY = '1,500';
@@ -375,11 +375,11 @@ const today = new Date().toLocaleDateString('he-IL', { day: '2-digit', month: '2
       <div class="price-row sub"><span>תשתית SEO טכנית, Schema והפניות 301</span><strong>כלול</strong></div>
       <div class="price-row sub"><span>מדידת שיחות ופניות ב-GA4</span><strong>כלול</strong></div>
       <div class="price-row total">
-        <span>סה״כ חד-פעמי, לפני מע״מ</span>
+        <span>סה״כ חד-פעמי</span>
         <strong>{BUILD} ₪</strong>
       </div>
       <p class="price-note">
-        המחירים אינם כוללים מע״מ, שיתווסף כחוק. <strong>תנאי תשלום על הבנייה: תשלום אחד מלא עם אישור ההצעה</strong>,
+        <strong>תנאי תשלום על הבנייה: תשלום אחד מלא עם אישור ההצעה</strong>,
         בהעברה בנקאית או בכרטיס אשראי. שינויים מהותיים בהיקף אחרי אישור העיצוב יתומחרו מראש ובכתב.
       </p>
     </div>
@@ -397,7 +397,7 @@ const today = new Date().toLocaleDateString('he-IL', { day: '2-digit', month: '2
       </div>
       <div class="hosting-price">
         <strong>{MONTHLY}</strong>
-        <span>₪ + מע״מ / חודש</span>
+        <span>₪ / חודש</span>
       </div>
     </div>
   </div>
@@ -438,7 +438,7 @@ const today = new Date().toLocaleDateString('he-IL', { day: '2-digit', month: '2
         </label>
         <label class="check">
           <input type="checkbox" name="confirm_price" required />
-          <span>אני מאשר את המחיר: {BUILD} ₪ + מע״מ חד-פעמי עבור בנייה ועיצוב מחדש של האתר, ו-{MONTHLY} ₪ + מע״מ לחודש עבור קידום אורגני.</span>
+          <span>אני מאשר את המחיר: {BUILD} ₪ חד-פעמי עבור בנייה ועיצוב מחדש של האתר, ו-{MONTHLY} ₪ לחודש עבור קידום אורגני.</span>
         </label>
         <label class="check">
           <input type="checkbox" name="confirm_terms" required />
@@ -566,13 +566,13 @@ const today = new Date().toLocaleDateString('he-IL', { day: '2-digit', month: '2
         { label: 'קידום אורגני חודשי', detail: 'קוד ופיתוח באתר · תוכן · בניית קישורים · מעקב ודוח חודשי', amount: `${MONTHLY} ₪ / חודש` },
       ],
       totals: [
-        { label: 'תשלום חודשי לפני מע״מ', amount: `${MONTHLY} ₪` },
+        { label: 'תשלום חודשי', amount: `${MONTHLY} ₪` },
       ],
-      total: { label: 'סה״כ חד-פעמי לפני מע״מ', amount: `${BUILD} ₪` },
-      terms: 'המחירים אינם כוללים מע״מ. על הבנייה: תשלום אחד מלא עם אישור ההצעה. הקידום האורגני נגבה מדי חודש. אחסון, דומיין, רישיונות, Google Business Profile ופרסום ממומן אינם כלולים.',
+      total: { label: 'סה״כ חד-פעמי', amount: `${BUILD} ₪` },
+      terms: 'על הבנייה: תשלום אחד מלא עם אישור ההצעה. הקידום האורגני נגבה מדי חודש. אחסון, דומיין, רישיונות, Google Business Profile ופרסום ממומן אינם כלולים.',
       confirms: [
         'אישור היקף העבודה כפי שתואר בהצעה',
-        `אישור מחיר: ${BUILD} ₪ + מע״מ חד-פעמי, ו-${MONTHLY} ₪ + מע״מ לחודש`,
+        `אישור מחיר: ${BUILD} ₪ חד-פעמי, ו-${MONTHLY} ₪ לחודש`,
         'אישור תנאי התשלום והתחייבות לספק גישות, חומרים ואישורים בזמן',
       ],
     };
