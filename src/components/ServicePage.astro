@@ -20,6 +20,7 @@ import PillarGlyph from './ui/PillarGlyph.astro';
 import FAQ from './ui/FAQ.astro';
 import CTABand from './ui/CTABand.astro';
 import Shuriken from './Shuriken.astro';
+import HomeStickyCTA from './home/HomeStickyCTA.astro';
 import { pillars, pillarOrder, servicesByPillar, type Service, type PillarKey } from '../data/services';
 import { cases } from '../data/cases';
 import { facts, caseMetrics, type Fact } from '../data/brand-facts';
@@ -45,7 +46,16 @@ const HERO_PROOF: Record<PillarKey, { fact: Fact; caseSlug: string }> = {
   organic: { fact: caseMetrics.butcherKiryatOno, caseSlug: 'butcher-chain-10-branches' },
   retention: { fact: caseMetrics.coffeeEmailPurchases, caseSlug: 'coffee-store-growth' },
 };
-const heroProof = HERO_PROOF[service.pillar];
+/** Services with a sharper proof of their own (a store owner on /services/ecommerce
+    should see the store result, not the pillar default). */
+const SERVICE_PROOF: Partial<Record<string, { fact: Fact; caseSlug: string }>> = {
+  ecommerce: { fact: caseMetrics.coffeeShoppingDay, caseSlug: 'coffee-store-growth' },
+  'landing-pages': { fact: caseMetrics.chimneyLeads, caseSlug: 'chimney-boston-landing' },
+  'ai-assistants': { fact: caseMetrics.aiPetQa, caseSlug: 'ai-store-assistants' },
+  tracking: { fact: caseMetrics.locksmithInflation, caseSlug: 'dynamic-landing-platform-usa' },
+  plashi: { fact: caseMetrics.coffeeEmailPurchases, caseSlug: 'coffee-store-growth' },
+};
+const heroProof = SERVICE_PROOF[service.slug] ?? HERO_PROOF[service.pillar];
 const heroCase = cases[heroProof.caseSlug];
 
 const proofItems = service.proof
@@ -60,6 +70,7 @@ const base = 'https://www.samp.ninja';
 <Layout
   title={pageTitle || `${service.title} | NINJA Digital`}
   description={metaDescription}
+  hideFloatWA
 >
   <Fragment slot="head">
     <script type="application/ld+json" set:html={JSON.stringify({
@@ -102,7 +113,11 @@ const base = 'https://www.samp.ninja';
         <p class="svc-hero__lead">{service.description}</p>
         <div class="svc-hero__actions">
           <a href={contactHref} class="btn btn-primary lg" data-magnetic>לשיחת היכרות</a>
-          <a href="https://wa.me/972545822451" class="btn btn-ghost lg">WhatsApp</a>
+          <a href="https://wa.me/972545822451" class="btn btn-ghost lg svc-hero__wa" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.95.5 3.84 1.46 5.51L2 22l4.74-1.55a9.9 9.9 0 005.3 1.45h.01c5.46 0 9.9-4.45 9.9-9.91 0-2.65-1.03-5.13-2.9-7-1.86-1.87-4.34-2.9-7-2.9z"/></svg>
+            <span>WhatsApp</span>
+            <span class="visually-hidden">(נפתח בחלון חדש)</span>
+          </a>
         </div>
       </div>
 
@@ -215,6 +230,8 @@ const base = 'https://www.samp.ninja';
     primary={{ href: contactHref, label: 'לשיחת היכרות' }}
     secondary={{ href: 'https://wa.me/972545822451', label: 'כתבו לנו ב-WhatsApp' }}
   />
+
+  <HomeStickyCTA hero=".svc-hero" label="לשיחת היכרות" />
 </Layout>
 
 <script is:inline define:vars={{ slug: service.slug, pillarKey: service.pillar }}>
@@ -223,6 +240,7 @@ const base = 'https://www.samp.ninja';
 
 <style>
   /* ---------- hero ---------- */
+  .svc-hero__wa svg { color: #25d366; }
   .svc-hero {
     position: relative;
     z-index: 2;

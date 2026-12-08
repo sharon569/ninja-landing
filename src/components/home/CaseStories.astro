@@ -155,7 +155,9 @@ const promoRatio = ba.coffeeShoppingDay.to / ba.coffeeShoppingDay.from;
           </ul>
           <div class="hp-rank__lanes">
             {branches.map((b) => (
-              <div class="hp-rank__lane">
+              <div class="hp-rank__lane" style={`--from:${pos(b.ba.from)};--to:${pos(b.ba.to)}`}>
+                <span class="hp-rank__trail"></span>
+                <span class="hp-rank__ghost"><b dir="ltr">{fmt(b.ba.from, 1)}</b></span>
                 <span class="hp-rank__mark" style={`--from:${pos(b.ba.from)};--to:${pos(b.ba.to)}`}>
                   <Shuriken variant="bullet" />
                   <b dir="ltr" data-ba-from={b.ba.from} data-ba-to={b.ba.to} data-ba-decimals="1">{fmt(b.ba.to, 1)}</b>
@@ -308,7 +310,7 @@ const promoRatio = ba.coffeeShoppingDay.to / ba.coffeeShoppingDay.from;
   /* Active step: red rule + bright kicker. Inactive text stays readable (no fading). */
   .hp-ch.is-live .hp-step.is-on { border-inline-start-color: var(--red); }
   .hp-ch.is-live .hp-step:not(.is-on) .hp-step__k { color: var(--ink-mute); }
-  .hp-step__k { font-size: var(--fs-xs); font-weight: 800; letter-spacing: var(--tracking-caps); color: var(--red); }
+  .hp-step__k { font-size: var(--fs-xs); font-weight: 800; color: var(--red); }
   .hp-step__t { font-family: var(--font-display); font-weight: 800; font-size: var(--fs-xl); line-height: 1.25; }
   .hp-step p { color: var(--ink-dim); line-height: var(--lh-relaxed); max-width: 52ch; }
   .hp-step p b, .hp-step p bdi { color: var(--ink); font-weight: 700; }
@@ -442,6 +444,36 @@ const promoRatio = ba.coffeeShoppingDay.to / ba.coffeeShoppingDay.from;
   .hp-ch[data-chapter='butcher'][data-step='1'] .hp-rank__mark { transform: translateY(calc(var(--from) * var(--track))); border-color: var(--line); }
   .hp-ch[data-chapter='butcher'][data-step='1'] .hp-rank__mark :global(.shuriken-bullet) { transform: rotate(-180deg); }
   .hp-ch[data-chapter='butcher'][data-step='2'] .hp-rank__mark { border-color: var(--gold); }
+  /* Where each branch started (ghost) and the climb (trail), so the change is visible. */
+  .hp-rank__ghost {
+    position: absolute;
+    top: 0;
+    inset-inline-start: 50%;
+    translate: 50% -50%;
+    transform: translateY(calc(var(--from) * var(--track)));
+    padding: 1px var(--space-2);
+    border: 1px dashed var(--line-2);
+    border-radius: var(--radius-pill);
+    color: var(--ink-mute);
+    font-size: var(--fs-2xs);
+    font-family: var(--font-display);
+    opacity: 0;
+    transition: opacity var(--dur-base) var(--ease-out);
+  }
+  .hp-rank__trail {
+    position: absolute;
+    inset-inline-start: 50%;
+    top: calc(var(--to) * var(--track));
+    height: calc((var(--from) - var(--to)) * var(--track));
+    width: 2px;
+    translate: 50% 0;
+    background: linear-gradient(180deg, var(--gold), rgba(255,42,60,0.15));
+    transform-origin: bottom;
+    transform: scaleY(0);
+    transition: transform 1100ms var(--ease-out);
+  }
+  .hp-ch[data-chapter='butcher'][data-step='2'] .hp-rank__ghost { opacity: 1; }
+  .hp-ch[data-chapter='butcher'][data-step='2'] .hp-rank__trail { transform: scaleY(1); }
 
   /* ---- Scene 3: bars ---- */
   .hp-bars { display: flex; align-items: flex-end; justify-content: center; gap: clamp(var(--space-6), 6vw, var(--space-9)); padding-bottom: var(--space-5); }
@@ -460,6 +492,28 @@ const promoRatio = ba.coffeeShoppingDay.to / ba.coffeeShoppingDay.from;
   .hp-bar--promo .hp-bar__fill :global(.shuriken-bullet) { position: absolute; top: -0.9em; inset-inline-start: 50%; translate: 50% 0; width: 1.4em; height: 1.4em; color: var(--gold); }
   .hp-bar__lbl { position: absolute; bottom: calc(var(--space-5) * -1); inset-inline: 0; text-align: center; font-size: var(--fs-sm); color: var(--ink-mute); white-space: nowrap; }
   .hp-ch[data-chapter='coffee'][data-step='1'] .hp-bar--promo .hp-bar__fill { transform: scaleY(var(--ratio)); box-shadow: none; }
+  /* The room the promo day grows into, visible from the start. */
+  .hp-bar--promo::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border: 1px dashed var(--line-2);
+    border-radius: var(--radius-sm) var(--radius-sm) 4px 4px;
+  }
+  .hp-bar--base .hp-bar__fill { background: linear-gradient(180deg, rgba(255,255,255,0.32), rgba(255,255,255,0.1)); }
+  .hp-bar--base::after {
+    content: '1';
+    position: absolute;
+    bottom: calc(var(--ratio) * 100% + 6px);
+    inset-inline: 0;
+    text-align: center;
+    font-family: var(--font-display);
+    font-weight: 800;
+    color: var(--ink-dim);
+  }
+  /* "×1" alone reads like a bug: the big number appears with the promo day. */
+  .hp-ch[data-chapter='coffee'][data-step='1'] .hp-scene--bars .hp-scene__num { opacity: 0; }
+  .hp-scene--bars .hp-scene__num { transition: opacity var(--dur-base) var(--ease-out); }
   .hp-ch[data-chapter='coffee'][data-step='2'] .hp-scene__side { opacity: 1; transition-delay: 700ms; }
 
   .hp-stories__all { text-align: center; margin-top: var(--space-8); }
@@ -485,6 +539,7 @@ const promoRatio = ba.coffeeShoppingDay.to / ba.coffeeShoppingDay.from;
 
   @media (prefers-reduced-motion: reduce) {
     .hp-step, .hp-lead :global(.shuriken-bullet), .hp-leads__cut, .hp-scene__ratio, .hp-scene__side,
-    .hp-rank__mark, .hp-rank__mark :global(.shuriken-bullet), .hp-bar__fill { transition: none !important; }
+    .hp-rank__mark, .hp-rank__mark :global(.shuriken-bullet), .hp-bar__fill,
+    .hp-rank__trail, .hp-rank__ghost, .hp-scene--bars .hp-scene__num { transition: none !important; }
   }
 </style>

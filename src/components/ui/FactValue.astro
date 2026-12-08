@@ -1,0 +1,15 @@
+---
+/**
+ * <FactValue> — an inline fact value that reads right in Hebrew.
+ * "25.3%→30.7%" becomes "מ-25.3% ל-30.7%" (the arrow reads backwards in
+ * RTL); anything else is printed as-is, isolated as LTR.
+ */
+interface Props { value: string; class?: string }
+const { value, class: extra } = Astro.props;
+const pair = value.includes('→') ? value.split('→').map((v) => v.trim()) : null;
+---
+{pair ? (
+  <span class:list={['fact-value', extra]}>מ-<bdi dir="ltr">{pair[0]}</bdi> ל-<bdi dir="ltr">{pair[1]}</bdi></span>
+) : (
+  <bdi class:list={['fact-value', extra]} dir="ltr">{value}</bdi>
+)}

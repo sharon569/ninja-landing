@@ -150,7 +150,7 @@ html { scroll-behavior: smooth; }
 /* Accessibility: visually hidden text for screen readers */
 /* Phone numbers inside Hebrew text: keep them whole and left-to-right
    ("054-582-2451", never "054-" / "582-2451" on two lines). */
-a[href^="tel:"] { direction: ltr; unicode-bidi: isolate; white-space: nowrap; }
+a[href^="tel:"] { direction: ltr; unicode-bidi: isolate; white-space: nowrap; text-align: end; }
 
 .visually-hidden {
   position: absolute !important;
@@ -302,6 +302,8 @@ input:focus, textarea:focus, select:focus {
 .floating-shuriken.s1 { width: 400px; height: 400px; top: 10%; right: -100px; background: radial-gradient(circle, var(--red) 0%, transparent 70%); animation: float1 18s ease-in-out infinite; }
 .floating-shuriken.s2 { width: 300px; height: 300px; bottom: 20%; left: -80px; background: radial-gradient(circle, rgba(255,209,102,0.5) 0%, transparent 70%); animation: float2 22s ease-in-out infinite; }
 .floating-shuriken.s3 { width: 350px; height: 350px; top: 50%; left: 50%; background: radial-gradient(circle, var(--red-deep) 0%, transparent 70%); animation: float3 26s ease-in-out infinite; }
+/* Ambient light only: still (brand motion rule, one moving thing per screen). */
+.floating-shuriken.s1, .floating-shuriken.s2 { animation: none; }
 @keyframes float1 { 0%,100% { transform: translate(0,0); } 50% { transform: translate(-60px, 80px); } }
 @keyframes float2 { 0%,100% { transform: translate(0,0); } 50% { transform: translate(80px, -60px); } }
 @keyframes float3 { 0%,100% { transform: translate(-50%, -50%); } 50% { transform: translate(-30%, -70%); } }
@@ -313,17 +315,32 @@ input:focus, textarea:focus, select:focus {
   padding: 18px 0;
   transition: var(--t-base);
 }
-.nav.scrolled {
-  background: rgba(8,9,12,0.78);
+/* The glass lives on a pseudo-element, never on .nav itself: backdrop-filter
+   on the header would make it the containing block of the fixed mobile
+   drawer (#navLinks) and clip the drawer to the header's height.
+   Default (no JS) = solid glass, so the header never sits on content
+   transparently; with JS it clears only at the very top of the page. */
+.nav::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: rgba(8,9,12,0.82);
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
   backdrop-filter: blur(20px) saturate(140%);
   border-bottom: 1px solid var(--line);
-  padding: 12px 0;
+  transition: opacity var(--t-base);
+  pointer-events: none;
 }
+html.js .nav:not(.scrolled)::before { opacity: 0; }
+.nav.scrolled { padding: 12px 0; }
 .nav-inner { display: flex; align-items: center; justify-content: space-between; gap: 24px; }
 
 .logo { display: flex; align-items: center; gap: 12px; font-family: var(--font-display); }
 .logo-mark { width: 42px; height: 42px; filter: var(--glow-mark); }
-.shuriken-rotate { animation: spin var(--dur-mark-spin) linear infinite; transform-origin: 32px 32px; }
+/* The logo mark turns only while hovered (one moving thing per screen). */
+.shuriken-rotate { animation: spin var(--dur-mark-spin) linear infinite; animation-play-state: paused; transform-origin: 32px 32px; }
+.logo:hover .shuriken-rotate, .logo:focus-visible .shuriken-rotate { animation-play-state: running; animation-duration: 2.4s; }
 @keyframes spin { to { transform: rotate(360deg); } }
 .logo-text { display: flex; flex-direction: column; line-height: 1; }
 .logo-text b {
@@ -637,8 +654,8 @@ section { position: relative; z-index: 2; }
   display: inline-block;
   font-size: var(--fs-xs); font-weight: 700;
   color: var(--red);
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
+  /* Hebrew has no capitals: wide tracking breaks word shapes. */
+  letter-spacing: 0.02em;
   padding: 6px 14px;
   border: 1px solid rgba(255,42,60,0.3);
   border-radius: var(--radius-pill);
@@ -1139,17 +1156,21 @@ input[aria-invalid="true"], textarea[aria-invalid="true"], select[aria-invalid="
 /* ---------- FLOATING WHATSAPP ---------- */
 .float-wa {
   position: fixed; bottom: 24px; left: 24px;
-  width: 60px; height: 60px;
+  width: 54px; height: 54px;
   border-radius: 50%;
-  background: #25d366;
-  color: #fff;
+  background: rgba(15,17,22,0.86);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  border: 1px solid var(--line-2);
+  color: #25d366;
   display: grid; place-items: center;
   z-index: 90;
-  box-shadow: 0 12px 30px rgba(37,211,102,0.4);
+  box-shadow: 0 12px 30px rgba(0,0,0,0.45);
   transition: var(--t-base);
 }
-.float-wa:hover { transform: scale(1.1) rotate(-5deg); box-shadow: 0 20px 40px rgba(37,211,102,0.6); }
-.fw-pulse {
+.float-wa:hover { transform: translateY(-2px); border-color: #25d366; box-shadow: 0 16px 36px rgba(0,0,0,0.5), 0 0 0 4px rgba(37,211,102,0.12); }
+.fw-pulse { display: none; }
+.fw-pulse-legacy {
   position: absolute; inset: 0;
   border-radius: 50%;
   background: #25d366;
@@ -1223,27 +1244,53 @@ html.js .page-hero [data-reveal] {
     overflow-x: hidden;
     z-index: 99;
     transform: translateX(100%);
-    transition: transform 320ms var(--ease-standard);
+    /* visibility keeps the closed drawer's links out of the Tab order */
+    visibility: hidden;
+    transition: transform 320ms var(--ease-standard), visibility 0s linear 320ms;
   }
-  .nav-links.open { transform: translateX(0); }
+  .nav-links.open { transform: translateX(0); visibility: visible; transition: transform 320ms var(--ease-standard), visibility 0s; }
+  /* A large, still mark behind the drawer: brand presence, no motion. */
+  .nav-links::before {
+    content: '';
+    position: fixed;
+    inset-inline-end: -38vw;
+    bottom: -6vh;
+    width: 110vw;
+    aspect-ratio: 1;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 4 L38 26 L60 32 L38 38 L32 60 L26 38 L4 32 L26 26 Z' fill='%23ff2a3c' stroke='%23ffd166' stroke-width='0.6'/%3E%3C/svg%3E") center / contain no-repeat;
+    opacity: 0.06;
+    transform: rotate(12deg);
+    pointer-events: none;
+    z-index: -1;
+  }
+  /* Logo stays visible above the open drawer. */
+  .nav .logo { position: relative; z-index: 101; }
+  .nav-links.open > * { animation: drawerItemIn 420ms var(--ease-out) both; }
+  .nav-links.open > :nth-child(2) { animation-delay: 40ms; }
+  .nav-links.open > :nth-child(3) { animation-delay: 80ms; }
+  .nav-links.open > :nth-child(4) { animation-delay: 120ms; }
+  .nav-links.open > :nth-child(5) { animation-delay: 160ms; }
+  .nav-links.open > :nth-child(n+6) { animation-delay: 200ms; }
+  @keyframes drawerItemIn { from { opacity: 0; transform: translateX(14px); } to { opacity: 1; transform: none; } }
 
   /* Reset desktop link styling for mobile drawer */
-  .nav-links a:not(.cta-mini),
+  .nav-links > a:not(.cta-mini),
   .nav-links .nav-trigger {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    padding: 14px 18px;
+    justify-content: flex-start;
+    gap: 10px;
+    padding: 12px 18px;
     border-radius: 12px;
     font-family: var(--font-display);
-    font-size: var(--fs-body-lg);
-    font-weight: 600;
+    font-size: 1.65rem;
+    font-weight: 800;
     color: var(--ink);
     width: 100%;
     border: 1px solid transparent;
     transition: 200ms;
   }
-  .nav-links a:not(.cta-mini):hover,
+  .nav-links > a:not(.cta-mini):hover,
   .nav-links .nav-trigger:hover {
     background: rgba(255,255,255,0.04);
     color: var(--ink);
@@ -1261,17 +1308,43 @@ html.js .page-hero [data-reveal] {
   }
 
   /* Dropdown wrapper */
-  .nav-dd { width: 100%; position: relative; }
+  .nav-dd { width: 100%; position: relative; display: flex; flex-wrap: wrap; align-items: center; }
   .nav-dd::after { display: none !important; }
+  .nav-dd .nav-trigger { width: auto !important; flex: 0 1 auto; }
+  .nav-dd-btn { width: 44px !important; height: 44px !important; }
+  .nav-dd .dd-panel { flex-basis: 100%; }
+  .nav-dd:not(.dd-open) .dd-panel { visibility: hidden !important; }
 
   /* Caret indicator */
-  .nav-trigger .nav-caret {
-    width: 14px;
-    height: 14px;
-    opacity: 0.7;
+  .nav-caret {
+    width: 18px;
+    height: 18px;
+    opacity: 0.8;
     transition: transform 280ms var(--ease-standard);
   }
-  .nav-dd.dd-open .nav-trigger .nav-caret { transform: rotate(180deg); opacity: 1; }
+  .nav-dd.dd-open .nav-caret { transform: rotate(180deg); opacity: 1; }
+  .nav-dd:hover .nav-caret { color: inherit; }
+  .nav-dd:not(.dd-open):hover .nav-caret { transform: none; }
+
+  /* Drawer footer: quick channels + slogan */
+  .nav-drawer-foot { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: auto; padding-top: 18px; }
+  .nav-links .nav-drawer-ch {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    min-height: 48px; padding: 10px 14px;
+    border: 1px solid var(--line-2); border-radius: 12px;
+    background: rgba(255,255,255,0.03);
+    color: var(--ink); font-weight: 700; font-size: var(--fs-body-sm);
+    direction: rtl; text-align: center;
+  }
+  .nav-drawer-ch svg { color: #25d366; flex: none; }
+  .nav-drawer-ch[href^="tel:"] svg { color: var(--gold); }
+  .nav-drawer-ch[href^="tel:"] span { direction: ltr; unicode-bidi: isolate; }
+  .nav-links .nav-drawer-ch::after { display: none !important; }
+  .nav-drawer-slogan {
+    display: block; margin-top: 14px; text-align: center;
+    font-family: var(--font-display); font-weight: 800; font-size: var(--fs-sm);
+    color: var(--ink-mute);
+  }
 
   /* Dropdown panel as accordion */
   .dd-panel {
@@ -1315,7 +1388,7 @@ html.js .page-hero [data-reveal] {
 
   /* CTA at bottom */
   .nav-links .cta-mini {
-    margin-top: auto;
+    margin-top: 10px;
     padding: 16px 28px;
     text-align: center;
     width: 100%;
@@ -1363,6 +1436,7 @@ html.js .page-hero [data-reveal] {
   }
   .cursor-ring,
   .floating-shuriken, .hero-particles { display: none !important; }
+  .nav-links.open > * { animation: none !important; }
 }
 ::selection { background: var(--red); color: #fff; }
 ::-webkit-scrollbar { width: 10px; }
@@ -1627,30 +1701,28 @@ html.js .page-hero [data-reveal] {
 .katana-line {
   position: absolute;
   top: 30px;
-  left: 50%;
-  width: 0;
+  left: 6%;
+  width: 88%;
   height: 4px;
   border-radius: 2px;
-  transform: translateX(-50%) rotate(-1.5deg);
+  transform: rotate(-1.5deg) scaleX(0);
+  transform-origin: center;
   background: linear-gradient(to right, transparent 0%, transparent 4%, var(--gold) 18%, var(--red) 50%, var(--gold) 82%, transparent 96%);
-  filter:
-    drop-shadow(0 0 18px var(--red))
-    drop-shadow(0 0 8px var(--gold))
-    drop-shadow(0 0 40px rgba(255,42,60,0.55));
+  box-shadow: 0 0 18px rgba(255,42,60,0.55);
   pointer-events: none;
   z-index: 50;
   opacity: 0;
-  max-width: calc(100vw - 40px);
+  will-change: transform, opacity;
 }
 .katana-line.slashed {
   animation: katanaSlash 1300ms var(--ease-blade) forwards;
 }
 @keyframes katanaSlash {
-  0%   { width: 0;    opacity: 0; }
+  0%   { transform: rotate(-1.5deg) scaleX(0); opacity: 0; }
   6%   { opacity: 1; }
-  40%  { width: 88%;  opacity: 1; }
-  78%  { width: 88%;  opacity: 1; }
-  100% { width: 88%;  opacity: 0; }
+  40%  { transform: rotate(-1.5deg) scaleX(1); opacity: 1; }
+  78%  { transform: rotate(-1.5deg) scaleX(1); opacity: 1; }
+  100% { transform: rotate(-1.5deg) scaleX(1); opacity: 0; }
 }
 
 /* ========================================================================
@@ -1779,7 +1851,7 @@ html.js .page-hero [data-reveal] {
   position: relative;
 }
 .nav .logo::after {
-  content: '🥷 לחץ 5×';
+  content: 'לחצו 5 פעמים';
   position: absolute;
   top: calc(100% + 10px);
   right: 50%;
@@ -1797,6 +1869,12 @@ html.js .page-hero [data-reveal] {
   opacity: 0;
   transition: opacity 220ms ease, transform 220ms ease;
   box-shadow: 0 8px 20px rgba(0,0,0,0.4), 0 0 16px rgba(255,209,102,0.2);
+}
+/* One gold glint on the mark (the quiet easter-egg hint, once per session). */
+.nav .logo.logo-glint .logo-mark { animation: logoGlint 1.5s var(--ease-out) 1; }
+@keyframes logoGlint {
+  0%, 100% { filter: var(--glow-mark); }
+  35% { filter: drop-shadow(0 0 6px #ffd166) drop-shadow(0 0 18px rgba(255,209,102,0.8)) brightness(1.35); }
 }
 .nav .logo:hover::after {
   opacity: 1;
@@ -2325,3 +2403,6 @@ html.js .page-hero [data-reveal] {
   .target { animation: none !important; }
   .thrown-shuriken { animation-duration: 200ms !important; }
 }
+
+/* Hebrew labels: no caps-style tracking (Hebrew has no capitals). */
+.bento-tag, .ts-cat h5, .bp-tag, .cd-l { letter-spacing: 0.02em; text-transform: none; }

@@ -3,28 +3,31 @@
  * <HomeHero> — the homepage hero.
  *
  * Positioning in one breath (one team: build · ads · organic · retention, for
- * online stores and lead-driven businesses, Israel + USA), one real proof
- * stat (the Boston landing-page case), one primary CTA + WhatsApp, and the
- * two entry paths. The entry paths are anchors (#for-store / #for-leads) into
- * the pillars section, so they work without JS.
+ * online stores and lead-driven businesses, Israel + USA), a trust line (the
+ * only two credentials + the founder's years), one primary CTA + WhatsApp,
+ * the two entry paths, and one real proof card.
  *
- * Signature moment of this screen: the proof card slides in over the slowly
- * turning shuriken. Everything else is still. Reduced motion: no entrance,
- * no spin (global rule).
+ * Signature moment of this screen: the steel shuriken loop (the only moving
+ * thing here). The poster <picture> is the real content: it shows with no JS,
+ * under reduced motion and with Save-Data. The <video> gets its sources only
+ * after the page has loaded and idles, never competes for LCP, and sits in a
+ * fixed 1:1 box (no layout shift).
+ *
+ * The proof card follows the entry path the visitor points at: leads → the
+ * Boston chimney case (default, also without JS), store → the coffee store.
  *
  * id="hero" is observed by <HomeStickyCTA> (bar/FAB appear after the hero).
  */
-import Shuriken from '../Shuriken.astro';
 import SectionTitle from '../ui/SectionTitle.astro';
 import ProofStat from '../ui/ProofStat.astro';
-import { caseMetrics, markets } from '../../data/brand-facts';
+import { caseMetrics, markets, facts, credentials } from '../../data/brand-facts';
 import { entryPaths } from '../../data/services';
 
-const proof = caseMetrics.chimneyLeads;
 const pathHints: Record<string, string> = {
   store: 'חנות, פרסום, דיוור ומועדון',
-  leads: 'דפי נחיתה, גוגל ו-SEO מקומי',
+  leads: 'דפי נחיתה, Google Ads ו-SEO מקומי',
 };
+const M = '/media/redesign';
 ---
 
 <section class="hp-hero" id="hero" aria-labelledby="hero-title" data-cta-location="hero">
@@ -34,19 +37,20 @@ const pathHints: Record<string, string> = {
         id="hero-title"
         level={1}
         align="start"
-        eyebrow={`סוכנות שיווק דיגיטלי · ${markets.line}`}
+        eyebrow={`סוכנות שיווק דיגיטלי · ${markets.value}`}
         title="בונים, מפרסמים, מקדמים"
         accent="ומחזירים לקוחות."
         class="hp-hero__title"
       >
         <p>
-          צוות אחד לחנויות אונליין ולעסקים שחיים מלידים ושיחות: האתר או החנות, Google Ads ו-Meta,
-          SEO, ודיוור ומועדוני לקוחות ב-Flashy. אחריות אחת על כל הדרך, ומספרים שאפשר לבדוק.
+          צוות אחד לחנויות אונליין ולעסקים שחיים מלידים ושיחות: האתר או החנות, פרסום
+          ב-<bdi>Google Ads</bdi> וב-<bdi>Meta</bdi>, קידום אורגני, ודיוור ומועדוני לקוחות ב-<bdi>Flashy</bdi>.
+          אחריות אחת על כל הדרך, ומספרים שאפשר לבדוק.
         </p>
       </SectionTitle>
 
       <div class="hp-hero__actions">
-        <a href="/contact" class="btn btn-primary lg" data-magnetic>לפגישת היכרות</a>
+        <a href="/contact" class="btn btn-primary lg" data-magnetic>לשיחת היכרות</a>
         <a href="https://wa.me/972545822451" class="btn btn-ghost lg hp-hero__wa" target="_blank" rel="noopener">
           <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.95.5 3.84 1.46 5.51L2 22l4.74-1.55a9.9 9.9 0 005.3 1.45h.01c5.46 0 9.9-4.45 9.9-9.91 0-2.65-1.03-5.13-2.9-7-1.86-1.87-4.34-2.9-7-2.9zm5.86 14.13c-.25.7-1.45 1.34-2 1.42-.51.07-1.16.1-1.86-.12a16 16 0 01-1.7-.63c-3-1.3-4.94-4.31-5.09-4.5-.15-.2-1.21-1.6-1.21-3.05 0-1.45.76-2.16 1.03-2.46.27-.3.59-.37.78-.37l.57.01c.18.01.43-.07.67.51l.94 2.27c.07.16.13.34.02.54l-.27.42-.4.46c-.13.13-.27.28-.12.55.16.27.7 1.16 1.5 1.87 1.03.93 1.9 1.21 2.17 1.35.27.13.43.11.6-.07.16-.18.69-.8.88-1.07.18-.27.36-.22.6-.13l1.65.78c.28.13.46.2.53.31.07.1.07.6-.18 1.3z"/></svg>
           <span>WhatsApp</span>
@@ -54,43 +58,135 @@ const pathHints: Record<string, string> = {
         </a>
       </div>
 
-      <nav class="hp-hero__paths" aria-label="מה מתאים לכם?">
-        <p class="hp-hero__paths-q">מה מתאים לכם?</p>
-        <ul>
-          {entryPaths.map((p) => (
-            <li>
-              <a href={`#for-${p.key}`} class="hp-path" data-path={p.key} data-cta>
-                <span class="hp-path__title">{p.title}</span>
-                <span class="hp-path__hint">{pathHints[p.key]}</span>
-                <span class="hp-path__arrow" aria-hidden="true">←</span>
-              </a>
-            </li>
-          ))}
-        </ul>
-      </nav>
+      <p class="hp-hero__trust">
+        <span lang="en">{credentials.googlePartner.name}</span>
+        <span class="hp-hero__dot" aria-hidden="true">·</span>
+        <span lang="en">{credentials.flashyPartner.name}</span>
+        <span class="hp-hero__dot" aria-hidden="true">·</span>
+        <span><bdi dir="ltr">{facts.yearsGoogle.value}</bdi> {facts.yearsGoogle.label}</span>
+      </p>
     </div>
 
+    <nav class="hp-hero__paths" aria-label="מה מתאים לכם?">
+      <p class="hp-hero__paths-q">מה מתאים לכם?</p>
+      <ul>
+        {entryPaths.map((p) => (
+          <li>
+            <a href={`#for-${p.key}`} class="hp-path" data-path={p.key} data-cta>
+              <span class="hp-path__title">{p.title}</span>
+              <span class="hp-path__hint">{pathHints[p.key]}</span>
+              <span class="hp-path__arrow" aria-hidden="true">←</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+
     <div class="hp-hero__visual">
-      <div class="hp-hero__mark" aria-hidden="true">
-        <Shuriken variant="hero" />
+      <div class="hp-hero__media" aria-hidden="true">
+        <picture>
+          <source media="(max-width: 600px)" srcset={`${M}/hero-shuriken-loop-poster.avif`} type="image/avif" />
+          <source srcset={`${M}/hero-shuriken-loop-poster.avif`} type="image/avif" />
+          <source srcset={`${M}/hero-shuriken-loop-poster.webp`} type="image/webp" />
+          <img src={`${M}/hero-shuriken-loop-poster.jpg`} alt="" width="720" height="720" decoding="async" class="hp-hero__poster" />
+        </picture>
+        <video
+          class="hp-hero__video"
+          muted
+          loop
+          playsinline
+          preload="none"
+          disablepictureinpicture
+          tabindex="-1"
+          data-src-webm={`${M}/hero-shuriken-loop.webm`}
+          data-src-mp4={`${M}/hero-shuriken-loop.mp4`}
+          data-src-webm-sm={`${M}/hero-shuriken-loop-480.webm`}
+          data-src-mp4-sm={`${M}/hero-shuriken-loop-480.mp4`}
+        ></video>
       </div>
-      <a href="#stories" class="hp-proof">
-        <span class="hp-proof__kicker">מקרה אמיתי · ארה״ב</span>
-        <ProofStat fact={proof} size="lg" align="start" plain />
-        <span class="hp-proof__cap" id="hero-proof-cap">
-          חברת ארובות בבוסטון: <bdi>30</bdi> פניות במקום <bdi>8</bdi>, אחרי שהחלפנו את האתר בדף נחיתה לכל שירות.
-        </span>
-        <span class="hp-proof__more">איך זה קרה <span aria-hidden="true">↓</span></span>
-      </a>
+
+      <div class="hp-proofs">
+        <a href="#stories" class="hp-proof is-on" data-for="leads">
+          <span class="hp-proof__kicker">מקרה אמיתי · ארה״ב</span>
+          <ProofStat fact={caseMetrics.chimneyLeads} size="lg" align="start" plain />
+          <span class="hp-proof__cap">
+            חברת ארובות בבוסטון: <bdi>30</bdi> פניות במקום <bdi>8</bdi>, אחרי שהחלפנו את האתר בדף נחיתה לכל שירות.
+          </span>
+          <span class="hp-proof__more">איך זה קרה <span aria-hidden="true">↓</span></span>
+        </a>
+        <a href="/work/coffee-store-growth" class="hp-proof" data-for="store" hidden>
+          <span class="hp-proof__kicker">מקרה אמיתי · ישראל</span>
+          <ProofStat fact={caseMetrics.coffeeShoppingDay} size="lg" align="start" plain animate={false} />
+          <span class="hp-proof__cap">
+            חנות קפה אונליין: בימי מבצע ההכנסה היומית קפצה פי <bdi>7</bdi> מול השבוע שלפני, עם אתר, פרסום ודיוור שיוצאים יחד.
+          </span>
+          <span class="hp-proof__more">לקייס המלא <span aria-hidden="true">←</span></span>
+        </a>
+      </div>
     </div>
   </div>
 </section>
+
+<script>
+  // Hero loop: attach sources only after load + idle, never under reduced
+  // motion or Save-Data. The poster stays underneath until the video plays.
+  const hero = document.querySelector<HTMLElement>('.hp-hero');
+  const video = hero?.querySelector<HTMLVideoElement>('.hp-hero__video');
+  const rm = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData === true;
+  const startLoop = () => {
+    if (!video || rm.matches || saveData || video.dataset.ready) return;
+    video.dataset.ready = '1';
+    const sm = window.matchMedia('(max-width: 600px)').matches;
+    const d = video.dataset;
+    const add = (src: string | undefined, type: string) => {
+      if (!src) return;
+      const el = document.createElement('source');
+      el.src = src;
+      el.type = type;
+      video.appendChild(el);
+    };
+    add(sm ? d.srcWebmSm : d.srcWebm, 'video/webm');
+    add(sm ? d.srcMp4Sm : d.srcMp4, 'video/mp4');
+    video.addEventListener('playing', () => hero?.classList.add('is-playing'), { once: true });
+    video.load();
+    video.play().catch(() => {});
+  };
+  if (video) {
+    const kick = () => ('requestIdleCallback' in window ? (window as any).requestIdleCallback(startLoop, { timeout: 2500 }) : setTimeout(startLoop, 800));
+    if (document.readyState === 'complete') kick(); else window.addEventListener('load', kick, { once: true });
+    rm.addEventListener?.('change', () => { if (rm.matches) { video.pause(); hero?.classList.remove('is-playing'); } });
+    // Pause when the hero is off screen (battery, CPU).
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(([e]) => {
+        if (!video.dataset.ready || rm.matches) return;
+        if (e.isIntersecting) video.play().catch(() => {}); else video.pause();
+      }).observe(video);
+    }
+  }
+
+  // Proof card follows the entry path under the pointer / keyboard focus.
+  const proofs = [...(hero?.querySelectorAll<HTMLElement>('.hp-proof') ?? [])];
+  const show = (key: string) => {
+    if (!proofs.some((p) => p.dataset.for === key)) return;
+    proofs.forEach((p) => {
+      const on = p.dataset.for === key;
+      p.hidden = !on;
+      p.classList.toggle('is-on', on);
+    });
+  };
+  hero?.querySelectorAll<HTMLElement>('.hp-path').forEach((a) => {
+    const key = a.dataset.path || '';
+    a.addEventListener('pointerenter', () => show(key));
+    a.addEventListener('focus', () => show(key));
+  });
+</script>
 
 <style>
   .hp-hero {
     position: relative;
     z-index: 2;
-    padding-block: clamp(110px, 14vw, 160px) clamp(var(--space-8), 8vw, var(--space-9));
+    padding-block: clamp(110px, 12vw, 150px) clamp(var(--space-8), 7vw, var(--space-9));
     overflow: hidden;
   }
   .hp-hero::before {
@@ -101,33 +197,49 @@ const pathHints: Record<string, string> = {
     top: 10%;
     width: 60%;
     aspect-ratio: 1;
-    background: radial-gradient(circle, rgba(255,42,60,0.14), transparent 65%);
+    background: radial-gradient(circle, rgba(255,42,60,0.12), transparent 65%);
     pointer-events: none;
   }
   .hp-hero__inner {
     position: relative;
     display: grid;
-    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
-    gap: clamp(var(--space-7), 6vw, var(--space-9));
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    grid-template-areas: 'text visual' 'paths visual';
+    gap: var(--space-7) clamp(var(--space-7), 5vw, var(--space-9));
     align-items: center;
   }
+  .hp-hero__text { grid-area: text; position: relative; z-index: 2; align-self: end; }
+  .hp-hero__paths { grid-area: paths; position: relative; z-index: 2; align-self: start; }
+  .hp-hero__visual { grid-area: visual; position: relative; }
 
   .hp-hero__text :global(.hp-hero__title) { margin: 0 0 var(--space-6); max-width: 680px; }
-  .hp-hero__text :global(.hp-hero__title .ui-title__h) { font-size: clamp(2.3rem, 5.6vw, 4.6rem); }
-  .hp-hero__text :global(.hp-hero__title .ui-title__lead) { font-size: var(--fs-lead-lg); line-height: var(--lh-relaxed); max-width: 60ch; }
+  .hp-hero__text :global(.hp-hero__title .ui-title__h) { font-size: clamp(2.3rem, 5.4vw, 4.5rem); }
+  .hp-hero__text :global(.hp-hero__title .ui-title__lead) { font-size: var(--fs-lead-lg); line-height: var(--lh-relaxed); max-width: 58ch; }
 
   .hp-hero__actions { display: flex; flex-wrap: wrap; gap: var(--space-3); }
   .hp-hero__wa svg { color: #25d366; }
 
-  .hp-hero__paths { margin-top: var(--space-7); }
+  .hp-hero__trust {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px var(--space-2);
+    margin-top: var(--space-5);
+    color: var(--ink-mute);
+    font-size: var(--fs-sm);
+    font-weight: 600;
+  }
+  .hp-hero__trust [lang='en'] { color: var(--ink-dim); font-family: var(--font-display); font-weight: 700; }
+  .hp-hero__trust bdi { color: var(--gold); font-family: var(--font-display); font-weight: 800; }
+  .hp-hero__dot { color: var(--gold); }
+
   .hp-hero__paths-q {
     font-size: var(--fs-xs);
     font-weight: 700;
-    letter-spacing: 0.08em;
     color: var(--ink-mute);
     margin-bottom: var(--space-3);
   }
-  .hp-hero__paths ul { list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); }
+  .hp-hero__paths ul { list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); max-width: 680px; }
   .hp-path {
     position: relative;
     display: grid;
@@ -148,61 +260,96 @@ const pathHints: Record<string, string> = {
   .hp-path__arrow { grid-column: 2; grid-row: 1 / span 2; color: var(--gold); font-size: var(--fs-xl); transition: transform var(--t-fast); }
   .hp-path:hover .hp-path__arrow { transform: translateX(-4px); }
 
-  /* ---- Visual: mark + proof card ---- */
-  .hp-hero__visual {
+  /* ---- Visual: the steel mark (poster + loop) + proof card ---- */
+  .hp-hero__media {
     position: relative;
-    display: grid;
-    place-items: center;
-    aspect-ratio: 1;
-    max-width: 520px;
     width: 100%;
+    max-width: 600px;
     margin-inline: auto;
+    aspect-ratio: 1;
+    -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 52%, transparent 71%);
+    mask-image: radial-gradient(circle at 50% 50%, #000 52%, transparent 71%);
   }
-  .hp-hero__mark { position: absolute; inset: 4%; opacity: 0.9; }
-  .hp-hero__mark :global(.hero-shuriken) { filter: drop-shadow(0 0 50px var(--red-glow)); }
+  .hp-hero__media picture, .hp-hero__poster, .hp-hero__video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .hp-hero__video { opacity: 0; transition: opacity 700ms var(--ease-out); }
+  .hp-hero.is-playing .hp-hero__video { opacity: 1; }
 
-  .hp-proof {
-    position: relative;
+  .hp-proofs {
+    position: absolute;
     z-index: 3;
+    left: -4%;
+    bottom: -6%;
+    width: min(290px, 58%);
+  }
+  .hp-proof {
     display: grid;
-    gap: var(--space-3);
-    width: min(330px, 86%);
-    padding: var(--space-6);
+    gap: var(--space-2);
+    padding: var(--space-5) var(--space-6);
     border: 1px solid var(--line-2);
     border-radius: var(--radius-lg);
-    background: rgba(10,12,16,0.82);
+    background: rgba(10,12,16,0.84);
     -webkit-backdrop-filter: blur(14px);
     backdrop-filter: blur(14px);
     box-shadow: var(--shadow-lift);
     color: var(--ink);
-    transform: translate(-14%, 22%);
-    animation: hpProofIn var(--dur-elegant) var(--ease-out) 250ms both;
     transition: border-color var(--t-fast);
   }
+  .hp-proof[hidden] { display: none; }
+  .hp-proof.is-on { animation: hpProofIn var(--dur-elegant) var(--ease-out) both; }
   .hp-proof:hover, .hp-proof:focus-visible { border-color: var(--gold); }
-  .hp-proof__kicker { font-size: var(--fs-xs); font-weight: 700; color: var(--gold); letter-spacing: 0.06em; }
+  .hp-proof :global(.proof__value) { font-size: clamp(2.4rem, 3.6vw, 3.3rem); }
+  .hp-proof__kicker { font-size: var(--fs-xs); font-weight: 700; color: var(--gold); }
   .hp-proof__cap { color: var(--ink-dim); font-size: var(--fs-sm); line-height: var(--lh-body); }
   .hp-proof__cap bdi { color: var(--ink); font-weight: 700; }
   .hp-proof__more { color: var(--gold); font-weight: 700; font-size: var(--fs-sm); }
   @keyframes hpProofIn {
-    from { opacity: 0; transform: translate(-14%, calc(22% + 24px)); }
-    to { opacity: 1; transform: translate(-14%, 22%); }
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: none; }
   }
 
   @media (max-width: 960px) {
-    .hp-hero__inner { grid-template-columns: 1fr; }
-    .hp-hero__visual { max-width: 420px; aspect-ratio: auto; min-height: 300px; }
-    .hp-hero__mark { inset: 0 12%; aspect-ratio: 1; }
-    .hp-proof { transform: none; animation-name: hpProofInFlat; margin-block: var(--space-7) var(--space-4); }
-    @keyframes hpProofInFlat { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+    .hp-hero__inner {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas: 'text' 'visual' 'paths';
+      gap: var(--space-6);
+    }
+    .hp-hero__text { align-self: auto; }
+    /* The mark becomes a large, partial backdrop behind the headline. */
+    .hp-hero__visual { position: static; }
+    .hp-hero__media {
+      position: absolute;
+      z-index: 0;
+      top: 40px;
+      left: -22vw;
+      width: min(80vw, 560px);
+      max-width: none;
+      margin: 0;
+      opacity: 0.38;
+      pointer-events: none;
+    }
+    .hp-proofs { position: relative; left: auto; bottom: auto; width: 100%; max-width: 520px; }
+    .hp-proof { grid-template-columns: auto minmax(0, 1fr); column-gap: var(--space-5); align-items: center; }
+    .hp-proof__kicker, .hp-proof__cap, .hp-proof__more { grid-column: 2; }
+    .hp-proof :global(.proof) { grid-column: 1; grid-row: 1 / span 3; }
   }
   @media (max-width: 600px) {
-    .hp-hero { padding-top: 104px; }
+    .hp-hero { padding-top: 100px; }
+    .hp-hero__media { top: 70px; left: -34vw; width: 96vw; opacity: 0.3; }
     .hp-hero__actions :global(.btn) { flex: 1 1 auto; justify-content: center; }
     .hp-hero__paths ul { grid-template-columns: 1fr; }
+    .hp-proof { grid-template-columns: minmax(0, 1fr); }
+    .hp-proof__kicker, .hp-proof__cap, .hp-proof__more, .hp-proof :global(.proof) { grid-column: 1; grid-row: auto; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .hp-proof { animation: none; }
+    .hp-hero__video { display: none; }
+    .hp-proof.is-on { animation: none; }
     .hp-path, .hp-path__arrow { transition: none; }
     .hp-path:hover, .hp-path:focus-visible { transform: none; }
   }

@@ -4,7 +4,7 @@
  * Lists the services under the pillar from src/data/services.ts and links to
  * the pillar anchor on /services. The PillarGlyph lights the pillar's blade.
  */
-import { pillars, servicesByPillar, type PillarKey } from '../../data/services';
+import { pillars, pillarOrder, servicesByPillar, type PillarKey } from '../../data/services';
 import PillarGlyph from './PillarGlyph.astro';
 import Shuriken from '../Shuriken.astro';
 
@@ -28,7 +28,7 @@ const H = `h${headingLevel}` as 'h2' | 'h3' | 'h4';
 <article class:list={['pillar-card', extra]} data-pillar={key}>
   <div class="pillar-card__top">
     <PillarGlyph active={[key]} size={44} />
-    <span class="pillar-card__en" lang="en">{pillar.en}</span>
+    <span class="pillar-card__en" dir="ltr">{String(pillarOrder.indexOf(key) + 1).padStart(2, '0')}</span>
   </div>
   <H class="pillar-card__title">{pillar.title}</H>
   <p class="pillar-card__tagline">{pillar.tagline}</p>
@@ -64,9 +64,7 @@ const H = `h${headingLevel}` as 'h2' | 'h3' | 'h4';
     font-family: var(--font-display);
     font-size: var(--fs-xs);
     font-weight: 700;
-    letter-spacing: var(--tracking-caps);
-    text-transform: uppercase;
-    color: var(--ink-mute);
+    color: var(--gold);
   }
   .pillar-card__title {
     font-family: var(--font-display);

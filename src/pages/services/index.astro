@@ -7,6 +7,7 @@ import SectionTitle from '../../components/ui/SectionTitle.astro';
 import PillarGlyph from '../../components/ui/PillarGlyph.astro';
 import ProofStat from '../../components/ui/ProofStat.astro';
 import CTABand from '../../components/ui/CTABand.astro';
+import Shuriken from '../../components/Shuriken.astro';
 import { pillars, pillarOrder, servicesByPillar, serviceList, entryPaths, services } from '../../data/services';
 import { cases } from '../../data/cases';
 import { credentials, markets } from '../../data/brand-facts';
@@ -54,7 +55,7 @@ const paths = entryPaths.map((p) => ({ ...p, caseStudy: cases[p.caseSlug] }));
     <div class="container sx-hero__grid">
       <div class="sx-hero__copy">
         <Eyebrow>השירותים שלנו</Eyebrow>
-        <h1 id="sx-title" class="sx-hero__title">ארבעה תחומים. <em>צוות אחד.</em></h1>
+        <h1 id="sx-title" class="sx-hero__title">ארבעה תחומים. <em>צוות&nbsp;אחד.</em></h1>
         <p class="sx-hero__lead">
           בונים את האתר והמערכות, מביאים תנועה מגוגל ומטא, מדרגים אורגנית ומחזירים לקוחות שכבר קנו.
           אפשר לבחור תחום אחד, ואפשר שהכול ירוץ אצלנו ויעבוד יחד.
@@ -65,12 +66,13 @@ const paths = entryPaths.map((p) => ({ ...p, caseStudy: cases[p.caseSlug] }));
       <!-- The shuriken as a map: each blade is a pillar and jumps to it. -->
       <nav class="sx-map" aria-label="ארבעת התחומים">
         <ul class="sx-map__list">
-          {pillarOrder.map((key) => (
+          <li class="sx-map__hub" aria-hidden="true"><Shuriken variant="mark" spin={false} /></li>
+          {pillarOrder.map((key, i) => (
             <li class:list={['sx-map__item', `sx-map__item--${key}`]}>
               <a href={`#pillar-${key}`} class="sx-map__link">
                 <PillarGlyph active={[key]} size={40} />
                 <span class="sx-map__name">{pillars[key].title}</span>
-                <span class="sx-map__en" lang="en">{pillars[key].en}</span>
+                <span class="sx-map__en" dir="ltr">{String(i + 1).padStart(2, '0')}</span>
               </a>
             </li>
           ))}
@@ -110,7 +112,7 @@ const paths = entryPaths.map((p) => ({ ...p, caseStudy: cases[p.caseSlug] }));
         <div class="sx-pillar__head">
           <PillarGlyph active={[key]} size={64} label={`תחום ${pillar.title}`} />
           <div>
-            <Eyebrow tone="quiet"><span lang="en">{pillar.en}</span></Eyebrow>
+            <Eyebrow tone="quiet">תחום <bdi dir="ltr">{String(idx + 1).padStart(2, '0')}</bdi></Eyebrow>
             <h2 id={`pillar-${key}-title`} class="sx-pillar__title">{pillar.title}. <em>{pillar.tagline}</em></h2>
             <p class="sx-pillar__desc">{pillar.description}</p>
           </div>
@@ -178,23 +180,30 @@ const paths = entryPaths.map((p) => ({ ...p, caseStudy: cases[p.caseSlug] }));
     margin-inline: auto;
     position: relative;
   }
-  .sx-map__list::after {
-    content: '';
+  /* The hub is the mark itself; each pillar sits on its blade, clockwise from
+     the top like the brand book: build ↑, ads → (right), organic ↓, retention ← (left).
+     Grid columns run right-to-left in RTL, so column 1 is the right side. */
+  .sx-map__hub {
     grid-area: 2 / 2;
     align-self: center;
     justify-self: center;
-    width: 44px;
-    height: 44px;
-    border-radius: 50%;
-    background: var(--mark-core);
-    border: 2px solid var(--gold);
-    box-shadow: var(--shadow-glow);
+    width: 96px;
+    height: 96px;
+    display: grid;
+    place-items: center;
+    filter: drop-shadow(0 0 22px rgba(255,42,60,0.45));
+    transition: transform 600ms var(--ease-out), filter var(--t-base);
   }
+  .sx-map__hub :global(.logo-mark) { width: 96px; height: 96px; }
+  .sx-map__list:has(.sx-map__link:hover, .sx-map__link:focus-visible) .sx-map__hub { filter: drop-shadow(0 0 30px rgba(255,209,102,0.6)); }
+  .sx-map__list:has(.sx-map__item--ads .sx-map__link:hover) .sx-map__hub { transform: rotate(0deg) scale(1.06); }
+  .sx-map__list:has(.sx-map__item--organic .sx-map__link:hover) .sx-map__hub { transform: rotate(45deg); }
+  .sx-map__list:has(.sx-map__item--retention .sx-map__link:hover) .sx-map__hub { transform: rotate(90deg); }
+  .sx-map__list:has(.sx-map__item--build .sx-map__link:hover) .sx-map__hub { transform: rotate(-45deg); }
   .sx-map__item--build { grid-area: 1 / 2; }
-  /* ads sits on the east side of the glyph = left in RTL flow, retention west = right */
-  .sx-map__item--ads { grid-area: 2 / 3; }
+  .sx-map__item--ads { grid-area: 2 / 1; }
   .sx-map__item--organic { grid-area: 3 / 2; }
-  .sx-map__item--retention { grid-area: 2 / 1; }
+  .sx-map__item--retention { grid-area: 2 / 3; }
   .sx-map__link {
     display: flex;
     flex-direction: column;
@@ -211,7 +220,7 @@ const paths = entryPaths.map((p) => ({ ...p, caseStudy: cases[p.caseSlug] }));
   .sx-map__link:hover,
   .sx-map__link:focus-visible { border-color: var(--red); box-shadow: 0 0 0 1px var(--red), var(--shadow-card); transform: translateY(-3px); }
   .sx-map__name { font-family: var(--font-display); font-weight: 900; font-size: var(--fs-lg); }
-  .sx-map__en { font-size: var(--fs-xs); color: var(--ink-mute); letter-spacing: var(--tracking-caps); text-transform: uppercase; }
+  .sx-map__en { font-size: var(--fs-xs); color: var(--gold); font-family: var(--font-display); font-weight: 800; }
 
   /* ---------- entry paths ---------- */
   .sx-paths { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--space-5); }
@@ -304,5 +313,6 @@ const paths = entryPaths.map((p) => ({ ...p, caseStudy: cases[p.caseSlug] }));
   }
   @media (prefers-reduced-motion: reduce) {
     .sx-card:hover, .sx-map__link:hover, .sx-map__link:focus-visible { transform: none; }
+    .sx-map__hub { transition: none; transform: none !important; }
   }
 </style>

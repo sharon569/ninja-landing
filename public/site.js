@@ -149,57 +149,120 @@ const onScroll = () => {
 window.addEventListener('scroll', onScroll, { passive: true });
 onScroll();
 
-// ---------- BURGER MENU + MOBILE DROPDOWN ----------
+// ---------- BURGER MENU + SERVICES DISCLOSURE ----------
 const burger = document.getElementById('burger');
 const navLinks = document.getElementById('navLinks');
 const MOBILE_BREAKPOINT = 900;
+const FOCUSABLE = 'a[href], button:not([disabled])';
 
-const closeMobileMenu = () => {
+const isMenuOpen = () => !!(navLinks && navLinks.classList.contains('open'));
+const drawerFocusables = () => {
+  if (!navLinks) return [];
+  return [...navLinks.querySelectorAll(FOCUSABLE)].filter((el) => el.offsetParent !== null && getComputedStyle(el).visibility !== 'hidden');
+};
+
+const closeDropdowns = () => {
+  document.querySelectorAll('.nav-dd').forEach((dd) => {
+    dd.classList.remove('dd-open');
+    const b = dd.querySelector('.nav-dd-btn');
+    if (b) b.setAttribute('aria-expanded', 'false');
+  });
+};
+
+const closeMobileMenu = (returnFocus) => {
   if (!navLinks || !burger) return;
   navLinks.classList.remove('open');
   burger.classList.remove('open');
   burger.setAttribute('aria-expanded', 'false');
   burger.setAttribute('aria-label', 'פתח תפריט');
   document.body.style.overflow = '';
-  document.querySelectorAll('.nav-dd').forEach(dd => dd.classList.remove('dd-open'));
+  document.documentElement.style.overflow = '';
+  closeDropdowns();
+  if (returnFocus) burger.focus();
+};
+
+const openMobileMenu = () => {
+  if (!navLinks || !burger) return;
+  navLinks.classList.add('open');
+  burger.classList.add('open');
+  burger.setAttribute('aria-expanded', 'true');
+  burger.setAttribute('aria-label', 'סגור תפריט');
+  document.body.style.overflow = 'hidden';
+  document.documentElement.style.overflow = 'hidden';
+  // Move focus into the drawer once it is visible.
+  requestAnimationFrame(() => { const f = drawerFocusables()[0]; if (f) f.focus({ preventScroll: true }); });
 };
 
 if (burger && navLinks) burger.addEventListener('click', () => {
-  const opening = !navLinks.classList.contains('open');
-  navLinks.classList.toggle('open');
-  burger.classList.toggle('open');
-  burger.setAttribute('aria-expanded', opening ? 'true' : 'false');
-  burger.setAttribute('aria-label', opening ? 'סגור תפריט' : 'פתח תפריט');
-  document.body.style.overflow = opening ? 'hidden' : '';
+  if (isMenuOpen()) closeMobileMenu(false); else openMobileMenu();
 });
 
-// On mobile, tapping the dropdown trigger toggles accordion
-document.querySelectorAll('.nav-dd .nav-trigger').forEach(trigger => {
-  trigger.addEventListener('click', (e) => {
-    if (window.innerWidth <= MOBILE_BREAKPOINT) {
-      const dd = trigger.closest('.nav-dd');
-      if (!dd.classList.contains('dd-open')) {
-        e.preventDefault();
-        document.querySelectorAll('.nav-dd.dd-open').forEach(other => {
-          if (other !== dd) other.classList.remove('dd-open');
-        });
-        dd.classList.add('dd-open');
-      }
-      // If already open: let the link navigate (menu closes via link handler below)
+// Services disclosure (desktop: caret button; mobile: caret button or first tap on the label)
+const toggleDropdown = (dd, force) => {
+  const open = typeof force === 'boolean' ? force : !dd.classList.contains('dd-open');
+  document.querySelectorAll('.nav-dd.dd-open').forEach((other) => { if (other !== dd) other.classList.remove('dd-open'); });
+  dd.classList.toggle('dd-open', open);
+  const b = dd.querySelector('.nav-dd-btn');
+  if (b) b.setAttribute('aria-expanded', open ? 'true' : 'false');
+  return open;
+};
+document.querySelectorAll('.nav-dd').forEach((dd) => {
+  const btn = dd.querySelector('.nav-dd-btn');
+  const trigger = dd.querySelector('.nav-trigger');
+  if (btn) btn.addEventListener('click', (e) => {
+    e.preventDefault();
+    const open = toggleDropdown(dd);
+    if (open && window.innerWidth > MOBILE_BREAKPOINT) {
+      const first = dd.querySelector('.dd-item');
+      if (first) first.focus();
     }
   });
+  if (trigger) trigger.addEventListener('click', (e) => {
+    // Mobile: first tap opens the accordion, second tap navigates.
+    if (window.innerWidth <= MOBILE_BREAKPOINT && !dd.classList.contains('dd-open')) {
+      e.preventDefault();
+      toggleDropdown(dd, true);
+    }
+  });
+  // Desktop: leaving the panel with the keyboard closes it.
+  dd.addEventListener('focusout', (e) => {
+    if (window.innerWidth > MOBILE_BREAKPOINT && !dd.contains(e.relatedTarget)) toggleDropdown(dd, false);
+  });
+});
+
+// Escape closes the open layer; Tab stays inside the open drawer.
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    const openDd = document.querySelector('.nav-dd.dd-open');
+    if (openDd && !isMenuOpen()) {
+      toggleDropdown(openDd, false);
+      const b = openDd.querySelector('.nav-dd-btn');
+      if (b) b.focus();
+      return;
+    }
+    if (isMenuOpen()) closeMobileMenu(true);
+    return;
+  }
+  if (e.key === 'Tab' && isMenuOpen() && burger) {
+    const items = [burger, ...drawerFocusables()];
+    const first = items[0];
+    const last = items[items.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    else if (!items.includes(document.activeElement)) { e.preventDefault(); first.focus(); }
+  }
 });
 
 // Close mobile menu when clicking any actual destination link (NOT the dropdown trigger itself)
 if (navLinks) navLinks.querySelectorAll('a:not(.nav-trigger)').forEach(a => {
   a.addEventListener('click', () => {
-    if (window.innerWidth <= MOBILE_BREAKPOINT) closeMobileMenu();
+    if (window.innerWidth <= MOBILE_BREAKPOINT) closeMobileMenu(false);
   });
 });
 
 // Reset state when resizing back to desktop
 window.addEventListener('resize', () => {
-  if (window.innerWidth > MOBILE_BREAKPOINT) closeMobileMenu();
+  if (window.innerWidth > MOBILE_BREAKPOINT && isMenuOpen()) closeMobileMenu(false);
 });
 
 // ---------- REVEAL ON SCROLL ----------
@@ -232,12 +295,15 @@ const animateCounter = (el) => {
   const target = parseFloat(el.dataset.count);
   const suffix = el.dataset.suffix || (el.querySelector('span') ? el.querySelector('span').textContent : '');
   const isDecimal = el.dataset.suffix === '.';
-  const duration = REDUCED_MOTION ? 0 : 1800;
+  // Short and starting near the real value: a slow count from 0 briefly shows
+  // a wrong number next to text that states the right one.
+  const duration = REDUCED_MOTION ? 0 : 650;
+  const FROM = 0.7;
   const start = performance.now();
   const tick = (now) => {
     const t = duration ? Math.min(1, (now - start) / duration) : 1;
     const eased = 1 - Math.pow(1 - t, 3);
-    let val = target * eased;
+    let val = target * (FROM + (1 - FROM) * eased);
     let display;
     if (isDecimal) {
       display = (val / 10).toFixed(1);
@@ -597,8 +663,9 @@ document.querySelectorAll('a[href^="#"]').forEach(a => {
 
   const skip = ['hero', 'strip'];
 
-  document.querySelectorAll('main > section, body > section').forEach((sec, i) => {
-    if (i === 0) return;
+  // Opt-in only ([data-katana]): a signature used twice a page stays a
+  // signature; before every section it became wallpaper.
+  document.querySelectorAll('main section[data-katana]').forEach((sec) => {
     if (sec.id && skip.includes(sec.id)) return;
 
     // Ensure section is positioned (so absolute child anchors correctly)
@@ -645,47 +712,18 @@ document.querySelectorAll('a[href^="#"]').forEach(a => {
     setTimeout(() => triggerShurikenStorm(), 250);
   }
 
-  // ========== Friendly first-visit hint ==========
+  // ========== Quiet hint ==========
+  // No popup. Once per session, after 20s on a page (desktop only), the logo
+  // mark catches one gold glint. Whoever clicks it finds the rest.
   const HINT_SHOWN = 'ninjaHintShown';
-  const HINT_DISMISSED = 'ninjaHintDismissed';
-
-  function showHint() {
-    if (sessionStorage.getItem(HINT_DISMISSED) === '1') return;
-    if (sessionStorage.getItem(HINT_SHOWN) === '1') return;
-    sessionStorage.setItem(HINT_SHOWN, '1');
-
-    const hint = document.createElement('div');
-    hint.className = 'egg-hint';
-    hint.innerHTML = `
-      <span class="eg-icon">🥷</span>
-      <span class="eg-text">טיפ: לחצו <b>5 פעמים על הלוגו</b> וגלו משהו מגניב</span>
-      <span class="eg-close" aria-label="סגור">×</span>
-    `;
-    document.body.appendChild(hint);
-    requestAnimationFrame(() => hint.classList.add('show'));
-
-    function dismiss() {
-      hint.classList.remove('show');
-      sessionStorage.setItem(HINT_DISMISSED, '1');
-      setTimeout(() => hint.remove(), 320);
-    }
-
-    hint.querySelector('.eg-close').addEventListener('click', (ev) => {
-      ev.stopPropagation();
-      dismiss();
-    });
-    hint.addEventListener('click', () => {
-      // Clicking the bubble itself counts as a logo click trigger toward storm
-      logo.click();
-    });
-    setTimeout(dismiss, 9000);
-
-    // Also dismiss when user clicks the logo anywhere
-    logo.addEventListener('click', dismiss, { once: true });
+  if (window.matchMedia('(pointer: fine)').matches && window.innerWidth > 900 && sessionStorage.getItem(HINT_SHOWN) !== '1') {
+    setTimeout(() => {
+      if (document.hidden) return;
+      sessionStorage.setItem(HINT_SHOWN, '1');
+      logo.classList.add('logo-glint');
+      setTimeout(() => logo.classList.remove('logo-glint'), 1600);
+    }, 20000);
   }
-
-  // Show after 3.5 seconds (only on first visit per session, only on home page to avoid spam)
-  setTimeout(showHint, 3500);
 
   logo.addEventListener('click', () => {
     const now = Date.now();
@@ -728,7 +766,7 @@ document.querySelectorAll('a[href^="#"]').forEach(a => {
     // Toast
     const toast = document.createElement('div');
     toast.className = 'ninja-toast';
-    toast.textContent = '🥷 NINJA MODE ACTIVATED';
+    toast.textContent = 'מצב נינג׳ה הופעל';
     document.body.appendChild(toast);
     setTimeout(() => toast.remove(), 2500);
 
@@ -738,7 +776,7 @@ document.querySelectorAll('a[href^="#"]').forEach(a => {
     }
 
     // Console message for the curious
-    console.log('%c🥷 NINJA MODE — you found the secret!',
+    console.log('%cNINJA MODE: מצאת את הסוד.',
       'background: #ff2a3c; color: #ffd166; font-weight: 900; padding: 8px 16px; border-radius: 6px; font-size: 14px;');
   }
 

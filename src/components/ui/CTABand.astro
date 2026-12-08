@@ -4,6 +4,11 @@
  * One primary action (red CTA fill, white text 5.5:1) and an optional
  * secondary. `location` feeds cta_click tracking (data-cta-location).
  * Copy is plural, short and concrete. No urgency tricks, no countdowns.
+ *
+ * Backdrop: the steel shuriken loop (the band's one moving thing). The poster
+ * <picture> is the content (no JS, reduced motion, Save-Data); the <video>
+ * gets its sources only when the band nears the viewport, and pauses when it
+ * leaves. A dark overlay keeps the text at ≥4.5:1 over any frame.
  */
 import SectionTitle from './SectionTitle.astro';
 
@@ -22,7 +27,25 @@ interface Props {
 const { title, accent, text, primary, secondary, location, id = `cta-${location}`, class: extra } = Astro.props;
 ---
 
-<section class:list={['cta-band-v2', extra]} aria-labelledby={`${id}-title`} data-cta-location={location}>
+<section class:list={['cta-band-v2', extra]} aria-labelledby={`${id}-title`} data-cta-location={location} data-katana>
+  <div class="cta-band-v2__media" aria-hidden="true">
+    <picture>
+      <source type="image/avif" srcset="/media/redesign/cta-shuriken-loop-poster.avif" />
+      <source type="image/webp" srcset="/media/redesign/cta-shuriken-loop-poster.webp" />
+      <img src="/media/redesign/cta-shuriken-loop-poster.jpg" alt="" width="1280" height="720" loading="lazy" decoding="async" />
+    </picture>
+    <video
+      class="cta-band-v2__video"
+      muted
+      loop
+      playsinline
+      preload="none"
+      disablepictureinpicture
+      tabindex="-1"
+      data-src-webm="/media/redesign/cta-shuriken-loop.webm"
+      data-src-mp4="/media/redesign/cta-shuriken-loop.mp4"
+    ></video>
+  </div>
   <div class="container cta-band-v2__inner">
     <SectionTitle id={`${id}-title`} title={title} accent={accent} lead={text} />
     <div class="cta-band-v2__actions">
@@ -33,35 +56,85 @@ const { title, accent, text, primary, secondary, location, id = `cta-${location}
   </div>
 </section>
 
+<script>
+  const rm = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData === true;
+  // Phones get the still poster only (the loop is a desktop/tablet nicety).
+  const small = window.matchMedia('(max-width: 600px)');
+  document.querySelectorAll<HTMLElement>('.cta-band-v2').forEach((band) => {
+    const video = band.querySelector<HTMLVideoElement>('.cta-band-v2__video');
+    if (!video || !('IntersectionObserver' in window)) return;
+    const attach = () => {
+      if (video.dataset.ready) return;
+      video.dataset.ready = '1';
+      [['srcWebm', 'video/webm'], ['srcMp4', 'video/mp4']].forEach(([k, type]) => {
+        const src = video.dataset[k];
+        if (!src) return;
+        const el = document.createElement('source');
+        el.src = src;
+        el.type = type;
+        video.appendChild(el);
+      });
+      video.addEventListener('playing', () => band.classList.add('is-playing'), { once: true });
+      video.load();
+    };
+    new IntersectionObserver(([e]) => {
+      if (rm.matches || saveData || small.matches) return;
+      if (e.isIntersecting) { attach(); video.play().catch(() => {}); }
+      else if (video.dataset.ready) video.pause();
+    }, { rootMargin: '200px 0px' }).observe(band);
+  });
+</script>
+
 <style>
   .cta-band-v2 {
     position: relative;
     z-index: 2;
-    padding-block: clamp(var(--section-y-sm), 8vw, 90px);
-    background:
-      radial-gradient(ellipse at center, rgba(255,42,60,0.18), transparent 70%),
-      linear-gradient(135deg, rgba(255,42,60,0.04), rgba(255,209,102,0.03));
+    padding-block: clamp(var(--section-y-sm), 9vw, 120px);
+    background: var(--bg-0, #08090c);
     border-block: 1px solid var(--line);
     overflow: hidden;
+    isolation: isolate;
   }
-  /* Two blade hairlines, the band's only decoration. */
-  .cta-band-v2::before,
-  .cta-band-v2::after {
+  .cta-band-v2__media {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+  }
+  .cta-band-v2__media picture, .cta-band-v2__media img, .cta-band-v2__video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: left center;
+    display: block;
+  }
+  .cta-band-v2__video { opacity: 0; transition: opacity 800ms var(--ease-out); }
+  .cta-band-v2.is-playing .cta-band-v2__video { opacity: 1; }
+  /* Text side (right in RTL) stays dark: ≥4.5:1 over any frame. */
+  .cta-band-v2__media::after {
     content: '';
     position: absolute;
-    top: 0; bottom: 0;
-    width: 1px;
-    background: linear-gradient(to bottom, transparent, var(--red), transparent);
+    inset: 0;
+    background:
+      linear-gradient(270deg, rgba(8,9,12,0.92) 0%, rgba(8,9,12,0.78) 42%, rgba(8,9,12,0.2) 72%, rgba(8,9,12,0.35) 100%),
+      linear-gradient(180deg, rgba(8,9,12,0.5), transparent 25%, transparent 75%, rgba(8,9,12,0.6));
   }
-  .cta-band-v2::before { right: 20%; }
-  .cta-band-v2::after { left: 20%; }
-  .cta-band-v2__inner { text-align: center; }
-  .cta-band-v2__inner :global(.ui-title) { margin-bottom: var(--space-6); }
-  .cta-band-v2__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-4); }
+  .cta-band-v2__inner { position: relative; text-align: start; }
+  .cta-band-v2__inner :global(.ui-title) { margin: 0 0 var(--space-6); max-width: 640px; text-align: start; }
+  .cta-band-v2__actions { display: flex; flex-wrap: wrap; justify-content: flex-start; gap: var(--space-4); }
+  @media (max-width: 900px) {
+    .cta-band-v2__media img, .cta-band-v2__video { object-position: 12% center; }
+    .cta-band-v2__media::after { background: rgba(8,9,12,0.86); }
+    .cta-band-v2__inner { text-align: center; }
+    .cta-band-v2__inner :global(.ui-title) { margin-inline: auto; text-align: center; }
+    .cta-band-v2__actions { justify-content: center; }
+  }
   @media (max-width: 600px) {
-    /* The hairlines would run straight through full-width buttons here. */
-    .cta-band-v2::before { right: 6px; }
-    .cta-band-v2::after { left: 6px; }
     .cta-band-v2__actions :global(.btn) { width: 100%; justify-content: center; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .cta-band-v2__video { display: none; }
   }
 </style>

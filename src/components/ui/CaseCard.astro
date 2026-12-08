@@ -12,6 +12,7 @@ import type { CaseStudy } from '../../data/cases';
 import { services, type PillarKey } from '../../data/services';
 import ProofStat from './ProofStat.astro';
 import PillarGlyph from './PillarGlyph.astro';
+import FactValue from './FactValue.astro';
 
 interface Props {
   item: CaseStudy;
@@ -44,7 +45,7 @@ const supporting = item.supporting.slice(0, 2);
     {supporting.length > 0 && (
       <ul class="case-card__support">
         {supporting.map((f) => (
-          <li><b dir="ltr">{f.value}</b> <span>{f.label}</span></li>
+          <li><b><FactValue value={f.value} /></b> <span>{f.label}</span></li>
         ))}
       </ul>
     )}
@@ -100,8 +101,9 @@ const supporting = item.supporting.slice(0, 2);
   /* Long ratio values ("25.3%→30.7%") must shrink, not push the card wider
      than a phone screen. */
   .case-card__numbers { min-width: 0; }
-  .case-card__numbers :global(.proof__value) { max-width: 100%; overflow-wrap: anywhere; }
-  .case-card__numbers :global(.proof--md .proof__value) { font-size: clamp(1.9rem, 9vw, var(--fs-stat)); }
+  .case-card__numbers :global(.proof__value) { max-width: 100%; }
+  .case-card { container-type: inline-size; }
+  .case-card__numbers :global(.proof--md .proof__value) { font-size: clamp(1.9rem, 16cqi, var(--fs-stat)); }
   .case-card__numbers :global(.proof--lg .proof__value) { font-size: clamp(2rem, 4.2vw, 4.25rem); }
   @media (max-width: 900px) {
     .case-card__numbers :global(.proof--lg .proof__value) { font-size: clamp(2rem, 10vw, 4.25rem); }

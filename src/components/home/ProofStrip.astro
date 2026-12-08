@@ -43,12 +43,12 @@ const creds = [credentials.googlePartner, credentials.flashyPartner];
     border-block: 1px solid var(--line);
     background: linear-gradient(180deg, rgba(17,20,27,0.6), rgba(12,14,19,0.3));
   }
+  /* Two rows: the credentials as a quiet line, then the four numbers across
+     the full width (labels never squeezed into three lines). */
   .hp-strip__inner {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-6) var(--space-7);
-    flex-wrap: wrap;
+    display: grid;
+    justify-items: center;
+    gap: var(--space-5);
   }
   .hp-strip__creds { list-style: none; display: flex; flex-wrap: wrap; gap: var(--space-3); }
   .hp-cred {
@@ -70,10 +70,13 @@ const creds = [credentials.googlePartner, credentials.flashyPartner];
 
   .hp-strip__facts {
     display: grid;
-    grid-template-columns: repeat(4, auto);
-    gap: var(--space-4) clamp(var(--space-5), 4vw, var(--space-8));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-5) clamp(var(--space-5), 4vw, var(--space-8));
+    width: 100%;
   }
-  .hp-strip__facts :global(.proof__label) { max-width: 18ch; }
+  .hp-strip__facts > :global(.proof) { padding-inline-start: var(--space-5); border-inline-start: 1px solid var(--line); }
+  .hp-strip__facts > :global(.proof:first-child) { border-inline-start: 0; padding-inline-start: 0; }
+  .hp-strip__facts :global(.proof__label) { max-width: 26ch; }
   /* Facts on the left half open their definition toward the right, so the
      tooltip never pushes past the viewport edge. */
   .hp-strip__facts > :global(.proof:nth-child(n+3) .proof__tip) { right: auto; left: -8px; }
@@ -83,10 +86,11 @@ const creds = [credentials.googlePartner, credentials.flashyPartner];
   }
 
   @media (max-width: 1100px) {
-    .hp-strip__inner { justify-content: center; }
+    .hp-strip__facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .hp-strip__facts > :global(.proof:nth-child(3)) { border-inline-start: 0; padding-inline-start: 0; }
   }
   @media (max-width: 720px) {
-    .hp-strip__facts { grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; }
+    .hp-strip__facts > :global(.proof) { border-inline-start: 0; padding-inline-start: 0; }
     .hp-strip__creds { justify-content: center; width: 100%; }
   }
 </style>

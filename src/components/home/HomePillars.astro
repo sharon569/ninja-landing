@@ -14,6 +14,7 @@ import Section from '../ui/Section.astro';
 import SectionTitle from '../ui/SectionTitle.astro';
 import PillarGlyph from '../ui/PillarGlyph.astro';
 import Shuriken from '../Shuriken.astro';
+import FactValue from '../ui/FactValue.astro';
 import { pillars, pillarOrder, servicesByPillar, services, entryPaths, serviceCount } from '../../data/services';
 import { cases } from '../../data/cases';
 
@@ -44,7 +45,7 @@ const pathsFor = (slug: string) => entryPaths.filter((p) => (p.services as reado
             {c && (
               <a class="hp-pathcard__case" href={`/work/${c.slug}`}>
                 <span class="hp-pathcard__case-k">ככה זה נראה אצל לקוח</span>
-                <span class="hp-pathcard__case-t">{c.client}: <bdi dir="ltr">{c.bigNumber.value}</bdi> {c.bigNumber.label}</span>
+                <span class="hp-pathcard__case-t">{c.client}: <FactValue value={c.bigNumber.value} /> {c.bigNumber.label}</span>
               </a>
             )}
           </article>
@@ -53,11 +54,18 @@ const pathsFor = (slug: string) => entryPaths.filter((p) => (p.services as reado
     </div>
 
     <div class="hp-pgrid">
-      {pillarOrder.map((key) => (
+      {pillarOrder.map((key, i) => (
         <article class="hp-pillar" data-pillar={key} aria-labelledby={`pillar-${key}-t`}>
+          <div class="hp-pillar__art" aria-hidden="true">
+            <picture>
+              <source type="image/avif" srcset={`/media/redesign/pillar-${key}.avif 560w, /media/redesign/pillar-${key}@2x.avif 1120w`} sizes="(max-width: 720px) 92vw, (max-width: 1100px) 46vw, 300px" />
+              <source type="image/webp" srcset={`/media/redesign/pillar-${key}.webp 560w, /media/redesign/pillar-${key}@2x.webp 1120w`} sizes="(max-width: 720px) 92vw, (max-width: 1100px) 46vw, 300px" />
+              <img src={`/media/redesign/pillar-${key}.jpg`} alt="" width="560" height="560" loading="lazy" decoding="async" />
+            </picture>
+          </div>
           <div class="hp-pillar__top">
-            <PillarGlyph active={[key]} size={44} />
-            <span class="hp-pillar__en" lang="en">{pillars[key].en}</span>
+            <PillarGlyph active={[key]} size={36} />
+            <span class="hp-pillar__num" dir="ltr">{String(i + 1).padStart(2, '0')}</span>
           </div>
           <h3 class="hp-pillar__title" id={`pillar-${key}-t`}>{pillars[key].title}</h3>
           <p class="hp-pillar__tag">{pillars[key].tagline}</p>
@@ -156,16 +164,35 @@ const pathsFor = (slug: string) => entryPaths.filter((p) => (p.services as reado
   /* ---- Pillars ---- */
   .hp-pgrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-4); }
   .hp-pillar {
+    position: relative;
     display: flex;
     flex-direction: column;
     gap: var(--space-2);
-    padding: var(--space-6) var(--space-5);
+    padding: 0 var(--space-5) var(--space-6);
+    overflow: hidden;
+    transition: border-color var(--t-base);
     border: 1px solid var(--line);
     border-radius: var(--radius-lg);
     background: var(--surface-card);
   }
-  .hp-pillar__top { display: flex; align-items: center; justify-content: space-between; }
-  .hp-pillar__en { font-size: var(--fs-xs); font-weight: 800; letter-spacing: var(--tracking-caps); text-transform: uppercase; color: var(--gold); }
+  .hp-pillar:hover { border-color: var(--line-red); }
+  .hp-pillar__art {
+    position: relative;
+    margin-inline: calc(var(--space-5) * -1);
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    background: var(--bg-0);
+  }
+  .hp-pillar__art img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 900ms var(--ease-out); }
+  .hp-pillar:hover .hp-pillar__art img { transform: scale(1.04); }
+  .hp-pillar__art::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, transparent 45%, var(--bg-1, #0c0e13) 100%);
+  }
+  .hp-pillar__top { display: flex; align-items: center; justify-content: space-between; margin-top: calc(var(--space-5) * -1); position: relative; }
+  .hp-pillar__num { font-family: var(--font-display); font-size: var(--fs-sm); font-weight: 800; color: var(--gold); }
   .hp-pillar__title { font-family: var(--font-display); font-weight: 900; font-size: var(--fs-2xl); margin-top: var(--space-3); }
   .hp-pillar__tag { color: var(--ink-dim); font-size: var(--fs-body-sm); }
   .hp-pillar__list { list-style: none; display: grid; gap: var(--space-1); margin-top: var(--space-4); }
@@ -195,8 +222,13 @@ const pathsFor = (slug: string) => entryPaths.filter((p) => (p.services as reado
   @media (max-width: 1100px) { .hp-pgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (max-width: 720px) {
     .hp-paths, .hp-pgrid { grid-template-columns: 1fr; }
+    /* Phones: service names only (the full copy is one tap away). */
+    .hp-pillar__desc { display: none; }
+    .hp-pillar__list { grid-template-columns: 1fr 1fr; gap: 0 var(--space-2); }
+    .hp-pillar__art { aspect-ratio: 21 / 9; }
   }
   @media (prefers-reduced-motion: reduce) {
     .hp-pillar__list li, .hp-pathcard { transition: none; }
+    .hp-pillar:hover .hp-pillar__art img { transform: none; }
   }
 </style>
