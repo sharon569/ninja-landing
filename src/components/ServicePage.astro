@@ -2,6 +2,7 @@
 import Layout from '../layouts/Layout.astro';
 
 interface Service {
+  slug: string;
   title: string;
   subtitle: string;
   tagline: string;
@@ -34,13 +35,20 @@ const metaDescription = service.description.length > 155
       "@type": "Service",
       "name": service.title,
       "description": service.description,
-      "provider": {
-        "@type": "Organization",
-        "name": "NINJA Digital",
-        "url": "https://www.samp.ninja"
-      },
-      "areaServed": "IL",
-      "serviceType": service.subtitle
+      "url": `https://www.samp.ninja/services/${service.slug}`,
+      "provider": { "@id": "https://www.samp.ninja/#organization" },
+      "areaServed": { "@type": "Country", "name": "Israel" },
+      "serviceType": service.subtitle,
+      "inLanguage": "he-IL"
+    })} />
+    <script type="application/ld+json" set:html={JSON.stringify({
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "בית", "item": "https://www.samp.ninja/" },
+        { "@type": "ListItem", "position": 2, "name": "שירותים", "item": "https://www.samp.ninja/services" },
+        { "@type": "ListItem", "position": 3, "name": service.title, "item": `https://www.samp.ninja/services/${service.slug}` }
+      ]
     })} />
     {service.faq && service.faq.length > 0 && (
       <script type="application/ld+json" set:html={JSON.stringify({
@@ -109,7 +117,7 @@ const metaDescription = service.description.length > 155
       <h2 data-reveal>תהליך של נינג'ה. <em>מהיר. מדויק.</em></h2>
     </div>
     <div class="vtimeline">
-      <div class="vt-line"><span class="vt-line-fill" id="vtFill"></span></div>
+      <div class="vt-line" aria-hidden="true"><span class="vt-line-fill" id="vtFill"></span></div>
       {service.process.map((step) => (
         <div class="vt-step" data-reveal>
           <div class="vt-num">{step.num}</div>

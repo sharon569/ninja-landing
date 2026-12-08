@@ -35,14 +35,16 @@ const ogImage = (caseStudy as any).screenshot ?? '/og-default.png';
       "@type": "Article",
       "headline": caseStudy.headline,
       "description": caseStudy.summary,
-      "author": { "@type": "Organization", "name": "NINJA Digital" },
-      "publisher": {
-        "@type": "Organization",
-        "name": "NINJA Digital",
-        "logo": { "@type": "ImageObject", "url": "https://www.samp.ninja/og-default.png" }
+      "author": { "@type": "Organization", "name": "NINJA Digital", "url": "https://www.samp.ninja" },
+      "publisher": { "@id": "https://www.samp.ninja/#organization" },
+      "mainEntityOfPage": {
+        "@type": "WebPage",
+        "@id": `https://www.samp.ninja/work/${caseStudy.slug}`
       },
+      "url": `https://www.samp.ninja/work/${caseStudy.slug}`,
       "image": ogImage.startsWith('http') ? ogImage : `https://www.samp.ninja${ogImage}`,
-      "articleSection": caseStudy.industry
+      "articleSection": caseStudy.industry,
+      "inLanguage": "he-IL"
     })} />
     <script type="application/ld+json" set:html={JSON.stringify({
       "@context": "https://schema.org",

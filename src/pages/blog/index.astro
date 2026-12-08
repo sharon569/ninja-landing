@@ -13,6 +13,35 @@ const categories = [...new Set(posts.map(p => p.data.category))];
   title="בלוג שיווק דיגיטלי — מדריכים מקצועיים | NINJA Digital"
   description="מדריכי גוגל אדס, SEO, CRO, אוטומציות פלאשי ובניית אתרים — מהשטח. מאמרים מעשיים שמבוססים על קמפיינים אמיתיים, לא על תיאוריה."
 >
+  <Fragment slot="head">
+    <script type="application/ld+json" set:html={JSON.stringify({
+      "@context": "https://schema.org",
+      "@type": "Blog",
+      "name": "הבלוג של NINJA Digital",
+      "description": "מדריכי גוגל אדס, SEO, CRO, פלאשי ובניית אתרים מהשטח.",
+      "url": "https://www.samp.ninja/blog",
+      "inLanguage": "he-IL",
+      "publisher": { "@id": "https://www.samp.ninja/#organization" },
+      "isPartOf": { "@id": "https://www.samp.ninja/#website" },
+      "blogPost": posts.slice(0, 20).map((p: any) => ({
+        "@type": "BlogPosting",
+        "headline": p.data.title,
+        "description": p.data.description,
+        "datePublished": new Date(p.data.date).toISOString(),
+        "url": `https://www.samp.ninja/blog/${p.id}`,
+        "articleSection": p.data.category,
+        "inLanguage": "he-IL"
+      }))
+    })} />
+    <script type="application/ld+json" set:html={JSON.stringify({
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "בית", "item": "https://www.samp.ninja/" },
+        { "@type": "ListItem", "position": 2, "name": "בלוג", "item": "https://www.samp.ninja/blog" }
+      ]
+    })} />
+  </Fragment>
 
 <section class="page-hero">
   <div class="container">

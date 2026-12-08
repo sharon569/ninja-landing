@@ -94,6 +94,8 @@ const MOBILE_BREAKPOINT = 900;
 const closeMobileMenu = () => {
   navLinks.classList.remove('open');
   burger.classList.remove('open');
+  burger.setAttribute('aria-expanded', 'false');
+  burger.setAttribute('aria-label', 'פתח תפריט');
   document.body.style.overflow = '';
   document.querySelectorAll('.nav-dd').forEach(dd => dd.classList.remove('dd-open'));
 };
@@ -102,6 +104,8 @@ burger.addEventListener('click', () => {
   const opening = !navLinks.classList.contains('open');
   navLinks.classList.toggle('open');
   burger.classList.toggle('open');
+  burger.setAttribute('aria-expanded', opening ? 'true' : 'false');
+  burger.setAttribute('aria-label', opening ? 'סגור תפריט' : 'פתח תפריט');
   document.body.style.overflow = opening ? 'hidden' : '';
 });
 

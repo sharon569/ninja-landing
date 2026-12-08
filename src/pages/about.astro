@@ -3,9 +3,29 @@ import Layout from '../layouts/Layout.astro';
 ---
 
 <Layout
-  title="אודות NINJA Digital — סוכנות שיווק ביצועים | NINJA"
+  title="אודות NINJA Digital — שקטים בעבודה, קולניים בתוצאות"
   description="מי אנחנו ב-NINJA Digital. השיטה, הצוות והערכים שמאחורי קמפייני גוגל אדס, אתרים, SEO ופלאשי שאנחנו מריצים ללקוחות איקומרס וB2B בישראל."
 >
+  <Fragment slot="head">
+    <script type="application/ld+json" set:html={JSON.stringify({
+      "@context": "https://schema.org",
+      "@type": "AboutPage",
+      "name": "אודות NINJA Digital",
+      "description": "מי אנחנו ב-NINJA Digital. השיטה, הצוות והערכים מאחורי הסוכנות.",
+      "url": "https://www.samp.ninja/about",
+      "inLanguage": "he-IL",
+      "isPartOf": { "@id": "https://www.samp.ninja/#website" },
+      "about": { "@id": "https://www.samp.ninja/#organization" }
+    })} />
+    <script type="application/ld+json" set:html={JSON.stringify({
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "בית", "item": "https://www.samp.ninja/" },
+        { "@type": "ListItem", "position": 2, "name": "אודות", "item": "https://www.samp.ninja/about" }
+      ]
+    })} />
+  </Fragment>
 
 <section class="page-hero">
   <div class="container">

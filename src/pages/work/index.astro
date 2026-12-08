@@ -9,6 +9,36 @@ const list = Object.values(cases);
   title="עבודות וקייסים — תוצאות אמיתיות של NINJA Digital"
   description="קייסים אמיתיים ולקוחות אמיתיים: איקומרס, איקומרס לחיות, מסעדות, B2B ועוד. תוצאות, מספרים, ROAS — בלי לייפות. כל קייס עם הסיפור המלא, האסטרטגיה והמדדים."
 >
+  <Fragment slot="head">
+    <script type="application/ld+json" set:html={JSON.stringify({
+      "@context": "https://schema.org",
+      "@type": "CollectionPage",
+      "name": "עבודות וקייסים — NINJA Digital",
+      "description": "קייסים אמיתיים: איקומרס, B2B, שירותים — תוצאות ומספרים.",
+      "url": "https://www.samp.ninja/work",
+      "inLanguage": "he-IL",
+      "isPartOf": { "@id": "https://www.samp.ninja/#website" },
+      "about": { "@id": "https://www.samp.ninja/#organization" },
+      "mainEntity": {
+        "@type": "ItemList",
+        "itemListElement": list.map((c: any, i: number) => ({
+          "@type": "ListItem",
+          "position": i + 1,
+          "name": c.headline,
+          "url": `https://www.samp.ninja/work/${c.slug}`,
+          "description": c.summary
+        }))
+      }
+    })} />
+    <script type="application/ld+json" set:html={JSON.stringify({
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "בית", "item": "https://www.samp.ninja/" },
+        { "@type": "ListItem", "position": 2, "name": "עבודות", "item": "https://www.samp.ninja/work" }
+      ]
+    })} />
+  </Fragment>
 
 <section class="page-hero">
   <div class="container">

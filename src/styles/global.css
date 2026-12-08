@@ -11,7 +11,7 @@
   --line-2: rgba(255,255,255,0.14);
   --ink: #f5f5f7;
   --ink-dim: #a8acb6;
-  --ink-mute: #6a6f7c;
+  --ink-mute: #9095a3;
   --red: #ff2a3c;
   --red-deep: #b3001b;
   --red-glow: rgba(255,42,60,0.35);
@@ -31,6 +31,67 @@
 /* ---------- BASE ---------- */
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html { scroll-behavior: smooth; }
+
+/* Accessibility: visually hidden text for screen readers */
+.visually-hidden {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Accessibility: skip link — visible only when focused */
+.skip-link {
+  position: fixed;
+  top: 8px; right: 8px;
+  z-index: 10000;
+  padding: 12px 18px;
+  background: var(--bg-0);
+  color: var(--ink);
+  border: 2px solid var(--gold);
+  border-radius: var(--radius-sm);
+  font-family: 'Heebo', sans-serif;
+  font-weight: 700;
+  font-size: 0.95rem;
+  text-decoration: none;
+  transform: translateY(-150%);
+  transition: transform 200ms cubic-bezier(.4,0,.2,1);
+}
+.skip-link:focus,
+.skip-link:focus-visible {
+  transform: translateY(0);
+  outline: 2px solid var(--red);
+  outline-offset: 2px;
+}
+
+/* Accessibility: visible keyboard focus on all interactive elements */
+:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+a:focus-visible,
+button:focus-visible,
+[role="button"]:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+}
+/* Avoid focus being obscured by sticky header (WCAG 2.4.11) */
+:target,
+a:focus-visible,
+button:focus-visible,
+[role="button"]:focus-visible,
+[tabindex]:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  scroll-margin-top: 100px;
+  scroll-margin-bottom: 60px;
+}
 body {
   font-family: 'Heebo', 'Rubik', system-ui, -apple-system, sans-serif;
   background: var(--bg-0);
@@ -1113,7 +1174,7 @@ section h2 em {
 .contact-text h2 { margin-bottom: 14px; }
 .contact-text > p { color: var(--ink-dim); font-size: 1.1rem; margin-bottom: 36px; }
 
-.contact-direct { display: flex; flex-direction: column; gap: 14px; }
+.contact-direct { display: flex; flex-direction: column; gap: 14px; font-style: normal; }
 .cd {
   display: flex; align-items: center; gap: 16px;
   padding: 16px 20px;
@@ -1160,6 +1221,7 @@ section h2 em {
 .f-col h5 { font-family: 'Rubik', sans-serif; font-size: 0.95rem; font-weight: 800; margin-bottom: 16px; color: var(--ink); }
 .f-col a { color: var(--ink-dim); font-size: 0.95rem; margin-bottom: 8px; transition: var(--t-fast); }
 .f-col a:hover { color: var(--red); padding-right: 4px; }
+.f-col address { font-style: normal; display: flex; flex-direction: column; }
 
 .f-social { display: flex; gap: 10px; margin-top: 18px; }
 .f-social a {
@@ -1411,7 +1473,17 @@ section h2 em {
 
 /* ---------- UTILS ---------- */
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  /* Restore native cursor — custom cursor depends on smooth motion */
+  html, body, button, input, textarea, select, a { cursor: auto !important; }
+  .cursor-dot, .cursor-ring,
+  .floating-shuriken, .hero-particles,
+  .arena-kanji, .kanji-bg { display: none !important; }
 }
 ::selection { background: var(--red); color: #fff; }
 ::-webkit-scrollbar { width: 10px; }
@@ -2607,7 +2679,7 @@ html.skip-loader .loader { display: none !important; }
   position: absolute;
   top: 10px;
   right: 10px;
-  background: #ea4335;
+  background: #c5221f;
   color: #fff;
   font-size: 0.72rem;
   font-weight: 700;
@@ -2961,7 +3033,7 @@ html.skip-loader .loader { display: none !important; }
   display: inline-block;
   margin: 16px 24px 24px;
   padding: 12px 24px;
-  background: #ff2a3c;
+  background: var(--red-deep);
   color: #fff !important;
   border-radius: 8px;
   font-weight: 700;

@@ -25,6 +25,8 @@ const related = allPosts.filter(p => p.id !== post.id && p.data.category === pos
   title={`${post.data.title} | NINJA Digital`}
   description={post.data.description}
   ogType="article"
+  publishedTime={new Date(post.data.date).toISOString()}
+  modifiedTime={new Date(post.data.date).toISOString()}
 >
   <Fragment slot="head">
     <script type="application/ld+json" set:html={JSON.stringify({
@@ -33,14 +35,16 @@ const related = allPosts.filter(p => p.id !== post.id && p.data.category === pos
       "headline": post.data.title,
       "description": post.data.description,
       "datePublished": new Date(post.data.date).toISOString(),
-      "author": { "@type": "Organization", "name": "NINJA Digital" },
-      "publisher": {
-        "@type": "Organization",
-        "name": "NINJA Digital",
-        "logo": { "@type": "ImageObject", "url": "https://www.samp.ninja/og-default.png" }
+      "dateModified": new Date(post.data.date).toISOString(),
+      "author": { "@type": "Organization", "name": "NINJA Digital", "url": "https://www.samp.ninja" },
+      "publisher": { "@id": "https://www.samp.ninja/#organization" },
+      "mainEntityOfPage": {
+        "@type": "WebPage",
+        "@id": `https://www.samp.ninja/blog/${post.id}`
       },
-      "mainEntityOfPage": `https://www.samp.ninja/blog/${post.id}`,
+      "url": `https://www.samp.ninja/blog/${post.id}`,
       "articleSection": post.data.category,
+      "wordCount": (post.data.readTime || 1) * 220,
       "inLanguage": "he-IL"
     })} />
     <script type="application/ld+json" set:html={JSON.stringify({

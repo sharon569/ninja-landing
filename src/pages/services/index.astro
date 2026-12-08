@@ -9,6 +9,36 @@ const list = Object.values(services);
   title="השירותים שלנו — גוגל אדס, SEO, אתרים, פלאשי | NINJA Digital"
   description="מערך שירותים מלא של סוכנות ביצועים: ניהול קמפיינים בגוגל אדס, אופטימיזציה אורגנית (SEO), בניית אתרי איקומרס וB2B, אוטומציות פלאשי, מועדוני לקוחות וכתיבת תוכן."
 >
+  <Fragment slot="head">
+    <script type="application/ld+json" set:html={JSON.stringify({
+      "@context": "https://schema.org",
+      "@type": "CollectionPage",
+      "name": "השירותים של NINJA Digital",
+      "description": "מערך שירותים מלא של סוכנות ביצועים בישראל.",
+      "url": "https://www.samp.ninja/services",
+      "inLanguage": "he-IL",
+      "isPartOf": { "@id": "https://www.samp.ninja/#website" },
+      "about": { "@id": "https://www.samp.ninja/#organization" },
+      "mainEntity": {
+        "@type": "ItemList",
+        "itemListElement": list.map((svc, i) => ({
+          "@type": "ListItem",
+          "position": i + 1,
+          "name": svc.title,
+          "url": `https://www.samp.ninja/services/${svc.slug}`,
+          "description": svc.description
+        }))
+      }
+    })} />
+    <script type="application/ld+json" set:html={JSON.stringify({
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "בית", "item": "https://www.samp.ninja/" },
+        { "@type": "ListItem", "position": 2, "name": "שירותים", "item": "https://www.samp.ninja/services" }
+      ]
+    })} />
+  </Fragment>
 
 <section class="page-hero">
   <div class="container">

@@ -20,41 +20,76 @@ try {
   <Fragment slot="head">
     <script type="application/ld+json" set:html={JSON.stringify({
       "@context": "https://schema.org",
-      "@type": "Organization",
+      "@type": ["Organization", "ProfessionalService"],
+      "@id": "https://www.samp.ninja/#organization",
       "name": "NINJA Digital",
       "alternateName": "נינג'ה דיגיטל",
       "url": "https://www.samp.ninja",
-      "logo": "https://www.samp.ninja/og-default.png",
+      "logo": {
+        "@type": "ImageObject",
+        "url": "https://www.samp.ninja/og-default.png",
+        "width": 1200,
+        "height": 630
+      },
+      "image": "https://www.samp.ninja/og-default.png",
       "description": "סוכנות שיווק דיגיטלי בישראל המתמחה בגוגל אדס, SEO, בניית אתרים, פלאשי ומועדוני לקוחות.",
       "email": "sharon@samp.ninja",
       "telephone": "+972-54-582-2451",
-      "areaServed": "IL",
+      "priceRange": "₪₪",
+      "address": {
+        "@type": "PostalAddress",
+        "addressCountry": "IL"
+      },
+      "areaServed": {
+        "@type": "Country",
+        "name": "Israel"
+      },
       "knowsLanguage": ["he", "en"],
       "sameAs": ["https://wa.me/972545822451"],
-      "contactPoint": {
+      "contactPoint": [{
         "@type": "ContactPoint",
         "telephone": "+972-54-582-2451",
         "contactType": "sales",
         "areaServed": "IL",
         "availableLanguage": ["Hebrew", "English"]
+      }, {
+        "@type": "ContactPoint",
+        "email": "sharon@samp.ninja",
+        "contactType": "customer support",
+        "areaServed": "IL",
+        "availableLanguage": ["Hebrew", "English"]
+      }],
+      "hasOfferCatalog": {
+        "@type": "OfferCatalog",
+        "name": "שירותי שיווק דיגיטלי",
+        "itemListElement": [
+          { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "ניהול קמפיינים בגוגל אדס", "url": "https://www.samp.ninja/services/google-ads" } },
+          { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "SEO אורגני", "url": "https://www.samp.ninja/services/seo" } },
+          { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "בניית אתרים", "url": "https://www.samp.ninja/services/web-build" } },
+          { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "ניהול פלאשי", "url": "https://www.samp.ninja/services/plashi" } },
+          { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "מועדוני לקוחות", "url": "https://www.samp.ninja/services/loyalty" } }
+        ]
       }
     })} />
     <script type="application/ld+json" set:html={JSON.stringify({
       "@context": "https://schema.org",
       "@type": "WebSite",
+      "@id": "https://www.samp.ninja/#website",
       "name": "NINJA Digital",
+      "alternateName": "נינג'ה דיגיטל",
       "url": "https://www.samp.ninja",
-      "inLanguage": "he-IL"
+      "inLanguage": "he-IL",
+      "publisher": { "@id": "https://www.samp.ninja/#organization" }
     })} />
   </Fragment>
 
 <!-- HERO -->
 <section class="hero" id="hero">
-  <div class="hero-particles" id="heroParticles"></div>
+  <div class="hero-particles" id="heroParticles" aria-hidden="true"></div>
   <div class="container hero-inner">
     <div class="hero-text">
       <div class="badge" data-reveal>
-        <span class="dot"></span> סוכנות הביצועים #1 בישראל · 2026
+        <span class="dot" aria-hidden="true"></span> סוכנות הביצועים #1 בישראל · 2026
       </div>
       <div class="hero-trust-pills" data-reveal>
         <span class="trust-pill"><span class="tp-g"><span style="color:#4285F4">G</span><span style="color:#EA4335">o</span><span style="color:#FBBC04">o</span><span style="color:#4285F4">g</span><span style="color:#34A853">l</span><span style="color:#EA4335">e</span></span>&nbsp;Partner ✓</span>
@@ -75,9 +110,9 @@ try {
       <div class="hero-actions" data-reveal>
         <a href="/contact" class="btn btn-primary" data-magnetic data-cursor="link">
           <span>קבלו אסטרטגיה חינם</span>
-          <svg viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M14 4l-1.4 1.4L17.2 10H4v4h13.2l-4.6 4.6L14 20l8-8z" transform="scale(-1,1) translate(-24,0)"/></svg>
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="currentColor" d="M14 4l-1.4 1.4L17.2 10H4v4h13.2l-4.6 4.6L14 20l8-8z" transform="scale(-1,1) translate(-24,0)"/></svg>
         </a>
-        <a href="#services" class="btn btn-ghost" data-cursor="link">איך זה עובד? <span class="arrow-down">↓</span></a>
+        <a href="#services" class="btn btn-ghost" data-cursor="link">איך זה עובד? <span class="arrow-down" aria-hidden="true">↓</span></a>
       </div>
       <div class="trust" data-reveal>
         <div class="trust-item"><b data-count="250">0</b><span>עסקים שצמחו איתנו</span></div>
@@ -88,7 +123,7 @@ try {
       </div>
     </div>
 
-    <div class="hero-visual" id="heroVisual">
+    <div class="hero-visual" id="heroVisual" aria-hidden="true">
       <div class="orb"></div>
       <div class="orb orb-2"></div>
       <svg class="hero-shuriken" viewBox="0 0 400 400" aria-hidden="true">
@@ -112,27 +147,27 @@ try {
       </svg>
       <div class="metric-card m1" data-parallax="0.04">
         <span class="m-label">CTR</span><span class="m-val">12.7%</span><span class="m-trend up">▲ 184%</span>
-        <svg class="m-spark" viewBox="0 0 80 24"><polyline points="0,18 12,16 24,14 36,8 48,10 60,4 72,6 80,2" fill="none" stroke="#2ee685" stroke-width="2"/></svg>
+        <svg class="m-spark" viewBox="0 0 80 24" aria-hidden="true" focusable="false"><polyline points="0,18 12,16 24,14 36,8 48,10 60,4 72,6 80,2" fill="none" stroke="#2ee685" stroke-width="2"/></svg>
       </div>
       <div class="metric-card m2" data-parallax="0.07">
         <span class="m-label">CPA</span><span class="m-val">₪41</span><span class="m-trend up">▼ 62%</span>
-        <svg class="m-spark" viewBox="0 0 80 24"><polyline points="0,4 12,8 24,6 36,12 48,14 60,16 72,20 80,22" fill="none" stroke="#2ee685" stroke-width="2"/></svg>
+        <svg class="m-spark" viewBox="0 0 80 24" aria-hidden="true" focusable="false"><polyline points="0,4 12,8 24,6 36,12 48,14 60,16 72,20 80,22" fill="none" stroke="#2ee685" stroke-width="2"/></svg>
       </div>
       <div class="metric-card m3" data-parallax="0.05">
         <span class="m-label">דירוג ארגוני</span><span class="m-val">#1</span><span class="m-trend up">▲ Top 3</span>
-        <svg class="m-spark" viewBox="0 0 80 24"><polyline points="0,22 12,20 24,16 36,14 48,8 60,6 72,4 80,2" fill="none" stroke="#2ee685" stroke-width="2"/></svg>
+        <svg class="m-spark" viewBox="0 0 80 24" aria-hidden="true" focusable="false"><polyline points="0,22 12,20 24,16 36,14 48,8 60,6 72,4 80,2" fill="none" stroke="#2ee685" stroke-width="2"/></svg>
       </div>
-      <div class="orbit-ring"></div>
-      <div class="orbit-ring orbit-ring-2"></div>
+      <div class="orbit-ring" aria-hidden="true"></div>
+      <div class="orbit-ring orbit-ring-2" aria-hidden="true"></div>
     </div>
   </div>
   <a href="#strip" class="scroll-indicator" aria-label="גלול למטה"><span></span></a>
 </section>
 
 <!-- LOGO STRIP -->
-<section class="strip" id="strip">
+<section class="strip" id="strip" aria-label="שותפים ואישורים">
   <div class="container">
-    <div class="strip-track">
+    <div class="strip-track" aria-hidden="true">
       <span>Google Ads Premier Partner</span><span>◆</span>
       <span>Meta Business Pro</span><span>◆</span>
       <span>פלאשי Certified</span><span>◆</span>
@@ -179,11 +214,11 @@ try {
           <li><b>צוות מוסמך</b><span>כל מנהל קמפיינים אצלנו עם הסמכת Google Ads</span></li>
           <li><b>הסמכה שנתית מחודשת</b><span>אנחנו עומדים ביעדים שנה אחר שנה</span></li>
         </ul>
-        <a href="https://www.google.com/partners/agency?id=5503016301" target="_blank" rel="noopener" class="pc-link" data-cursor="link">
+        <a href="https://www.google.com/partners/agency?id=5503016301" target="_blank" rel="noopener" class="pc-link" data-cursor="link" aria-label="צפה בפרופיל הרשמי של NINJA Digital בגוגל פרטנרס (נפתח בחלון חדש)">
           צפה בפרופיל הרשמי בגוגל
-          <svg viewBox="0 0 24 24" width="16" height="16"><path fill="currentColor" d="M14 4l-1.4 1.4L17.2 10H4v4h13.2l-4.6 4.6L14 20l8-8z" transform="scale(-1,1) translate(-24,0)"/></svg>
+          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M14 4l-1.4 1.4L17.2 10H4v4h13.2l-4.6 4.6L14 20l8-8z" transform="scale(-1,1) translate(-24,0)"/></svg>
         </a>
-        <span class="card-glow"></span>
+        <span class="card-glow" aria-hidden="true"></span>
       </article>
 
       <!-- Flashy Partner -->
@@ -204,11 +239,11 @@ try {
           <li><b>הכשרה מתקדמת לצוות</b><span>שני אנשי צוות מוסמכים לפלאשי Pro</span></li>
           <li><b>אינטגרציות API מתקדמות</b><span>אוטומציות שלא קיימות במצב Self-Service</span></li>
         </ul>
-        <a href="https://flashy.app/" target="_blank" rel="noopener" class="pc-link" data-cursor="link">
+        <a href="https://flashy.app/" target="_blank" rel="noopener" class="pc-link" data-cursor="link" aria-label="קרא על תוכנית הפרטנרס של פלאשי (נפתח בחלון חדש)">
           קרא על תוכנית הפרטנרס של פלאשי
-          <svg viewBox="0 0 24 24" width="16" height="16"><path fill="currentColor" d="M14 4l-1.4 1.4L17.2 10H4v4h13.2l-4.6 4.6L14 20l8-8z" transform="scale(-1,1) translate(-24,0)"/></svg>
+          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M14 4l-1.4 1.4L17.2 10H4v4h13.2l-4.6 4.6L14 20l8-8z" transform="scale(-1,1) translate(-24,0)"/></svg>
         </a>
-        <span class="card-glow"></span>
+        <span class="card-glow" aria-hidden="true"></span>
       </article>
     </div>
 
@@ -242,8 +277,8 @@ try {
       <a href="/services/web-build" class="service-card featured" data-tilt data-cursor="link">
         <div class="featured-grid">
           <div class="featured-content">
-            <div class="svc-icon">
-              <svg viewBox="0 0 48 48" width="34" height="34"><path fill="currentColor" d="M4 6h40v6H4zm0 10h26v26H4zm30 0h10v6H34zm0 10h10v6H34zm0 10h10v6H34zM10 22h14v14H10z"/></svg>
+            <div class="svc-icon" aria-hidden="true">
+              <svg viewBox="0 0 48 48" width="34" height="34" aria-hidden="true" focusable="false"><path fill="currentColor" d="M4 6h40v6H4zm0 10h26v26H4zm30 0h10v6H34zm0 10h10v6H34zm0 10h10v6H34zM10 22h14v14H10z"/></svg>
             </div>
             <h3>בניית אתרים והתממשקויות <span>· Build & Connect</span></h3>
             <p>אתרים מהירים, מומרים, מחוברים. אתרי תדמית, חנויות איקומרס ודפי נחיתה — בנויים ב-Code נקי או על Shopify/WordPress, עם API integrations לכל מערכת שצריך לחבר.</p>
@@ -277,8 +312,8 @@ try {
       </a>
 
       <a href="/services/google-ads" class="service-card" data-tilt data-cursor="link">
-        <div class="svc-icon">
-          <svg viewBox="0 0 48 48" width="34" height="34"><path fill="currentColor" d="M14 4h4v40h-4zM30 14h4v30h-4zM22 22h4v22h-4zM6 30h4v14H6z"/></svg>
+        <div class="svc-icon" aria-hidden="true">
+          <svg viewBox="0 0 48 48" width="34" height="34" aria-hidden="true" focusable="false"><path fill="currentColor" d="M14 4h4v40h-4zM30 14h4v30h-4zM22 22h4v22h-4zM6 30h4v14H6z"/></svg>
         </div>
         <h3>גוגל אדס <span>· Performance</span></h3>
         <p>קמפיינים ממוקדי המרות עם בידינג חכם, מבני קמפיין מתקדמים (PMax, Search, YouTube) ומעקב המרות מדויק עד רמת המוצר.</p>
@@ -291,8 +326,8 @@ try {
       </a>
 
       <a href="/services/seo" class="service-card" data-tilt data-cursor="link">
-        <div class="svc-icon">
-          <svg viewBox="0 0 48 48" width="34" height="34"><path fill="currentColor" d="M24 4a20 20 0 100 40 20 20 0 000-40zm0 4c2.7 3 4.5 7.4 4.9 12H19.1C19.5 15.4 21.3 11 24 8zm-7.6 4.6c-.7 2.3-1.2 5-1.3 7.4H8.4a16 16 0 018-7.4zM8 24h7.1c.1 2.4.6 5.1 1.3 7.4-3.6-1.4-6.6-4-8.4-7.4zm12 0h8c-.4 4.6-2.2 9-4 12-1.8-3-3.6-7.4-4-12zm12.6 7.4c.7-2.3 1.2-5 1.3-7.4H40c-1.8 3.4-4.8 6-7.4 7.4zM39.6 20h-7c-.1-2.4-.6-5.1-1.3-7.4 3.6 1.4 6.6 4 8.3 7.4z"/></svg>
+        <div class="svc-icon" aria-hidden="true">
+          <svg viewBox="0 0 48 48" width="34" height="34" aria-hidden="true" focusable="false"><path fill="currentColor" d="M24 4a20 20 0 100 40 20 20 0 000-40zm0 4c2.7 3 4.5 7.4 4.9 12H19.1C19.5 15.4 21.3 11 24 8zm-7.6 4.6c-.7 2.3-1.2 5-1.3 7.4H8.4a16 16 0 018-7.4zM8 24h7.1c.1 2.4.6 5.1 1.3 7.4-3.6-1.4-6.6-4-8.4-7.4zm12 0h8c-.4 4.6-2.2 9-4 12-1.8-3-3.6-7.4-4-12zm12.6 7.4c.7-2.3 1.2-5 1.3-7.4H40c-1.8 3.4-4.8 6-7.4 7.4zM39.6 20h-7c-.1-2.4-.6-5.1-1.3-7.4 3.6 1.4 6.6 4 8.3 7.4z"/></svg>
         </div>
         <h3>SEO אורגני <span>· Authority</span></h3>
         <p>מהמילה הראשונה ועד הקישור האחרון — אסטרטגיית SEO שמרימה את האתר שלכם לעמוד הראשון, ושומרת אותו שם.</p>
@@ -305,8 +340,8 @@ try {
       </a>
 
       <a href="/services/plashi" class="service-card" data-tilt data-cursor="link">
-        <div class="svc-icon">
-          <svg viewBox="0 0 48 48" width="34" height="34"><path fill="currentColor" d="M24 4a8 8 0 100 16 8 8 0 000-16zm-12 22c-4.4 0-8 3.6-8 8v6h40v-6c0-4.4-3.6-8-8-8H12zm26-12a6 6 0 100 12 6 6 0 000-12zm-30 0a6 6 0 100 12 6 6 0 000-12z"/></svg>
+        <div class="svc-icon" aria-hidden="true">
+          <svg viewBox="0 0 48 48" width="34" height="34" aria-hidden="true" focusable="false"><path fill="currentColor" d="M24 4a8 8 0 100 16 8 8 0 000-16zm-12 22c-4.4 0-8 3.6-8 8v6h40v-6c0-4.4-3.6-8-8-8H12zm26-12a6 6 0 100 12 6 6 0 000-12zm-30 0a6 6 0 100 12 6 6 0 000-12z"/></svg>
         </div>
         <h3>ניהול לקוחות <span>· פלאשי</span></h3>
         <p>אנחנו מתפעלים את מערכת פלאשי שלכם מקצה לקצה — אוטומציות, סגמנטציה, מסעות לקוח, ופניה ממוקדת שמכפילה Lifetime Value.</p>
@@ -319,8 +354,8 @@ try {
       </a>
 
       <a href="/services/loyalty" class="service-card" data-tilt data-cursor="link">
-        <div class="svc-icon">
-          <svg viewBox="0 0 48 48" width="34" height="34"><path fill="currentColor" d="M24 2l5.5 11.6L42 15.4l-9 8.7 2.2 12.4L24 30.7l-11.2 5.8L15 24.1 6 15.4l12.5-1.8L24 2z"/></svg>
+        <div class="svc-icon" aria-hidden="true">
+          <svg viewBox="0 0 48 48" width="34" height="34" aria-hidden="true" focusable="false"><path fill="currentColor" d="M24 2l5.5 11.6L42 15.4l-9 8.7 2.2 12.4L24 30.7l-11.2 5.8L15 24.1 6 15.4l12.5-1.8L24 2z"/></svg>
         </div>
         <h3>מועדוני לקוחות <span>· Loyalty</span></h3>
         <p>בונים מועדון שמייצר חזרה. מערכת נקודות, הטבות אישיות, אירועי VIP, וטריגרים שמחזירים את הלקוח לקנות שוב — וגם להביא חבר.</p>
@@ -340,28 +375,28 @@ try {
       </div>
       <div class="ms-grid">
         <a href="/services/design-studio" class="ms-card" data-cursor="link">
-          <span class="ms-icon">🎨</span>
+          <span class="ms-icon" aria-hidden="true">🎨</span>
           <div>
             <b>סטודיו עיצוב</b>
             <span>מיתוג, גרפיקה, אריזה</span>
           </div>
         </a>
         <a href="/services/content-writing" class="ms-card" data-cursor="link">
-          <span class="ms-icon">✍️</span>
+          <span class="ms-icon" aria-hidden="true">✍️</span>
           <div>
             <b>כתיבת תוכן ומאמרים</b>
             <span>מילים שמדורגות ומוכרות</span>
           </div>
         </a>
         <a href="/services/social-media" class="ms-card" data-cursor="link">
-          <span class="ms-icon">📱</span>
+          <span class="ms-icon" aria-hidden="true">📱</span>
           <div>
             <b>ניהול רשתות חברתיות</b>
             <span>נוכחות יומיומית שעובדת</span>
           </div>
         </a>
         <a href="/services/photography" class="ms-card" data-cursor="link">
-          <span class="ms-icon">📸</span>
+          <span class="ms-icon" aria-hidden="true">📸</span>
           <div>
             <b>צילומים וימי צילום</b>
             <span>תמונות שמוכרות, לא רק יפות</span>
@@ -408,7 +443,7 @@ try {
           <div><b>מ-0</b><span>אתר חדש</span></div>
           <div><b>שוטף</b><span>ניהול חודשי</span></div>
         </div>
-        <div class="bento-glow"></div>
+        <div class="bento-glow" aria-hidden="true"></div>
       </a>
       <a href="/work/seo-services" class="bento-card" data-tilt>
         <div class="bento-tag">SEO · שירותים</div>
@@ -418,7 +453,7 @@ try {
           <div><b>×6</b><span>תנועה</span></div>
           <div><b>12</b><span>מילים #1</span></div>
         </div>
-        <div class="bento-glow"></div>
+        <div class="bento-glow" aria-hidden="true"></div>
       </a>
       <a href="/work/peteat" class="bento-card" data-tilt>
         <div class="bento-tag">איקומרס · חיות מחמד · Peteat</div>
@@ -428,7 +463,7 @@ try {
           <div><b>פלאשי</b><span>מלא</span></div>
           <div><b>ניוזלטר</b><span>שבועי</span></div>
         </div>
-        <div class="bento-glow"></div>
+        <div class="bento-glow" aria-hidden="true"></div>
       </a>
       <a href="/work/b2b-website" class="bento-card" data-tilt>
         <div class="bento-tag">בניית אתר · B2B</div>
@@ -438,7 +473,7 @@ try {
           <div><b>×5</b><span>לידים</span></div>
           <div><b>1.2s</b><span>LCP</span></div>
         </div>
-        <div class="bento-glow"></div>
+        <div class="bento-glow" aria-hidden="true"></div>
       </a>
       <a href="/work/retail-empire" class="bento-card big" data-tilt>
         <div class="bento-tag">חבילה משולבת · קמעונאות</div>
@@ -449,7 +484,7 @@ try {
           <div><b>+₪4.2M</b><span>הכנסות שנה</span></div>
           <div><b>180K</b><span>חברי מועדון</span></div>
         </div>
-        <div class="bento-glow"></div>
+        <div class="bento-glow" aria-hidden="true"></div>
       </a>
     </div>
   </div>
@@ -464,22 +499,22 @@ try {
     </div>
     <div class="stats-grid">
       <div class="stat-card" data-reveal>
-        <svg class="stat-spark" viewBox="0 0 100 30"><polyline points="0,28 14,24 28,20 42,16 56,10 70,8 84,4 100,2" fill="none" stroke="url(#gold)" stroke-width="2"/></svg>
+        <svg class="stat-spark" viewBox="0 0 100 30" aria-hidden="true" focusable="false"><polyline points="0,28 14,24 28,20 42,16 56,10 70,8 84,4 100,2" fill="none" stroke="url(#gold)" stroke-width="2"/></svg>
         <div class="stat-num" data-count="250">0</div>
         <div class="stat-label">לקוחות פעילים</div>
       </div>
       <div class="stat-card" data-reveal>
-        <svg class="stat-spark" viewBox="0 0 100 30"><polyline points="0,26 14,22 28,18 42,14 56,16 70,10 84,6 100,4" fill="none" stroke="url(#gold)" stroke-width="2"/></svg>
+        <svg class="stat-spark" viewBox="0 0 100 30" aria-hidden="true" focusable="false"><polyline points="0,26 14,22 28,18 42,14 56,16 70,10 84,6 100,4" fill="none" stroke="url(#gold)" stroke-width="2"/></svg>
         <div class="stat-num" data-count="48" data-suffix="M₪">0</div>
         <div class="stat-label">תקציב מנוהל בשנה</div>
       </div>
       <div class="stat-card" data-reveal>
-        <svg class="stat-spark" viewBox="0 0 100 30"><polyline points="0,28 14,26 28,22 42,18 56,14 70,8 84,5 100,2" fill="none" stroke="url(#gold)" stroke-width="2"/></svg>
+        <svg class="stat-spark" viewBox="0 0 100 30" aria-hidden="true" focusable="false"><polyline points="0,28 14,26 28,22 42,18 56,14 70,8 84,5 100,2" fill="none" stroke="url(#gold)" stroke-width="2"/></svg>
         <div class="stat-num" data-count="840" data-suffix="%">0</div>
         <div class="stat-label">ROAS ממוצע</div>
       </div>
       <div class="stat-card" data-reveal>
-        <svg class="stat-spark" viewBox="0 0 100 30"><polyline points="0,28 14,22 28,20 42,14 56,12 70,8 84,5 100,3" fill="none" stroke="url(#gold)" stroke-width="2"/></svg>
+        <svg class="stat-spark" viewBox="0 0 100 30" aria-hidden="true" focusable="false"><polyline points="0,28 14,22 28,20 42,14 56,12 70,8 84,5 100,3" fill="none" stroke="url(#gold)" stroke-width="2"/></svg>
         <div class="stat-num" data-count="12" data-suffix="K+">0</div>
         <div class="stat-label">לידים בחודש</div>
       </div>
@@ -536,24 +571,24 @@ try {
     </div>
     <div class="testi-grid">
       <blockquote class="testi" data-tilt>
-        <div class="stars">★★★★★</div>
+        <div class="stars" role="img" aria-label="דירוג חמישה כוכבים">★★★★★</div>
         <p>"תוך חודשיים החלפנו את כל מודל הקידום שלנו. ה-ROAS עלה פי 4. הצוות מקצועי, נגיש, ובאמת איתנו 24/7."</p>
-        <footer><div class="t-avatar" style="background:linear-gradient(135deg,#ff2a3c,#8b0000)">ר</div><div><b>רן ל׳</b><span>בעלי רשת מסעדות</span></div></footer>
+        <footer><div class="t-avatar" aria-hidden="true" style="background:linear-gradient(135deg,#ff2a3c,#8b0000)">ר</div><div><b>רן ל׳</b><span>בעלי רשת מסעדות</span></div></footer>
       </blockquote>
       <blockquote class="testi" data-tilt>
-        <div class="stars">★★★★★</div>
+        <div class="stars" role="img" aria-label="דירוג חמישה כוכבים">★★★★★</div>
         <p>"מועדון הלקוחות שהקימו לנו הפך לערוץ ההכנסה השני בחשיבותו. לקוחות חוזרים יותר, קונים יותר, ומדברים עלינו."</p>
-        <footer><div class="t-avatar" style="background:linear-gradient(135deg,#ffd166,#a07b00)">ש</div><div><b>שירה כ׳</b><span>מנכ״לית מותג קוסמטיקה</span></div></footer>
+        <footer><div class="t-avatar" aria-hidden="true" style="background:linear-gradient(135deg,#ffd166,#a07b00)">ש</div><div><b>שירה כ׳</b><span>מנכ״לית מותג קוסמטיקה</span></div></footer>
       </blockquote>
       <blockquote class="testi" data-tilt>
-        <div class="stars">★★★★★</div>
+        <div class="stars" role="img" aria-label="דירוג חמישה כוכבים">★★★★★</div>
         <p>"עברנו 4 סוכנויות לפני שהגענו ל-NINJA. סוף-סוף מישהו שמדבר במספרים, לא בסיסמאות. רואים תוצאה כל שבוע."</p>
-        <footer><div class="t-avatar" style="background:linear-gradient(135deg,#8b0000,#ff2a3c)">א</div><div><b>אורי מ׳</b><span>בעל חנות איקומרס</span></div></footer>
+        <footer><div class="t-avatar" aria-hidden="true" style="background:linear-gradient(135deg,#8b0000,#ff2a3c)">א</div><div><b>אורי מ׳</b><span>בעל חנות איקומרס</span></div></footer>
       </blockquote>
       <blockquote class="testi" data-tilt>
-        <div class="stars">★★★★★</div>
+        <div class="stars" role="img" aria-label="דירוג חמישה כוכבים">★★★★★</div>
         <p>"בנו לנו אתר חדש עם התממשקויות לכל המערכות שלנו. תוך חודש המכירות זינקו ב-180%. שירות מטורף, צוות מטורף."</p>
-        <footer><div class="t-avatar" style="background:linear-gradient(135deg,#a07b00,#ffd166)">ד</div><div><b>דנה ב׳</b><span>מנכ"לית רשת קמעונאית</span></div></footer>
+        <footer><div class="t-avatar" aria-hidden="true" style="background:linear-gradient(135deg,#a07b00,#ffd166)">ד</div><div><b>דנה ב׳</b><span>מנכ"לית רשת קמעונאית</span></div></footer>
       </blockquote>
     </div>
   </div>
@@ -578,32 +613,32 @@ try {
     </div>
 
     <div class="game-frame" data-reveal>
-      <div class="game-arena" id="gameArena" data-cursor="link">
-        <div class="arena-grid"></div>
+      <div class="game-arena" id="gameArena" data-cursor="link" role="application" aria-label="משחק זריקת שורקנים על מטרות KPI">
+        <div class="arena-grid" aria-hidden="true"></div>
         <div class="arena-kanji" aria-hidden="true">忍</div>
 
-        <div class="game-hud">
+        <div class="game-hud" role="status" aria-live="polite" aria-atomic="true">
           <div class="hud-stat"><span>פגיעות</span><b id="hudHits">0</b></div>
           <div class="hud-stat"><span>דיוק</span><b id="hudAcc">—</b></div>
           <div class="hud-stat"><span>שיא</span><b id="hudBest">0</b></div>
-          <button class="hud-reset" id="hudReset" type="button" aria-label="התחל מחדש" data-cursor="link">↻</button>
+          <button class="hud-reset" id="hudReset" type="button" aria-label="התחל מחדש" data-cursor="link"><span aria-hidden="true">↻</span></button>
         </div>
 
         <div class="game-hint" id="gameHint">לחצו / הקישו על המטרה כדי לזרוק שורקן</div>
 
-        <div class="target" data-kpi="ROAS" data-value="×8.4" data-cursor="link" tabindex="0">
+        <div class="target" data-kpi="ROAS" data-value="×8.4" data-cursor="link" tabindex="0" role="button" aria-label="פגע במטרה ROAS ×8.4">
           <span class="t-label">ROAS</span><span class="t-value">×8.4</span>
         </div>
-        <div class="target" data-kpi="CTR" data-value="12.7%" data-cursor="link" tabindex="0">
+        <div class="target" data-kpi="CTR" data-value="12.7%" data-cursor="link" tabindex="0" role="button" aria-label="פגע במטרה CTR 12.7 אחוז">
           <span class="t-label">CTR</span><span class="t-value">12.7%</span>
         </div>
-        <div class="target" data-kpi="CPA" data-value="₪41" data-cursor="link" tabindex="0">
+        <div class="target" data-kpi="CPA" data-value="₪41" data-cursor="link" tabindex="0" role="button" aria-label="פגע במטרה CPA 41 שקל">
           <span class="t-label">CPA</span><span class="t-value">₪41</span>
         </div>
-        <div class="target" data-kpi="LEADS" data-value="+184%" data-cursor="link" tabindex="0">
+        <div class="target" data-kpi="LEADS" data-value="+184%" data-cursor="link" tabindex="0" role="button" aria-label="פגע במטרה לידים 184 אחוז עלייה">
           <span class="t-label">לידים</span><span class="t-value">+184%</span>
         </div>
-        <div class="target" data-kpi="SEO" data-value="#1" data-cursor="link" tabindex="0">
+        <div class="target" data-kpi="SEO" data-value="#1" data-cursor="link" tabindex="0" role="button" aria-label="פגע במטרה דירוג מספר 1">
           <span class="t-label">דירוג</span><span class="t-value">#1</span>
         </div>
       </div>
