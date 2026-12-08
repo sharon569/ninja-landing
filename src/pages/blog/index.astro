@@ -9,6 +9,12 @@ const posts = (await getCollection('blog')).sort(
 );
 
 const categories = [...new Set(posts.map(p => p.data.category))];
+/** Category → pillar art (the brand stills, no stock photos). */
+const artFor = (cat: string) =>
+  /google|ads|גוגל|פרסום|meta/i.test(cat) ? 'ads'
+  : /seo|תוכן|אורגני/i.test(cat) ? 'organic'
+  : /flashy|מועדון|דיוור|שימור/i.test(cat) ? 'retention'
+  : 'build';
 ---
 
 <Layout
@@ -65,14 +71,24 @@ const categories = [...new Set(posts.map(p => p.data.category))];
   <div class="container">
     <h2 id="blog-list-title" class="visually-hidden">כל הפוסטים</h2>
     <div class="bp-grid" id="blogGrid">
-      {posts.map((post: any) => (
-        <a href={`/blog/${post.id}`} class="bp-card" data-tilt data-cursor="link" data-cat={post.data.category}>
+      {posts.map((post: any, i: number) => {
+        const art = artFor(post.data.category);
+        return (
+        <a href={`/blog/${post.id}`} class:list={['bp-card', { 'bp-card--lead': i === 0 }]} data-tilt data-cursor="link" data-cat={post.data.category}>
+          <span class="bp-art" aria-hidden="true">
+            <picture>
+              <source type="image/avif" srcset={`/media/redesign/pillar-${art}.avif 560w, /media/redesign/pillar-${art}@2x.avif 1120w`} sizes={i === 0 ? '(max-width: 1024px) 92vw, 620px' : '(max-width: 1024px) 92vw, 400px'} />
+              <source type="image/webp" srcset={`/media/redesign/pillar-${art}.webp 560w, /media/redesign/pillar-${art}@2x.webp 1120w`} sizes={i === 0 ? '(max-width: 1024px) 92vw, 620px' : '(max-width: 1024px) 92vw, 400px'} />
+              <img src={`/media/redesign/pillar-${art}.jpg`} alt="" width="560" height="560" loading={i < 3 ? 'eager' : 'lazy'} decoding="async" />
+            </picture>
+          </span>
           <span class="bp-tag">{post.data.category}</span>
           <h3 class="bp-title">{post.data.title}</h3>
           <p>{post.data.description}</p>
           <span class="bp-meta">{new Date(post.data.date).toLocaleDateString('he-IL')} · {post.data.readTime} דק׳ קריאה</span>
         </a>
-      ))}
+        );
+      })}
     </div>
     <div class="bp-empty" id="blogEmpty" hidden>
       <p>אין פוסטים בקטגוריה הזו עדיין.</p>
@@ -83,6 +99,27 @@ const categories = [...new Set(posts.map(p => p.data.category))];
 </Layout>
 
 <style>
+  /* Each card opens with its pillar's art; the newest post leads, wide. */
+  .bp-card { overflow: hidden; }
+  .bp-art {
+    display: block;
+    margin: -28px -28px 18px;
+    aspect-ratio: 16 / 7;
+    overflow: hidden;
+    position: relative;
+    background: var(--bg-0, #08090c);
+  }
+  .bp-art img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 900ms var(--ease-out); }
+  .bp-card:hover .bp-art img { transform: scale(1.04); }
+  .bp-art::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 50%, rgba(12,14,19,0.9)); }
+  @media (min-width: 1025px) {
+    .bp-card--lead { grid-column: span 2; display: grid; grid-template-columns: 1.1fr 1fr; column-gap: 28px; align-content: start; }
+    .bp-card--lead .bp-art { grid-column: 1; grid-row: 1 / span 5; margin-block: -28px; margin-inline: -28px 0; aspect-ratio: auto; min-height: calc(100% + 56px); }
+    .bp-card--lead > :not(.bp-art) { grid-column: 2; }
+    .bp-card--lead .bp-tag { justify-self: start; margin-top: 12px; }
+    .bp-card--lead :global(.bp-title) { font-size: var(--fs-2xl, 1.8rem); }
+  }
+  @media (prefers-reduced-motion: reduce) { .bp-card:hover .bp-art img { transform: none; } }
   .cat-pills {
     display: flex;
     gap: 10px;

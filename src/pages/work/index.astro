@@ -87,9 +87,10 @@ const wallFacts = [facts.clientsServed, facts.googleAdsAccounts, facts.smartLand
       <li class="wk-grid__featured" data-pillars={pillarsOf(featured.services).join(' ')}>
         <CaseCard item={featured} variant="feature" headingLevel={3} />
       </li>
-      {rest.map((c) => (
-        <li data-pillars={pillarsOf(c.services).join(' ')}>
-          <CaseCard item={c} headingLevel={3} />
+      {rest.map((c, i) => (
+        /* 1 + 7 cases: a second wide card keeps the 3-column grid free of an orphan. */
+        <li class={i === 0 && rest.length % 3 === 1 ? 'wk-grid__featured' : undefined} data-pillars={pillarsOf(c.services).join(' ')}>
+          <CaseCard item={c} variant={i === 0 && rest.length % 3 === 1 ? 'feature' : 'default'} headingLevel={3} />
         </li>
       ))}
     </ul>
@@ -199,7 +200,7 @@ const wallFacts = [facts.clientsServed, facts.googleAdsAccounts, facts.smartLand
   .wk-grid {
     list-style: none;
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr));
     gap: var(--space-5);
   }
   .wk-grid > li { display: flex; }
@@ -208,7 +209,7 @@ const wallFacts = [facts.clientsServed, facts.googleAdsAccounts, facts.smartLand
   .wk-grid__featured { grid-column: 1 / -1; }
 
   /* Long ratio values (e.g. 25.3% to 30.7%) must fit a 390px card. */
-  .wk-grid :global(.proof--md .proof__value) { font-size: clamp(1.9rem, 9vw, var(--fs-stat)); overflow-wrap: anywhere; }
+  .wk-grid :global(.proof--md .proof__value) { font-size: clamp(1.9rem, 16cqi, var(--fs-stat)); }
   @media (max-width: 900px) {
     .wk-wall { grid-template-columns: repeat(2, 1fr); }
   }

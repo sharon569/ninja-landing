@@ -150,7 +150,8 @@ html { scroll-behavior: smooth; }
 /* Accessibility: visually hidden text for screen readers */
 /* Phone numbers inside Hebrew text: keep them whole and left-to-right
    ("054-582-2451", never "054-" / "582-2451" on two lines). */
-a[href^="tel:"] { direction: ltr; unicode-bidi: isolate; white-space: nowrap; text-align: end; }
+/* Inline phone numbers stay LTR; card-style tel links handle their own layout. */
+a[href^="tel:"]:not(.ct-ch):not(.nav-drawer-ch) { direction: ltr; unicode-bidi: isolate; white-space: nowrap; text-align: end; }
 
 .visually-hidden {
   position: absolute !important;

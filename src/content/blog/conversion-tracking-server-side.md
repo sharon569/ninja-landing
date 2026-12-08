@@ -2,7 +2,7 @@
 title: "Server-Side Tracking: למה הקמפיינים שלכם מאבדים 30% מהדאטה (ואיך לתקן)"
 description: "iOS חוסם, Adblock חוסם, GDPR חוסם. אם אתם לא עושה Server-side tracking — הקמפיינים שלכם עובדים על מחצית הדאטה. המדריך."
 date: 2026-03-28
-category: "גוגל אדס"
+category: "Google Ads"
 readTime: 9
 ---
 

@@ -2,7 +2,7 @@
 title: "Quality Score בגוגל אדס: הציון שמכריע אם תשלם ₪3 או ₪15 לקליק"
 description: "Quality Score הוא המספר שאף אחד לא מסביר נכון. המדריך — איך נמדד, איך משפרים, וכמה זה באמת חוסך."
 date: 2026-04-18
-category: "גוגל אדס"
+category: "Google Ads"
 readTime: 7
 ---
 

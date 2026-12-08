@@ -2,7 +2,7 @@
 title: "איך לחלק תקציב גוגל אדס ב-2026 (המדריך המלא)"
 description: "המתודולוגיה שלנו לחלוקת תקציב בין Search, PMax ו-YouTube — עם דוגמאות מספריות מלקוחות אמיתיים."
 date: 2026-04-22
-category: "גוגל אדס"
+category: "Google Ads"
 readTime: 8
 ---
 
