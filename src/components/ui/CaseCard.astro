@@ -96,10 +96,19 @@ const supporting = item.supporting.slice(0, 2);
 
   .case-card__cta { margin-top: auto; color: var(--gold); font-weight: 700; font-size: var(--fs-sm); }
 
-  .case-card--feature { display: grid; grid-template-columns: 1.4fr 1fr; align-items: start; }
+  .case-card--feature { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); align-items: start; }
+  /* Long ratio values ("25.3%→30.7%") must shrink, not push the card wider
+     than a phone screen. */
+  .case-card__numbers { min-width: 0; }
+  .case-card__numbers :global(.proof__value) { max-width: 100%; overflow-wrap: anywhere; }
+  .case-card__numbers :global(.proof--md .proof__value) { font-size: clamp(1.9rem, 9vw, var(--fs-stat)); }
+  .case-card__numbers :global(.proof--lg .proof__value) { font-size: clamp(2rem, 4.2vw, 4.25rem); }
+  @media (max-width: 900px) {
+    .case-card__numbers :global(.proof--lg .proof__value) { font-size: clamp(2rem, 10vw, 4.25rem); }
+  }
   .case-card--feature .case-card__cta { grid-column: 1 / -1; }
   @media (max-width: 900px) {
-    .case-card--feature { grid-template-columns: 1fr; }
+    .case-card--feature { grid-template-columns: minmax(0, 1fr); }
   }
   @media (prefers-reduced-motion: reduce) {
     .case-card:hover { transform: none; }

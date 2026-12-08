@@ -41,9 +41,9 @@ const sizeStyle = dim ? `width:${dim};height:${dim};` : '';
 const MARK_PATH = 'M32 4 L38 26 L60 32 L38 38 L32 60 L26 38 L4 32 L26 26 Z';
 const HERO_PATH = 'M200 20 L222 160 L380 200 L222 240 L200 380 L178 240 L20 200 L178 160 Z';
 
-const a11y = label
+const a11y: Record<string, string> = label
   ? { role: variant === 'loader' ? 'status' : 'img', 'aria-label': label }
-  : { 'aria-hidden': 'true' as const };
+  : { 'aria-hidden': 'true' };
 
 const variantClass = {
   mark: 'logo-mark',

@@ -61,6 +61,28 @@ const canCount =
 </div>
 
 <script>
+  // Keep an open tooltip inside the viewport: measure after it is shown and
+  // nudge it sideways with `translate` (composes with page-level anchoring).
+  const EDGE = 8;
+  const fit = (info: Element) => {
+    const tip = info.querySelector<HTMLElement>('.proof__tip');
+    if (!tip) return;
+    tip.style.translate = '';
+    requestAnimationFrame(() => {
+      const r = tip.getBoundingClientRect();
+      if (!r.width) return;
+      const vw = document.documentElement.clientWidth;
+      let dx = 0;
+      if (r.left < EDGE) dx = EDGE - r.left;
+      else if (r.right > vw - EDGE) dx = vw - EDGE - r.right;
+      if (dx) tip.style.translate = `${Math.round(dx)}px 0`;
+    });
+  };
+  document.querySelectorAll('.proof__info').forEach((info) => {
+    info.addEventListener('pointerenter', () => fit(info));
+    info.addEventListener('focusin', () => fit(info));
+  });
+
   // Escape closes any open definition tooltip (WCAG 1.4.13 "dismissible").
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;
@@ -141,15 +163,20 @@ const canCount =
     line-height: 1.5;
     text-align: start;
     z-index: 20;
-    opacity: 0;
-    visibility: hidden;
-    transition: opacity var(--t-fast), visibility var(--t-fast);
+    /* display:none (not just visibility) while closed, so a closed tooltip
+       near the screen edge never widens the page's scrollable area. */
+    display: none;
   }
   .proof__info:hover .proof__tip,
   .proof__btn:focus-visible + .proof__tip,
   .proof__tip:hover {
-    opacity: 1;
-    visibility: visible;
+    display: block;
+    animation: proof-tip-in var(--t-fast) both;
   }
-  .proof__info.is-dismissed .proof__tip { opacity: 0; visibility: hidden; }
+  .proof__info.is-dismissed .proof__tip { display: none; }
+  @keyframes proof-tip-in { from { opacity: 0; } to { opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) {
+    .proof__info:hover .proof__tip,
+    .proof__btn:focus-visible + .proof__tip { animation: none; }
+  }
 </style>

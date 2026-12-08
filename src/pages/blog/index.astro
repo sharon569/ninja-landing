@@ -49,7 +49,7 @@ const categories = [...new Set(posts.map(p => p.data.category))];
   <div class="container">
     <span class="eyebrow" data-reveal>הבלוג</span>
     <h1 data-reveal>תובנות מהשטח. <em>בלי קלישאות.</em></h1>
-    <p data-reveal>מה שלמדנו ב-{facts.yearsGoogle.value} {facts.yearsGoogle.label}. הנתונים, הניסיון והטעויות, בלי לייפות.</p>
+    <p data-reveal>מה שלמדנו ב-<bdi dir="ltr">{facts.yearsGoogle.value}</bdi> {facts.yearsGoogle.label}. הנתונים, הניסיון והטעויות, בלי לייפות.</p>
 
     <div class="cat-pills" role="group" aria-label="סינון לפי קטגוריה" data-reveal>
       <button type="button" class="cp active" aria-pressed="true" data-cat="all">הכל <span class="cp-count">{posts.length}</span></button>

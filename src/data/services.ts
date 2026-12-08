@@ -327,7 +327,7 @@ export const services: Record<string, Service> = {
     title: 'Google Ads',
     subtitle: 'גוגל',
     tagline: 'כל קליק צריך להצדיק את עצמו.',
-    description: 'קמפייני חיפוש, Performance Max, שופינג וקמפייני שיחה, בנויים סביב מדידה של פניות ורכישות אמיתיות. אנחנו Google Partner, והניסיון שלנו בקידום בגוגל עומד על 12+ שנה.',
+    description: 'קמפייני חיפוש, Performance Max, שופינג וקמפייני שיחה, בנויים סביב מדידה של פניות ורכישות אמיתיות. אנחנו Google Partner, והניסיון שלנו בקידום בגוגל עומד על ⁦12+⁩ שנה.',
     cardIcon: '📊',
     cardDesc: 'חיפוש, PMax, שופינג ושיחות. נמדד לפי פניות ורכישות אמיתיות.',
     forWho: [

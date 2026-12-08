@@ -86,7 +86,7 @@ const disciplines = ['פרסום בגוגל ובמטא', 'פיתוח אתרים,
     <SectionTitle id="ab-story" eyebrow="הסיפור" title="למה בנינו" accent="סוכנות כזו." align="start" />
     <div class="ab-story">
       <p>
-        שרון מנהל קמפיינים ומקדם עסקים בגוגל כבר {facts.yearsGoogle.value} שנה. לאורך הדרך הוא ראה את אותה תמונה שוב ושוב: עסק שמשלם לספק אחד על הקמפיינים, לשני על האתר ולשלישי על הדיוור. כל ספק מדווח על הצלחה משלו, והמכירות לא זזות.
+        שרון מנהל קמפיינים ומקדם עסקים בגוגל כבר <bdi dir="ltr">{facts.yearsGoogle.value}</bdi> שנה. לאורך הדרך הוא ראה את אותה תמונה שוב ושוב: עסק שמשלם לספק אחד על הקמפיינים, לשני על האתר ולשלישי על הדיוור. כל ספק מדווח על הצלחה משלו, והמכירות לא זזות.
       </p>
       <p>
         NINJA Digital נבנתה כדי לסגור את הפער הזה. צוות אחד שאחראי על כל הצינור: האתר או החנות, הפרסום בגוגל ובמטא, ה-SEO, הדיוור והמועדון, והמדידה שמחברת ביניהם. כשמבצע יוצא, הוא יוצא בכל הערוצים יחד. כשמשהו לא עובד, ברור איפה לחפש.
@@ -139,12 +139,15 @@ const disciplines = ['פרסום בגוגל ובמטא', 'פיתוח אתרים,
   </Section>
 
   <Section labelledby="ab-creds">
-    <SectionTitle id="ab-creds" eyebrow="שותפויות" title="שותפים רשמיים" accent="בשתי פלטפורמות." lead="בשאר הפלטפורמות (Meta, WooCommerce, Shopify, WordPress) יש לנו ניסיון עבודה רב, לא תעודות. אנחנו כותבים רק מה שאפשר לבדוק." />
+    <SectionTitle id="ab-creds" eyebrow="שותפויות" title="שותפים רשמיים" accent="בשתי פלטפורמות." >
+      <p>בשאר הפלטפורמות (<span dir="ltr">Meta, WooCommerce, Shopify, WordPress</span>) יש לנו ניסיון עבודה רב, לא תעודות. אנחנו כותבים רק מה שאפשר לבדוק.</p>
+    </SectionTitle>
     <ul class="ab-creds">
       {[credentials.googlePartner, credentials.flashyPartner].map((c) => (
         <li>
-          <a href={c.profileUrl} class="ab-cred" target="_blank" rel="noopener" aria-label={`${c.name} (נפתח בחלון חדש)`}>
+          <a href={c.profileUrl} class="ab-cred" target="_blank" rel="noopener">
             <b lang="en">{c.name}</b>
+            <span class="visually-hidden">(נפתח בחלון חדש)</span>
             <span>{c.note}</span>
             <span class="ab-cred__link" aria-hidden="true">לפרופיל ↗</span>
           </a>

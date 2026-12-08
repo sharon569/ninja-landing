@@ -27,7 +27,7 @@ const BLADES: Record<PillarKey, string> = {
   retention: 'M4 32 L26 26 L32 32 L26 38 Z',
 };
 const order: PillarKey[] = ['build', 'ads', 'organic', 'retention'];
-const a11y = label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': 'true' as const };
+const a11y: Record<string, string> = label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': 'true' };
 ---
 
 <svg class:list={['pillar-glyph', extra]} viewBox="0 0 64 64" width={size} height={size} focusable="false" {...a11y}>

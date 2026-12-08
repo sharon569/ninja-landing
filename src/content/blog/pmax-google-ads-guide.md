@@ -68,18 +68,18 @@ Performance Max מאפשר לגוגל להציג את הקמפיין שלכם **
 
 ## מבנה התקציב המומלץ
 
-לקוח אמיתי שלנו, תקציב חודשי 80,000₪:
+לקוח אמיתי שלנו, חלוקת התקציב החודשי:
 
-| קמפיין | תקציב | יעד |
+| קמפיין | חלק מהתקציב | יעד |
 |---|---|---|
-| PMax — מוצרי TOP | ₪25,000 | ROAS 8 |
-| PMax — מותגים יוקרתיים | ₪10,000 | ROAS 6 |
-| PMax — מוצרים חדשים | ₪5,000 | ROAS 3 |
-| Search — Brand | ₪8,000 | ROAS 15 |
-| Search — Non-brand | ₪12,000 | ROAS 4 |
-| YouTube | ₪10,000 | ROAS 3 |
-| Display Remarketing | ₪7,000 | ROAS 5 |
-| ניסיוני | ₪3,000 | ROAS 2 |
+| PMax — מוצרי TOP | 31% | ROAS 8 |
+| PMax — מותגים יוקרתיים | 12.5% | ROAS 6 |
+| PMax — מוצרים חדשים | 6% | ROAS 3 |
+| Search — Brand | 10% | ROAS 15 |
+| Search — Non-brand | 15% | ROAS 4 |
+| YouTube | 12.5% | ROAS 3 |
+| Display Remarketing | 9% | ROAS 5 |
+| ניסיוני | 4% | ROAS 2 |
 
 ROAS משוקלל: **6.4**
 

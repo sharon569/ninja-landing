@@ -59,6 +59,9 @@ const { title, accent, text, primary, secondary, location, id = `cta-${location}
   .cta-band-v2__inner :global(.ui-title) { margin-bottom: var(--space-6); }
   .cta-band-v2__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-4); }
   @media (max-width: 600px) {
+    /* The hairlines would run straight through full-width buttons here. */
+    .cta-band-v2::before { right: 6px; }
+    .cta-band-v2::after { left: 6px; }
     .cta-band-v2__actions :global(.btn) { width: 100%; justify-content: center; }
   }
 </style>

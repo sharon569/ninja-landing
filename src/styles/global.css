@@ -148,6 +148,10 @@
 html { scroll-behavior: smooth; }
 
 /* Accessibility: visually hidden text for screen readers */
+/* Phone numbers inside Hebrew text: keep them whole and left-to-right
+   ("054-582-2451", never "054-" / "582-2451" on two lines). */
+a[href^="tel:"] { direction: ltr; unicode-bidi: isolate; white-space: nowrap; }
+
 .visually-hidden {
   position: absolute !important;
   width: 1px; height: 1px;
@@ -1038,6 +1042,10 @@ section h2 em {
 }
 .cta-band::before { right: 20%; }
 .cta-band::after { left: 20%; }
+@media (max-width: 600px) {
+  .cta-band::before { right: 6px; }
+  .cta-band::after { left: 6px; }
+}
 .cta-inner { text-align: center; }
 .cta-inner h2 { margin-bottom: 14px; }
 .cta-inner p { color: var(--ink-dim); font-size: var(--fs-lead-lg); margin-bottom: 32px; }
@@ -1086,7 +1094,10 @@ section h2 em {
 input[aria-invalid="true"], textarea[aria-invalid="true"], select[aria-invalid="true"] {
   border-color: #ff6b78;
 }
-.hp-field { position: absolute !important; left: -9999px !important; width: 1px; height: 1px; overflow: hidden; }
+/* Honeypot: clipped in place (not moved to left:-9999px, which widened the
+   scrollable area by ~10,000px). Still hidden from sighted users; the input
+   itself carries tabindex=-1 + aria-hidden in the markup. */
+.hp-field { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
 
 /* ---------- FOOTER ---------- */
 .footer {

@@ -235,6 +235,9 @@ const topicGroups = [
   .ct__form-title { grid-column: 1 / -1; font-family: var(--font-display); font-size: var(--fs-xl); font-weight: 900; }
   .ct__opt { color: var(--ink-mute); font-weight: 400; }
   .ct__form input[dir='ltr'] { text-align: right; }
+  /* Text notes inside the form grid: plain block flow, not the .field column
+     flex (which put the link and the period on their own lines). */
+  .ct__privacy, .form-required-note { display: block; }
   .ct__privacy { font-size: var(--fs-xs); line-height: 1.6; color: var(--ink-mute); margin-top: var(--space-1); }
   .ct__privacy a { color: var(--gold); text-decoration: underline; }
   .form-required-note { font-size: var(--fs-xs); color: var(--ink-mute); margin: 0; }
