@@ -198,6 +198,7 @@
             <button type="submit" id="submitBtn" class="btn btn-primary" hidden>שליחת האפיון</button>
           </nav>
           <div class="form-status" id="status" role="status" aria-live="polite"></div>
+          <p class="brief-privacy">הפרטים בטופס ישמשו רק לאפיון ולבניית האתרים, ויישמרו אצלנו ואצל ספקי השירות שלנו (אחסון מאובטח ושליחת מייל). אין חובה חוקית למסור אותם. אפשר לבקש לעיין בפרטים, לתקן או למחוק אותם. פרטים ב<a href="/privacy" target="_blank" rel="noopener">מדיניות הפרטיות</a>.</p>
         </form>
 
         <div class="brief-done" id="done" hidden>
@@ -331,6 +332,8 @@
       .btn-primary { background: #ff2a3c; border-color: #ff2a3c; color: #fff; }
       .btn-primary:disabled { opacity: .5; cursor: default; }
       .form-status { margin-top: 14px; min-height: 20px; color: #ffd166; font-size: 14px; }
+      .brief-privacy { margin-top: 10px; font-size: 12.5px; line-height: 1.6; color: #9095a3; }
+      .brief-privacy a { color: #ffd166; text-decoration: underline; }
       .brief-done { text-align: center; padding: 60px 0; }
       .brief-done h2 { font-family: 'Rubik', sans-serif; font-weight: 900; font-size: 28px; }
       @media (prefers-reduced-motion: reduce) { .brief-progress span { transition: none; } }

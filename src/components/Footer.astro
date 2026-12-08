@@ -1,4 +1,5 @@
 ---
+import { credentials, markets } from '../data/brand-facts';
 const year = new Date().getFullYear();
 ---
 
@@ -20,7 +21,8 @@ const year = new Date().getFullYear();
         </svg>
         <span class="logo-text"><b>NINJA</b><i>digital</i></span>
       </div>
-      <p>סוכנות שיווק דיגיטלי. שקטים בעבודה — קולניים בתוצאות.</p>
+      <p>סוכנות שיווק דיגיטלי. שקטים בעבודה. קולניים בתוצאות.</p>
+      <p class="f-creds">{credentials.googlePartner.name} · {credentials.flashyPartner.name}<br/>{markets.line}</p>
       <div class="f-social">
         <a href="https://wa.me/972545822451" aria-label="פתח שיחת WhatsApp" data-cursor="link">
           <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.95.5 3.84 1.46 5.51L2 22l4.74-1.55a9.9 9.9 0 005.3 1.45h.01c5.46 0 9.9-4.45 9.9-9.91 0-2.65-1.03-5.13-2.9-7-1.86-1.87-4.34-2.9-7-2.9z"/></svg>
@@ -29,11 +31,10 @@ const year = new Date().getFullYear();
     </div>
     <nav class="f-col" aria-label="שירותים">
       <h5>שירותים</h5>
-      <a href="/services/web-build">בניית אתרים</a>
-      <a href="/services/google-ads">גוגל אדס</a>
-      <a href="/services/seo">SEO</a>
-      <a href="/services/plashi">פלאשי</a>
-      <a href="/services/loyalty">מועדון לקוחות</a>
+      <a href="/services#pillar-build">בנייה: אתרים, חנויות ומערכות</a>
+      <a href="/services#pillar-ads">פרסום: Google, Meta וקריאייטיב</a>
+      <a href="/services#pillar-organic">אורגני: SEO ותוכן</a>
+      <a href="/services#pillar-retention">שימור: Flashy ומועדונים</a>
     </nav>
     <nav class="f-col" aria-label="חברה">
       <h5>חברה</h5>
@@ -41,6 +42,7 @@ const year = new Date().getFullYear();
       <a href="/work">עבודות</a>
       <a href="/blog">בלוג</a>
       <a href="/contact">צרו קשר</a>
+      <a href="/portal/login">כניסת לקוחות</a>
     </nav>
     <div class="f-col">
       <h5>צרו קשר</h5>
@@ -53,6 +55,18 @@ const year = new Date().getFullYear();
   </div>
   <div class="container copy">
     <span>© {year} NINJA Digital. כל הזכויות שמורות.</span>
+    <nav class="f-legal" aria-label="מידע משפטי">
+      <a href="/privacy">מדיניות פרטיות</a>
+      <a href="/accessibility">הצהרת נגישות</a>
+      <a href="/terms">תנאי שימוש</a>
+    </nav>
     <span>נבנה בלילות. בלי רעש. <i class="redot" aria-hidden="true"></i></span>
   </div>
 </footer>
+
+<style is:global>
+  .f-creds { margin-top: 10px; font-size: 0.85rem; color: var(--ink-mute); line-height: 1.7; }
+  .f-legal { display: flex; flex-wrap: wrap; gap: 6px 18px; }
+  .f-legal a { color: var(--ink-dim); font-size: 0.88rem; text-decoration: underline; text-underline-offset: 3px; }
+  .f-legal a:hover { color: var(--gold); }
+</style>

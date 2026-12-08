@@ -777,9 +777,9 @@ document.querySelectorAll('a[href^="#"]').forEach(a => {
     const banner = document.createElement('div');
     banner.className = 'victory-banner';
     banner.innerHTML = `
-      <h3>🥷 חמש פגיעות. קטלני.</h3>
-      <p>זה בדיוק ההבדל בינינו לסוכנויות אחרות. אנחנו לא יורים סתם — אנחנו מכוונים.<br>בא לכם לראות איך זה נראה על תקציב אמיתי?</p>
-      <a href="/contact" class="btn btn-primary" data-cursor="link">תיאום פגישה — נכוון לכם מטרות אמיתיות</a>
+      <h3>🥷 חמש פגיעות. דיוק מלא.</h3>
+      <p>כל מטרה כאן היא מספר אמיתי מקייס שלנו.<br>רוצים לראות איך זה נראה אצלכם?</p>
+      <a href="/contact" class="btn btn-primary" data-cursor="link">לתיאום פגישה</a>
     `;
     arena.appendChild(banner);
   }
@@ -813,7 +813,7 @@ document.querySelectorAll('a[href^="#"]').forEach(a => {
       const cx = (tr.left + tr.width / 2) - r.left;
       const cy = (tr.top + tr.height / 2) - r.top;
       setTimeout(() => spawnSparks(cx, cy), 220);
-      spawnKpiFly(cx, cy, '+' + (t.dataset.value || ''));
+      spawnKpiFly(cx, cy, t.dataset.value || '');
       updateHUD();
       if (hits >= 5) {
         gameOver = true;

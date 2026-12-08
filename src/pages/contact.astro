@@ -3,8 +3,8 @@ import Layout from '../layouts/Layout.astro';
 ---
 
 <Layout
-  title="צרו קשר עם NINJA Digital — פגישת אסטרטגיה חינם"
-  description="רוצים לדבר על קמפיינים, אתר, SEO או פלאשי? פגישת אסטרטגיה אישית — חינם, ללא התחייבות. WhatsApp 054-582-2451 · sharon@samp.ninja"
+  title="צרו קשר | NINJA Digital"
+  description="רוצים לדבר על אתר, חנות, Google Ads, Meta, SEO או Flashy? פגישת היכרות בלי התחייבות. WhatsApp 054-582-2451 · sharon@samp.ninja"
   hideFloatWA={true}
 >
   <Fragment slot="head">
@@ -12,7 +12,7 @@ import Layout from '../layouts/Layout.astro';
       "@context": "https://schema.org",
       "@type": "ContactPage",
       "name": "צרו קשר עם NINJA Digital",
-      "description": "פגישת אסטרטגיה אישית — חינם, ללא התחייבות. WhatsApp, מייל וטלפון.",
+      "description": "פגישת היכרות בלי התחייבות. WhatsApp, מייל וטלפון.",
       "url": "https://www.samp.ninja/contact",
       "inLanguage": "he-IL",
       "isPartOf": { "@id": "https://www.samp.ninja/#website" },
@@ -35,7 +35,7 @@ import Layout from '../layouts/Layout.astro';
   <div class="container">
     <span class="eyebrow" data-reveal>צרו קשר</span>
     <h1 data-reveal>נתחיל. <em>בשקט.</em></h1>
-    <p data-reveal>השאירו פרטים וניצור קשר בתוך 24 שעות עם תוכנית התקפה ראשונית.</p>
+    <p data-reveal>השאירו פרטים ונחזור אליכם בתוך יום עבודה.</p>
   </div>
 </section>
 
@@ -44,7 +44,7 @@ import Layout from '../layouts/Layout.astro';
     <div class="contact-text">
       <span class="eyebrow" data-reveal>דרכי התקשרות</span>
       <h2 data-reveal>שלוש דרכים <em>להגיע אלינו.</em></h2>
-      <p data-reveal>מענה מהיר תוך שעות העבודה. במקרי חירום — WhatsApp 24/7.</p>
+      <p data-reveal>מענה בשעות העבודה. הכי מהיר: WhatsApp.</p>
 
       <address class="contact-direct">
         <a href="mailto:sharon@samp.ninja" class="cd" data-cursor="link">
@@ -82,11 +82,29 @@ import Layout from '../layouts/Layout.astro';
       <div class="field">
         <label for="topic">מעוניינים ב—</label>
         <select id="topic" name="topic">
-          <option>גוגל אדס</option>
-          <option>SEO אורגני</option>
-          <option>בניית אתר / התממשקויות</option>
-          <option>פלאשי / ניהול לקוחות</option>
-          <option>מועדון לקוחות</option>
+          <optgroup label="בנייה">
+            <option>בניית אתר / התממשקויות</option>
+            <option>חנות אונליין (WooCommerce / Shopify)</option>
+            <option>דפי נחיתה</option>
+            <option>מערכת עסקית בהתאמה אישית</option>
+            <option>עוזר AI לחנות</option>
+            <option>מיתוג ועיצוב</option>
+          </optgroup>
+          <optgroup label="פרסום">
+            <option>גוגל אדס</option>
+            <option>Meta Ads וקריאייטיב</option>
+            <option>מדידה ו-Tracking</option>
+            <option>צילום ווידאו</option>
+          </optgroup>
+          <optgroup label="אורגני">
+            <option>SEO אורגני</option>
+            <option>כתיבת תוכן</option>
+            <option>ניהול רשתות חברתיות</option>
+          </optgroup>
+          <optgroup label="שימור">
+            <option>פלאשי / ניהול לקוחות</option>
+            <option>מועדון לקוחות</option>
+          </optgroup>
           <option>חבילה משולבת</option>
         </select>
       </div>
@@ -94,10 +112,16 @@ import Layout from '../layouts/Layout.astro';
         <label for="msg">פרטים נוספים</label>
         <textarea id="msg" name="msg" rows="4" placeholder="ספרו לנו על העסק שלכם..."></textarea>
       </div>
-      <button type="submit" class="btn btn-primary lg full" data-magnetic data-cursor="link">שלחו — נחזור אליכם תוך 24 שעות</button>
+      <button type="submit" class="btn btn-primary lg full" data-magnetic data-cursor="link">שליחה</button>
+      <p class="form-privacy field full">הפרטים ישמשו רק כדי לחזור אליכם בנוגע לפנייה, ויישמרו אצלנו ואצל ספקי השירות שלנו (שליחת מייל ואחסון). אין חובה חוקית למסור אותם, אבל בלי שם וטלפון לא נוכל לחזור אליכם. אפשר לבקש לעיין בפרטים, לתקן או למחוק אותם. הפרטים המלאים ב<a href="/privacy">מדיניות הפרטיות</a>.</p>
       <div class="form-status" id="formStatus" role="status" aria-live="polite"></div>
     </form>
   </div>
 </section>
 
 </Layout>
+
+<style is:global>
+  .form-privacy { font-size: 0.82rem; line-height: 1.6; color: var(--ink-mute); margin-top: 4px; }
+  .form-privacy a { color: var(--gold); text-decoration: underline; }
+</style>

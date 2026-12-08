@@ -12,6 +12,17 @@ export default defineConfig({
     maxDuration: 60,
   }),
   site: 'https://www.samp.ninja',
+  // 301s for case pages that were renamed (anonymized) or removed (not backed
+  // by real work). Keep these forever — the old URLs may be indexed/linked.
+  redirects: {
+    '/work/ruth-coffee': { status: 301, destination: '/work/roastery-operations' },
+    '/work/peteat': { status: 301, destination: '/work/ai-store-assistants' },
+    '/work/fashion-roas': { status: 301, destination: '/work' },
+    '/work/seo-services': { status: 301, destination: '/work' },
+    '/work/plashi-restaurants': { status: 301, destination: '/work' },
+    '/work/b2b-website': { status: 301, destination: '/work' },
+    '/work/retail-empire': { status: 301, destination: '/work' },
+  },
   integrations: [
     sitemap({
       filter: (page) => !page.includes('/portal/') && !page.includes('/proposal/') && !page.includes('/brief/'),

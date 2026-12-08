@@ -17,10 +17,10 @@ interface Props {
 }
 
 const {
-  title = 'NINJA Digital — שיווק שמכה בדיוק במטרה',
-  description = 'סוכנות שיווק דיגיטלי בישראל: גוגל אדס, SEO, בניית אתרים, פלאשי ומועדוני לקוחות. אסטרטגיית ביצועים מלאה למותגים שרוצים לגדול.',
+  title = 'NINJA Digital | שקטים בעבודה. קולניים בתוצאות.',
+  description = 'סוכנות שיווק דיגיטלי עם לקוחות בישראל ובארה״ב: אתרים וחנויות, מערכות עסקיות, Google Ads, Meta, SEO ודיוור ב-Flashy.',
   image = '/og-default.png',
-  imageAlt = 'NINJA Digital — סוכנות שיווק דיגיטלי בישראל',
+  imageAlt = 'NINJA Digital: שקטים בעבודה. קולניים בתוצאות.',
   ogType = 'website',
   noindex = false,
   hideFloatWA = false,
@@ -75,7 +75,10 @@ const imageAbs = image.startsWith('http') ? image : new URL(image, SITE).href;
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;800;900&family=Rubik:wght@400;500;600;700;800;900&family=Noto+Serif+JP:wght@900&display=swap" rel="stylesheet">
 
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 4 L38 26 L60 32 L38 38 L32 60 L26 38 L4 32 L26 26 Z' fill='%23ff2a3c' stroke='%23ffd166' stroke-width='2'/%3E%3Ccircle cx='32' cy='32' r='4' fill='%23000'/%3E%3C/svg%3E">
+<link rel="icon" href="/favicon.ico" sizes="32x32 48x48" />
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+<link rel="manifest" href="/site.webmanifest" />
 
 <slot name="head" />
 

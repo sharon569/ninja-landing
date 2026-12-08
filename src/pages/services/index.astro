@@ -1,27 +1,25 @@
 ---
 import Layout from '../../layouts/Layout.astro';
-import { services } from '../../data/services';
-
-const list = Object.values(services);
+import { pillars, pillarOrder, servicesByPillar, serviceList, entryPaths, services } from '../../data/services';
 ---
 
 <Layout
-  title="השירותים שלנו — גוגל אדס, SEO, אתרים, פלאשי | NINJA Digital"
-  description="מערך שירותים מלא של סוכנות ביצועים: ניהול קמפיינים בגוגל אדס, אופטימיזציה אורגנית (SEO), בניית אתרי איקומרס וB2B, אוטומציות פלאשי, מועדוני לקוחות וכתיבת תוכן."
+  title="השירותים של NINJA Digital: בנייה, פרסום, אורגני ושימור"
+  description="כל מה שעסק צריך כדי לצמוח אונליין, תחת ארבעה תחומים: אתרים, חנויות ומערכות; Google Ads, Meta וקריאייטיב; SEO ותוכן; דיוור ב-Flashy ומועדוני לקוחות."
 >
   <Fragment slot="head">
     <script type="application/ld+json" set:html={JSON.stringify({
       "@context": "https://schema.org",
       "@type": "CollectionPage",
       "name": "השירותים של NINJA Digital",
-      "description": "מערך שירותים מלא של סוכנות ביצועים בישראל.",
+      "description": "בנייה, פרסום, אורגני ושימור: כל השירותים של NINJA Digital.",
       "url": "https://www.samp.ninja/services",
       "inLanguage": "he-IL",
       "isPartOf": { "@id": "https://www.samp.ninja/#website" },
       "about": { "@id": "https://www.samp.ninja/#organization" },
       "mainEntity": {
         "@type": "ItemList",
-        "itemListElement": list.map((svc, i) => ({
+        "itemListElement": serviceList.map((svc, i) => ({
           "@type": "ListItem",
           "position": i + 1,
           "name": svc.title,
@@ -43,34 +41,63 @@ const list = Object.values(services);
 <section class="page-hero">
   <div class="container">
     <span class="eyebrow" data-reveal>השירותים שלנו</span>
-    <h1 data-reveal>חמישה להבים. <em>מטרה אחת — צמיחה.</em></h1>
-    <p data-reveal>כל שירות נחתך לפי המטרות שלך. בלי תבניות, בלי בלה־בלה.</p>
+    <h1 data-reveal>ארבעה תחומים. <em>צוות אחד.</em></h1>
+    <p data-reveal>בנייה, פרסום, אורגני ושימור. אפשר לבחור תחום אחד, ואפשר שהכול ירוץ אצלנו ויעבוד יחד.</p>
   </div>
 </section>
 
-<section class="services" style="padding-top:40px">
+<section class="entry-paths" style="padding-top:20px">
   <div class="container">
-    <div class="services-grid">
-      {list.map((svc, i) => (
-        <a href={`/services/${svc.slug}`} class={`service-card ${i === 0 ? 'featured' : ''}`} data-tilt data-cursor="link">
-          {i === 0 && <div class="featured-tag">חדש · Featured</div>}
-          <div class="svc-icon" style="font-size:34px;display:grid;place-items:center">
-            {svc.cardIcon}
+    <div class="ep-grid">
+      {entryPaths.map((p) => (
+        <div class="ep-card" data-reveal>
+          <h2>{p.title}</h2>
+          <p>{p.desc}</p>
+          <div class="ep-links">
+            {p.services.map((slug) => services[slug] && (
+              <a href={`/services/${slug}`} data-cursor="link">{services[slug].subtitle}</a>
+            ))}
           </div>
-          <h3>{svc.title} <span>· {svc.subtitle}</span></h3>
-          <p>{svc.description}</p>
-          <div style="margin-top:18px;color:var(--gold);font-weight:700;font-size:0.95rem">למידע מלא ←</div>
-          <span class="card-glow"></span>
-        </a>
+          <a href={`/work/${p.caseSlug}`} class="link-arrow" data-cursor="link">לקייס לדוגמה ←</a>
+        </div>
       ))}
     </div>
   </div>
 </section>
 
+{pillarOrder.map((key) => {
+  const pillar = pillars[key];
+  const list = servicesByPillar(key);
+  return (
+    <section class="services pillar-block" id={`pillar-${key}`} style="padding-top:60px">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow" data-reveal>{pillar.en}</span>
+          <h2 data-reveal>{pillar.title}. <em>{pillar.tagline}</em></h2>
+          <p data-reveal>{pillar.description}</p>
+        </div>
+        <div class="services-grid">
+          {list.map((svc) => (
+            <a href={`/services/${svc.slug}`} class="service-card" data-tilt data-cursor="link">
+              <div class="svc-icon" aria-hidden="true" style="font-size:34px;display:grid;place-items:center">
+                {svc.cardIcon}
+              </div>
+              <h3>{svc.title}</h3>
+              <p>{svc.cardDesc}</p>
+              <div style="margin-top:18px;color:var(--gold);font-weight:700;font-size:0.95rem">לפרטים ←</div>
+              <span class="card-glow"></span>
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+})}
+
 <section class="cta-band">
   <div class="container cta-inner">
-    <h2 data-reveal>לא בטוח מה מתאים לך?</h2>
-    <p data-reveal>בפגישת אסטרטגיה (חינם) נמפה את הצרכים ונמליץ לך על המסלול הנכון.</p>
+    <h2 data-reveal>לא בטוחים מה מתאים לכם?</h2>
+    <p data-reveal>בפגישת היכרות נבין איפה העסק נמצא ונמליץ מאיפה כדאי להתחיל.</p>
     <a href="/contact" class="btn btn-primary lg" data-magnetic data-cursor="link">לתיאום פגישה</a>
   </div>
 </section>
@@ -79,6 +106,22 @@ const list = Object.values(services);
 
 <style is:global>
   .services-grid .service-card { display: flex; flex-direction: column; }
-  .services-grid .service-card.featured { padding: 36px; }
-  .services-grid .service-card.featured > .svc-icon { margin-bottom: 24px; }
+  .link-arrow { color: var(--gold); font-weight: 700; transition: 200ms; }
+  .ep-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+  .ep-card {
+    padding: 32px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg, 16px);
+    background: linear-gradient(135deg, rgba(255,42,60,0.06), rgba(15,17,22,0.6));
+    display: flex; flex-direction: column; gap: 14px;
+  }
+  .ep-card h2 { font-family: 'Rubik'; font-weight: 900; font-size: 1.6rem; }
+  .ep-card p { color: var(--ink-dim); line-height: 1.7; }
+  .ep-links { display: flex; flex-wrap: wrap; gap: 8px; }
+  .ep-links a {
+    padding: 6px 12px; border: 1px solid var(--line-2); border-radius: 999px;
+    font-size: 0.88rem; color: var(--ink); transition: 180ms;
+  }
+  .ep-links a:hover { border-color: var(--gold); color: var(--gold); }
+  @media (max-width: 860px) { .ep-grid { grid-template-columns: 1fr; } }
 </style>

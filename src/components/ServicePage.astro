@@ -1,18 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
-
-interface Service {
-  slug: string;
-  title: string;
-  subtitle: string;
-  tagline: string;
-  description: string;
-  features: { title: string; desc: string }[];
-  results: { metric: string; label: string }[];
-  process: { num: string; title: string; desc: string }[];
-  pricing: string;
-  faq: { q: string; a: string }[];
-}
+import { pillars, servicesByPillar, type Service } from '../data/services';
+import { cases } from '../data/cases';
 
 interface Props {
   service: Service;
@@ -23,10 +12,17 @@ const { service, pageTitle } = Astro.props;
 const metaDescription = service.description.length > 155
   ? service.description.slice(0, 152) + '...'
   : service.description;
+
+const pillar = pillars[service.pillar];
+const siblings = servicesByPillar(service.pillar).filter((s) => s.slug !== service.slug);
+const proofItems = service.proof.map((p) => ({
+  ...p,
+  caseStudy: p.caseSlug ? cases[p.caseSlug] : undefined,
+}));
 ---
 
 <Layout
-  title={pageTitle || `${service.title} — ${service.tagline} | NINJA Digital`}
+  title={pageTitle || `${service.title} | NINJA Digital`}
   description={metaDescription}
 >
   <Fragment slot="head">
@@ -37,8 +33,12 @@ const metaDescription = service.description.length > 155
       "description": service.description,
       "url": `https://www.samp.ninja/services/${service.slug}`,
       "provider": { "@id": "https://www.samp.ninja/#organization" },
-      "areaServed": { "@type": "Country", "name": "Israel" },
+      "areaServed": [
+        { "@type": "Country", "name": "Israel" },
+        { "@type": "Country", "name": "United States" }
+      ],
       "serviceType": service.subtitle,
+      "category": pillar.title,
       "inLanguage": "he-IL"
     })} />
     <script type="application/ld+json" set:html={JSON.stringify({
@@ -50,7 +50,7 @@ const metaDescription = service.description.length > 155
         { "@type": "ListItem", "position": 3, "name": service.title, "item": `https://www.samp.ninja/services/${service.slug}` }
       ]
     })} />
-    {service.faq && service.faq.length > 0 && (
+    {service.faq.length > 0 && (
       <script type="application/ld+json" set:html={JSON.stringify({
         "@context": "https://schema.org",
         "@type": "FAQPage",
@@ -66,12 +66,26 @@ const metaDescription = service.description.length > 155
 <section class="page-hero">
   <div class="container">
     <a href="/services" class="post-back" data-cursor="link">← כל השירותים</a>
-    <span class="eyebrow" data-reveal>{service.subtitle}</span>
+    <span class="eyebrow" data-reveal>{pillar.title} · {service.subtitle}</span>
     <h1 data-reveal>{service.title}<br/><em>{service.tagline}</em></h1>
     <p data-reveal>{service.description}</p>
     <div class="hero-actions" style="justify-content:center;margin-top:32px" data-reveal>
-      <a href="/contact" class="btn btn-primary lg" data-magnetic data-cursor="link">קבלו אסטרטגיה חינם</a>
+      <a href="/contact" class="btn btn-primary lg" data-magnetic data-cursor="link">לפגישת היכרות</a>
     </div>
+  </div>
+</section>
+
+<section class="svc-for">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow" data-reveal>למי זה מתאים</span>
+      <h2 data-reveal>זה בשבילכם <em>אם...</em></h2>
+    </div>
+    <ul class="svc-for-list">
+      {service.forWho.map((w) => (
+        <li data-reveal>{w}</li>
+      ))}
+    </ul>
   </div>
 </section>
 
@@ -79,13 +93,13 @@ const metaDescription = service.description.length > 155
   <div class="container">
     <div class="section-head">
       <span class="eyebrow" data-reveal>מה אתם מקבלים</span>
-      <h2 data-reveal>הכל בחבילה. <em>בלי תוספות.</em></h2>
+      <h2 data-reveal>מה נכלל <em>בעבודה.</em></h2>
     </div>
     <div class="why-grid">
       {service.features.map((f, i) => (
         <div class="why-item" data-reveal>
           <div class="why-num">{String(i + 1).padStart(2, '0')}</div>
-          <h4>{f.title}</h4>
+          <h3 class="why-h">{f.title}</h3>
           <p>{f.desc}</p>
         </div>
       ))}
@@ -93,28 +107,38 @@ const metaDescription = service.description.length > 155
   </div>
 </section>
 
-<section class="results">
+{proofItems.length > 0 && (
+<section class="svc-proof">
   <div class="container">
     <div class="section-head">
-      <span class="eyebrow" data-reveal>תוצאות אמת</span>
-      <h2 data-reveal>מה שעשינו ללקוחות. <em>בשטח.</em></h2>
+      <span class="eyebrow" data-reveal>הוכחה מהשטח</span>
+      <h2 data-reveal>עשינו את זה. <em>הנה איפה.</em></h2>
     </div>
-    <div class="stats-grid">
-      {service.results.map((r) => (
-        <div class="stat-card" data-reveal>
-          <div class="stat-num">{r.metric}</div>
-          <div class="stat-label">{r.label}</div>
+    <div class="svc-proof-grid">
+      {proofItems.map((p) => p.caseStudy ? (
+        <a href={`/work/${p.caseStudy.slug}`} class="svc-proof-card" data-cursor="link" data-reveal>
+          <span class="spc-client">{p.caseStudy.client}</span>
+          <span class="spc-num">{p.caseStudy.bigNumber.value}</span>
+          <span class="spc-label">{p.caseStudy.bigNumber.label}</span>
+          <p>{p.text}</p>
+          <span class="spc-link">לקייס המלא ←</span>
+        </a>
+      ) : (
+        <div class="svc-proof-card" data-reveal>
+          <span class="spc-client">מהעבודה שלנו</span>
+          <p>{p.text}</p>
         </div>
       ))}
     </div>
   </div>
 </section>
+)}
 
 <section class="process">
   <div class="container">
     <div class="section-head">
       <span class="eyebrow" data-reveal>איך אנחנו עובדים</span>
-      <h2 data-reveal>תהליך של נינג'ה. <em>מהיר. מדויק.</em></h2>
+      <h2 data-reveal>חמישה שלבים. <em>בלי הפתעות.</em></h2>
     </div>
     <div class="vtimeline">
       <div class="vt-line" aria-hidden="true"><span class="vt-line-fill" id="vtFill"></span></div>
@@ -122,7 +146,7 @@ const metaDescription = service.description.length > 155
         <div class="vt-step" data-reveal>
           <div class="vt-num">{step.num}</div>
           <div class="vt-content">
-            <h4>{step.title}</h4>
+            <h3 class="vt-h">{step.title}</h3>
             <p>{step.desc}</p>
           </div>
         </div>
@@ -135,7 +159,7 @@ const metaDescription = service.description.length > 155
   <div class="container faq-inner">
     <div class="section-head">
       <span class="eyebrow" data-reveal>שאלות נפוצות</span>
-      <h2 data-reveal>השאלות שלקוחות שואלים <em>הכי הרבה.</em></h2>
+      <h2 data-reveal>מה שואלים אותנו <em>לפני שמתחילים.</em></h2>
     </div>
     <div class="faq-list">
       {service.faq.map((item) => (
@@ -148,12 +172,79 @@ const metaDescription = service.description.length > 155
   </div>
 </section>
 
+{siblings.length > 0 && (
+<section class="svc-related">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow" data-reveal>עוד ב{pillar.title}</span>
+      <h2 data-reveal>{pillar.tagline}</h2>
+    </div>
+    <div class="svc-related-grid">
+      {siblings.map((s) => (
+        <a href={`/services/${s.slug}`} class="ms-card" data-cursor="link">
+          <span class="ms-icon" aria-hidden="true">{s.cardIcon}</span>
+          <div><b>{s.title}</b><span>{s.cardDesc}</span></div>
+        </a>
+      ))}
+    </div>
+  </div>
+</section>
+)}
+
 <section class="cta-band">
   <div class="container cta-inner">
-    <h2 data-reveal>מוכנים <em>להתחיל?</em></h2>
-    <p data-reveal>פגישת אסטרטגיה אישית — חינם, ללא התחייבות.</p>
-    <a href="/contact" class="btn btn-primary lg" data-magnetic data-cursor="link">לתיאום פגישה — עכשיו</a>
+    <h2 data-reveal>רוצים לבדוק <em>אם זה מתאים לכם?</em></h2>
+    <p data-reveal>פגישת היכרות בלי התחייבות. נסתכל על המצב שלכם ונגיד בכנות מה כדאי לעשות קודם.</p>
+    <a href="/contact" class="btn btn-primary lg" data-magnetic data-cursor="link">לתיאום פגישה</a>
   </div>
 </section>
 
 </Layout>
+
+<style is:global>
+  .svc-for { padding: 80px 0 20px; }
+  .svc-for-list {
+    list-style: none; padding: 0; margin: 0 auto; max-width: 820px;
+    display: grid; gap: 14px;
+  }
+  .svc-for-list li {
+    position: relative;
+    padding: 18px 54px 18px 22px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg, 16px);
+    background: linear-gradient(135deg, rgba(20,22,28,0.7), rgba(15,17,22,0.5));
+    color: var(--ink);
+    font-size: 1.05rem;
+    line-height: 1.6;
+  }
+  .svc-for-list li::before {
+    content: '';
+    position: absolute; right: 22px; top: 50%;
+    width: 12px; height: 12px;
+    transform: translateY(-50%) rotate(45deg);
+    background: var(--red);
+    box-shadow: 0 0 0 3px rgba(255,42,60,0.18);
+  }
+  .why-item .why-h, .vt-content .vt-h { font-family: 'Rubik'; font-weight: 800; font-size: 1.15rem; margin-bottom: 8px; }
+
+  .svc-proof { padding: 100px 0; }
+  .svc-proof-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; }
+  .svc-proof-card {
+    display: flex; flex-direction: column; gap: 6px;
+    padding: 28px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg, 16px);
+    background: linear-gradient(135deg, rgba(20,22,28,0.8), rgba(15,17,22,0.55));
+    color: var(--ink);
+    transition: var(--t-base, 250ms);
+  }
+  a.svc-proof-card:hover { border-color: var(--red); transform: translateY(-4px); }
+  .spc-client { font-size: 0.85rem; color: var(--gold); font-weight: 700; }
+  .spc-num { font-family: 'Rubik'; font-weight: 900; font-size: 2.4rem; line-height: 1.1; color: var(--ink); direction: ltr; text-align: right; unicode-bidi: plaintext; }
+  .spc-label { color: var(--ink-dim); font-size: 0.95rem; margin-bottom: 8px; }
+  .svc-proof-card p { color: var(--ink-dim); line-height: 1.7; flex: 1; }
+  .spc-link { color: var(--gold); font-weight: 700; margin-top: 10px; }
+
+  .svc-related { padding: 80px 0; }
+  .svc-related-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+</style>
