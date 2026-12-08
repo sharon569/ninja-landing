@@ -1,7 +1,19 @@
 ---
+/**
+ * /work/<slug> — one case file, always in the same order:
+ * challenge → the move → the big number → supporting numbers → what we built → CTA.
+ * Anonymized (industry + place), ratios only. Data: src/data/cases.ts.
+ */
 import Layout from '../../layouts/Layout.astro';
+import Eyebrow from '../../components/ui/Eyebrow.astro';
+import ProofStat from '../../components/ui/ProofStat.astro';
+import PillarGlyph from '../../components/ui/PillarGlyph.astro';
+import CaseCard from '../../components/ui/CaseCard.astro';
+import CTABand from '../../components/ui/CTABand.astro';
+import Section from '../../components/ui/Section.astro';
+import SectionTitle from '../../components/ui/SectionTitle.astro';
 import { caseList, type CaseStudy } from '../../data/cases';
-import { services } from '../../data/services';
+import { services, pillars, type PillarKey } from '../../data/services';
 
 export const prerender = true;
 
@@ -13,11 +25,17 @@ export function getStaticPaths() {
 }
 
 const { caseStudy } = Astro.props as { caseStudy: CaseStudy };
+const base = 'https://www.samp.ninja';
 const linkedServices = caseStudy.services.map((s) => services[s]).filter(Boolean);
+const pillarsUsed = [...new Set(linkedServices.map((s) => s.pillar))] as PillarKey[];
 const metaDescription = caseStudy.summary.length > 155
   ? caseStudy.summary.slice(0, 152) + '...'
   : caseStudy.summary;
-const others = caseList.filter((c) => c.slug !== caseStudy.slug).slice(0, 3);
+
+const index = caseList.findIndex((c) => c.slug === caseStudy.slug);
+const fileNo = String(index + 1).padStart(2, '0');
+// Next cases in order (wrapping), so every file links forward.
+const others = [1, 2].map((k) => caseList[(index + k) % caseList.length]).filter((c) => c.slug !== caseStudy.slug);
 ---
 
 <Layout
@@ -31,14 +49,11 @@ const others = caseList.filter((c) => c.slug !== caseStudy.slug).slice(0, 3);
       "@type": "Article",
       "headline": caseStudy.headline,
       "description": caseStudy.summary,
-      "author": { "@type": "Organization", "name": "NINJA Digital", "url": "https://www.samp.ninja" },
-      "publisher": { "@id": "https://www.samp.ninja/#organization" },
-      "mainEntityOfPage": {
-        "@type": "WebPage",
-        "@id": `https://www.samp.ninja/work/${caseStudy.slug}`
-      },
-      "url": `https://www.samp.ninja/work/${caseStudy.slug}`,
-      "image": "https://www.samp.ninja/og-default.png",
+      "author": { "@type": "Organization", "name": "NINJA Digital", "url": base },
+      "publisher": { "@id": `${base}/#organization` },
+      "mainEntityOfPage": { "@type": "WebPage", "@id": `${base}/work/${caseStudy.slug}` },
+      "url": `${base}/work/${caseStudy.slug}`,
+      "image": `${base}/og-default.png`,
       "articleSection": caseStudy.industry,
       "inLanguage": "he-IL"
     })} />
@@ -46,138 +61,249 @@ const others = caseList.filter((c) => c.slug !== caseStudy.slug).slice(0, 3);
       "@context": "https://schema.org",
       "@type": "BreadcrumbList",
       "itemListElement": [
-        { "@type": "ListItem", "position": 1, "name": "בית", "item": "https://www.samp.ninja/" },
-        { "@type": "ListItem", "position": 2, "name": "עבודות", "item": "https://www.samp.ninja/work" },
-        { "@type": "ListItem", "position": 3, "name": caseStudy.headline }
+        { "@type": "ListItem", "position": 1, "name": "בית", "item": `${base}/` },
+        { "@type": "ListItem", "position": 2, "name": "עבודות", "item": `${base}/work` },
+        { "@type": "ListItem", "position": 3, "name": caseStudy.headline, "item": `${base}/work/${caseStudy.slug}` }
       ]
     })} />
   </Fragment>
 
-<section class="page-hero">
-  <div class="container">
-    <a href="/work" class="post-back" data-cursor="link">← כל העבודות</a>
-    <span class="eyebrow" data-reveal>{caseStudy.industry}</span>
-    <h1 data-reveal>{caseStudy.headline}</h1>
-    <p data-reveal>{caseStudy.summary}</p>
-  </div>
-</section>
-
-<section class="case-numbers">
-  <div class="container">
-    <div class="cn-wrap" data-reveal>
-      <div class="cn-big">
-        <span class="cn-client">{caseStudy.client}</span>
-        <span class="cn-value">{caseStudy.bigNumber.value}</span>
-        <span class="cn-label">{caseStudy.bigNumber.label}</span>
-        <span class="cn-def">{caseStudy.bigNumber.definition}</span>
+  <header class="cf-hero">
+    <div class="container">
+      <a href="/work" class="cf-back">← כל העבודות</a>
+      <div class="cf-hero__tab">
+        <span class="cf-hero__no">תיק {fileNo}</span>
+        <Eyebrow tone="gold">{caseStudy.industry}</Eyebrow>
       </div>
-      {caseStudy.supporting.length > 0 && (
-        <div class="cn-support">
-          {caseStudy.supporting.map((f) => (
-            <div class="cn-item">
-              <span class="cn-item-value">{f.value}</span>
-              <span class="cn-item-label">{f.label}</span>
-              <span class="cn-def">{f.definition}</span>
-            </div>
-          ))}
-        </div>
-      )}
+      <h1 class="cf-hero__title">{caseStudy.headline}</h1>
+      <p class="cf-hero__lead">{caseStudy.summary}</p>
     </div>
-    {caseStudy.note && <p class="cn-note" data-reveal>{caseStudy.note}</p>}
-  </div>
-</section>
+  </header>
 
-<section class="why">
-  <div class="container">
-    <div style="max-width:760px;margin:0 auto">
-      <div data-reveal style="margin-bottom:48px">
-        <span class="eyebrow">האתגר</span>
-        <h2 style="font-size:1.6rem;margin:14px 0">מה היה צריך לפתור</h2>
-        <p style="color:var(--ink-dim);font-size:1.08rem;line-height:1.8">{caseStudy.challenge}</p>
-      </div>
+  <div class="container cf-body">
+    <aside class="cf-meta" aria-label="פרטי התיק">
+      <dl class="cf-meta__list">
+        <div><dt>לקוח</dt><dd>{caseStudy.client}</dd></div>
+        <div><dt>שוק</dt><dd>{caseStudy.market}</dd></div>
+        <div>
+          <dt>תחומים</dt>
+          <dd class="cf-meta__pillars">
+            <PillarGlyph active={pillarsUsed} size={36} label={`תחומים: ${pillarsUsed.map((k) => pillars[k].title).join(', ')}`} />
+            <span>{pillarsUsed.map((k) => pillars[k].title).join(' · ')}</span>
+          </dd>
+        </div>
+      </dl>
+      <a href="/contact" class="btn btn-primary cf-meta__cta" data-cta-location="case-aside">רוצים כזה? דברו איתנו</a>
+    </aside>
 
-      <div data-reveal style="margin-bottom:48px">
-        <span class="eyebrow">מה עשינו</span>
-        <h2 style="font-size:1.6rem;margin:14px 0">צעד אחרי צעד</h2>
-        <ol class="case-steps">
+    <div class="cf-main">
+      <section class="cf-step" aria-labelledby="cf-challenge">
+        <span class="cf-step__no" aria-hidden="true">01</span>
+        <h2 id="cf-challenge" class="cf-step__title">האתגר</h2>
+        <p class="cf-step__text">{caseStudy.challenge}</p>
+      </section>
+
+      <section class="cf-step" aria-labelledby="cf-move">
+        <span class="cf-step__no" aria-hidden="true">02</span>
+        <h2 id="cf-move" class="cf-step__title">המהלך</h2>
+        <ol class="cf-moves">
           {caseStudy.approach.map((step) => <li>{step}</li>)}
         </ol>
-      </div>
-    </div>
+      </section>
 
-    {linkedServices.length > 0 && (
-      <div style="max-width:760px;margin:60px auto 0">
-        <span class="eyebrow" data-reveal>השירותים בקייס הזה</span>
-        <h2 data-reveal style="font-family:'Rubik';font-size:1.4rem;font-weight:800;margin:14px 0 24px">מה עבד כאן</h2>
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px">
-          {linkedServices.map((svc) => (
-            <a href={`/services/${svc.slug}`} class="service-card" style="padding:20px;display:block" data-cursor="link">
-              <div style="font-size:0.85rem;color:var(--gold);margin-bottom:6px">{svc.subtitle}</div>
-              <h3 style="font-family:'Rubik';font-size:1.1rem;font-weight:800">{svc.title} ←</h3>
-            </a>
-          ))}
+      <section class="cf-step cf-step--result" aria-labelledby="cf-result">
+        <span class="cf-step__no" aria-hidden="true">03</span>
+        <h2 id="cf-result" class="cf-step__title">התוצאה</h2>
+        <div class="cf-big">
+          <ProofStat fact={caseStudy.bigNumber} size="lg" align="start" plain />
+          <p class="cf-def">{caseStudy.bigNumber.definition}</p>
         </div>
+        {caseStudy.supporting.length > 0 && (
+          <ul class="cf-support" aria-label="מספרים נוספים">
+            {caseStudy.supporting.map((f) => (
+              <li class="cf-support__item">
+                <ProofStat fact={f} size="sm" align="start" plain />
+                <p class="cf-def">{f.definition}</p>
+              </li>
+            ))}
+          </ul>
+        )}
+        {caseStudy.note && <p class="cf-note">{caseStudy.note}</p>}
+      </section>
+
+      {linkedServices.length > 0 && (
+        <section class="cf-step" aria-labelledby="cf-built">
+          <span class="cf-step__no" aria-hidden="true">04</span>
+          <h2 id="cf-built" class="cf-step__title">מה בנינו כאן</h2>
+          <ul class="cf-built">
+            {linkedServices.map((svc) => (
+              <li>
+                <a href={`/services/${svc.slug}`} class="cf-built__card">
+                  <span class="cf-built__pillar">{pillars[svc.pillar].title}</span>
+                  <b>{svc.title}</b>
+                  <span class="cf-built__desc">{svc.cardDesc}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </div>
+  </div>
+
+  <CTABand
+    location={`case-${caseStudy.slug}`}
+    title="רוצים תוצאה כזו"
+    accent="אצלכם?"
+    text="שיחת היכרות בלי התחייבות. נסתכל על הנתונים שלכם ונגיד מה אפשר לשפר. חוזרים תוך יום עסקים."
+    primary={{ href: '/contact', label: 'לשיחת היכרות' }}
+    secondary={{ href: 'https://wa.me/972545822451', label: 'כתבו לנו ב-WhatsApp' }}
+  />
+
+  {others.length > 0 && (
+    <Section space="sm" labelledby="cf-more">
+      <SectionTitle id="cf-more" eyebrow="התיק הבא" title="עוד עבודות" accent="מהשטח." />
+      <div class="cf-more">
+        {others.map((c) => <CaseCard item={c} headingLevel={3} />)}
       </div>
-    )}
-  </div>
-</section>
-
-<section class="work" style="padding-top:20px">
-  <div class="container">
-    <div class="section-head">
-      <span class="eyebrow" data-reveal>עוד עבודות</span>
-      <h2 data-reveal>עוד מקרים <em>מהשטח.</em></h2>
-    </div>
-    <div class="bento">
-      {others.map((c) => (
-        <a href={`/work/${c.slug}`} class="bento-card" data-tilt data-cursor="link">
-          <div class="bento-tag">{c.industry}</div>
-          <h3 class="bento-h">{c.headline}</h3>
-          <div class="bento-stats">
-            <div><b><bdi dir="ltr">{c.bigNumber.value}</bdi></b><span>{c.bigNumber.label}</span></div>
-          </div>
-          <div class="bento-glow" aria-hidden="true"></div>
-        </a>
-      ))}
-    </div>
-  </div>
-</section>
-
-<section class="cta-band">
-  <div class="container cta-inner">
-    <h2 data-reveal>רוצים <em>תוצאה כזו אצלכם?</em></h2>
-    <p data-reveal>פגישת היכרות בלי התחייבות. נסתכל על הנתונים שלכם ונגיד מה אפשר לשפר.</p>
-    <a href="/contact" class="btn btn-primary lg" data-magnetic data-cursor="link">לתיאום פגישה</a>
-  </div>
-</section>
-
+    </Section>
+  )}
 </Layout>
 
-<style is:global>
-  .case-numbers { padding: 30px 0 70px; }
-  .cn-wrap {
-    display: grid; grid-template-columns: 1.1fr 1fr; gap: 20px;
-    padding: 32px;
+<script is:inline define:vars={{ slug: caseStudy.slug, industry: caseStudy.industry }}>
+  (window.dataLayer = window.dataLayer || []).push({ event: 'view_case', case_slug: slug, industry: industry });
+</script>
+
+<style>
+  /* ---------- header ---------- */
+  .cf-hero {
+    position: relative;
+    z-index: 2;
+    padding: clamp(120px, 16vw, 160px) 0 var(--space-7);
+    border-bottom: 1px solid var(--line);
+  }
+  .cf-back { display: inline-flex; color: var(--ink-dim); font-size: var(--fs-sm); margin-bottom: var(--space-5); transition: color var(--t-fast); }
+  .cf-back:hover { color: var(--gold); }
+  .cf-hero__tab { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
+  .cf-hero__no {
+    font-family: var(--font-mono);
+    font-size: var(--fs-sm);
+    font-weight: 700;
+    color: var(--red);
+    letter-spacing: 0.08em;
+  }
+  .cf-hero__title {
+    max-width: 920px;
+    margin: var(--space-5) 0 var(--space-4);
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 4.6vw, 3.6rem);
+    font-weight: 900;
+    line-height: var(--lh-tight);
+    letter-spacing: var(--tracking-tight);
+    text-wrap: balance;
+  }
+  .cf-hero__lead { max-width: 760px; color: var(--ink-dim); font-size: var(--fs-lead); line-height: var(--lh-relaxed); }
+
+  /* ---------- body: file tab + steps ---------- */
+  .cf-body {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    grid-template-columns: 260px 1fr;
+    gap: clamp(var(--space-6), 5vw, var(--space-9));
+    padding-block: var(--space-8) var(--space-9);
+  }
+  .cf-meta { align-self: start; position: sticky; top: 100px; }
+  .cf-meta__list {
+    display: grid;
+    gap: var(--space-4);
+    padding: var(--space-5);
     border: 1px solid var(--line);
-    border-radius: var(--radius-lg, 16px);
-    background: linear-gradient(135deg, rgba(255,42,60,0.07), rgba(15,17,22,0.6));
+    border-radius: var(--radius);
+    background: var(--surface-card);
   }
-  .cn-big { display: flex; flex-direction: column; gap: 6px; }
-  .cn-client { color: var(--gold); font-weight: 700; font-size: 0.95rem; }
-  .cn-value {
-    font-family: 'Rubik'; font-weight: 900; line-height: 1;
-    font-size: clamp(3rem, 8vw, 5.5rem); color: var(--ink);
-    direction: ltr; unicode-bidi: plaintext; text-align: right;
+  .cf-meta__list dt { font-size: var(--fs-xs); color: var(--ink-mute); font-weight: 700; letter-spacing: 0.06em; margin-bottom: var(--space-1); }
+  .cf-meta__list dd { color: var(--ink); font-weight: 600; line-height: 1.5; }
+  .cf-meta__pillars { display: flex; align-items: center; gap: var(--space-3); }
+  .cf-meta__cta { width: 100%; justify-content: center; margin-top: var(--space-4); }
+
+  .cf-main { display: grid; gap: var(--space-8); min-width: 0; }
+  .cf-step { position: relative; padding-inline-start: var(--space-8); }
+  .cf-step__no {
+    position: absolute;
+    inset-inline-start: 0;
+    top: 0.15em;
+    font-family: var(--font-display);
+    font-size: var(--fs-xl);
+    font-weight: 900;
+    color: transparent;
+    -webkit-text-stroke: 1px var(--red);
   }
-  .cn-label { font-size: 1.2rem; font-weight: 700; color: var(--ink); }
-  .cn-def { color: var(--ink-mute); font-size: 0.88rem; line-height: 1.6; }
-  .cn-support { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 14px; align-content: start; }
-  .cn-item { display: flex; flex-direction: column; gap: 4px; padding: 16px; border: 1px solid var(--line); border-radius: 12px; background: rgba(8,9,12,0.4); }
-  .cn-item-value { font-family: 'Rubik'; font-weight: 900; font-size: 1.8rem; color: var(--ink); direction: ltr; unicode-bidi: plaintext; text-align: right; }
-  .cn-item-label { font-weight: 700; color: var(--ink-dim); font-size: 0.95rem; }
-  .cn-note { margin-top: 16px; color: var(--ink-mute); font-size: 0.92rem; text-align: center; }
-  .case-steps { padding-inline-start: 22px; display: grid; gap: 12px; color: var(--ink-dim); font-size: 1.05rem; line-height: 1.8; }
-  .case-steps li::marker { color: var(--red); font-weight: 800; }
-  .bento-card .bento-h { font-family: 'Rubik'; font-weight: 800; font-size: 1.25rem; line-height: 1.3; margin-bottom: 14px; }
-  @media (max-width: 860px) { .cn-wrap { grid-template-columns: 1fr; } }
+  .cf-step__title { font-family: var(--font-display); font-size: var(--fs-h3); font-weight: 900; margin-bottom: var(--space-4); }
+  .cf-step__text { color: var(--ink-dim); font-size: var(--fs-body-lg); line-height: 1.8; max-width: var(--measure); }
+
+  .cf-moves { display: grid; gap: var(--space-3); padding-inline-start: var(--space-5); color: var(--ink-dim); font-size: var(--fs-body-lg); line-height: 1.8; max-width: var(--measure); }
+  .cf-moves li::marker { color: var(--red); font-weight: 800; }
+
+  /* the result is the moment of the page */
+  .cf-step--result {
+    padding: var(--space-6) var(--space-6) var(--space-6) var(--space-6);
+    padding-inline-start: var(--space-8);
+    border: 1px solid var(--line-red);
+    border-radius: var(--radius-lg);
+    background:
+      radial-gradient(ellipse at top right, rgba(255,42,60,0.14), transparent 60%),
+      var(--surface-card-strong);
+  }
+  .cf-step--result .cf-step__no { inset-inline-start: var(--space-5); top: calc(var(--space-6) + 0.15em); }
+  .cf-big { display: grid; gap: var(--space-3); padding-bottom: var(--space-5); }
+  .cf-def { color: var(--ink-mute); font-size: var(--fs-sm); line-height: var(--lh-body); max-width: 56ch; }
+  .cf-support {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
+    gap: var(--space-4);
+    padding-top: var(--space-5);
+    border-top: 1px solid var(--line);
+  }
+  .cf-support__item { display: grid; gap: var(--space-2); align-content: start; }
+  .cf-note {
+    margin-top: var(--space-5);
+    padding: var(--space-3) var(--space-4);
+    border-inline-start: 2px solid var(--gold);
+    color: var(--ink-dim);
+    font-size: var(--fs-sm);
+    line-height: var(--lh-body);
+  }
+
+  .cf-built { list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: var(--space-3); }
+  .cf-built__card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    height: 100%;
+    padding: var(--space-5);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--surface-card);
+    color: var(--ink);
+    transition: border-color var(--t-base);
+  }
+  .cf-built__card:hover { border-color: var(--gold); }
+  .cf-built__pillar { font-size: var(--fs-xs); font-weight: 700; color: var(--gold); }
+  .cf-built__card b { font-family: var(--font-display); font-weight: 800; }
+  .cf-built__desc { color: var(--ink-dim); font-size: var(--fs-sm); line-height: var(--lh-body); }
+
+  .cf-more { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr)); gap: var(--space-5); }
+
+  /* Long ratio values (e.g. 25.3% to 30.7%) must fit a 390px card. */
+  .cf-more :global(.proof--md .proof__value) { font-size: clamp(1.9rem, 9vw, var(--fs-stat)); overflow-wrap: anywhere; }
+  @media (max-width: 900px) {
+    .cf-body { grid-template-columns: 1fr; padding-block: var(--space-7); }
+    .cf-meta { position: static; }
+    .cf-step { padding-inline-start: 0; }
+    .cf-step__no { position: static; display: block; margin-bottom: var(--space-2); }
+    .cf-step--result { padding: var(--space-5); }
+    .cf-step--result .cf-step__no { position: static; }
+  }
 </style>

@@ -1,7 +1,28 @@
 ---
+/**
+ * <ServicePage> — the template for every /services/<slug> page.
+ *
+ * Order: hero (pillar art + one real proof) → who it is for → what is
+ * included → real cases → how we work → FAQ → more in this pillar → CTA.
+ *
+ * Substance comes only from src/data/services.ts; proof only from real cases
+ * in src/data/cases.ts and numbers from src/data/brand-facts.ts. No invented
+ * "metrics", no inline styles.
+ */
 import Layout from '../layouts/Layout.astro';
-import { pillars, servicesByPillar, type Service } from '../data/services';
+import PillarArt from './PillarArt.astro';
+import Eyebrow from './ui/Eyebrow.astro';
+import Section from './ui/Section.astro';
+import SectionTitle from './ui/SectionTitle.astro';
+import ProofStat from './ui/ProofStat.astro';
+import CaseCard from './ui/CaseCard.astro';
+import PillarGlyph from './ui/PillarGlyph.astro';
+import FAQ from './ui/FAQ.astro';
+import CTABand from './ui/CTABand.astro';
+import Shuriken from './Shuriken.astro';
+import { pillars, pillarOrder, servicesByPillar, type Service, type PillarKey } from '../data/services';
 import { cases } from '../data/cases';
+import { facts, caseMetrics, type Fact } from '../data/brand-facts';
 
 interface Props {
   service: Service;
@@ -15,10 +36,25 @@ const metaDescription = service.description.length > 155
 
 const pillar = pillars[service.pillar];
 const siblings = servicesByPillar(service.pillar).filter((s) => s.slug !== service.slug);
-const proofItems = service.proof.map((p) => ({
-  ...p,
-  caseStudy: p.caseSlug ? cases[p.caseSlug] : undefined,
-}));
+const otherPillars = pillarOrder.filter((k) => k !== service.pillar);
+
+/** One real number per pillar, shown next to the pillar art. */
+const HERO_PROOF: Record<PillarKey, { fact: Fact; caseSlug: string }> = {
+  build: { fact: facts.branchSitesOneDay, caseSlug: 'butcher-chain-10-branches' },
+  ads: { fact: caseMetrics.chimneyLeads, caseSlug: 'chimney-boston-landing' },
+  organic: { fact: caseMetrics.butcherKiryatOno, caseSlug: 'butcher-chain-10-branches' },
+  retention: { fact: caseMetrics.coffeeEmailPurchases, caseSlug: 'coffee-store-growth' },
+};
+const heroProof = HERO_PROOF[service.pillar];
+const heroCase = cases[heroProof.caseSlug];
+
+const proofItems = service.proof
+  .map((p) => ({ ...p, caseStudy: p.caseSlug ? cases[p.caseSlug] : undefined }))
+  .filter((p) => p.caseStudy);
+
+const STEP_WORDS: Record<number, string> = { 3: 'שלושה', 4: 'ארבעה', 5: 'חמישה', 6: 'שישה', 7: 'שבעה' };
+const contactHref = `/contact?service=${service.slug}`;
+const base = 'https://www.samp.ninja';
 ---
 
 <Layout
@@ -31,8 +67,8 @@ const proofItems = service.proof.map((p) => ({
       "@type": "Service",
       "name": service.title,
       "description": service.description,
-      "url": `https://www.samp.ninja/services/${service.slug}`,
-      "provider": { "@id": "https://www.samp.ninja/#organization" },
+      "url": `${base}/services/${service.slug}`,
+      "provider": { "@id": `${base}/#organization` },
       "areaServed": [
         { "@type": "Country", "name": "Israel" },
         { "@type": "Country", "name": "United States" }
@@ -45,206 +81,352 @@ const proofItems = service.proof.map((p) => ({
       "@context": "https://schema.org",
       "@type": "BreadcrumbList",
       "itemListElement": [
-        { "@type": "ListItem", "position": 1, "name": "בית", "item": "https://www.samp.ninja/" },
-        { "@type": "ListItem", "position": 2, "name": "שירותים", "item": "https://www.samp.ninja/services" },
-        { "@type": "ListItem", "position": 3, "name": service.title, "item": `https://www.samp.ninja/services/${service.slug}` }
+        { "@type": "ListItem", "position": 1, "name": "בית", "item": `${base}/` },
+        { "@type": "ListItem", "position": 2, "name": "שירותים", "item": `${base}/services` },
+        { "@type": "ListItem", "position": 3, "name": service.title, "item": `${base}/services/${service.slug}` }
       ]
     })} />
-    {service.faq.length > 0 && (
-      <script type="application/ld+json" set:html={JSON.stringify({
-        "@context": "https://schema.org",
-        "@type": "FAQPage",
-        "mainEntity": service.faq.map(item => ({
-          "@type": "Question",
-          "name": item.q,
-          "acceptedAnswer": { "@type": "Answer", "text": item.a }
-        }))
-      })} />
-    )}
   </Fragment>
 
-<section class="page-hero">
-  <div class="container">
-    <a href="/services" class="post-back" data-cursor="link">← כל השירותים</a>
-    <span class="eyebrow" data-reveal>{pillar.title} · {service.subtitle}</span>
-    <h1 data-reveal>{service.title}<br/><em>{service.tagline}</em></h1>
-    <p data-reveal>{service.description}</p>
-    <div class="hero-actions" style="justify-content:center;margin-top:32px" data-reveal>
-      <a href="/contact" class="btn btn-primary lg" data-magnetic data-cursor="link">לפגישת היכרות</a>
-    </div>
-  </div>
-</section>
+  <section class:list={['svc-hero', `svc-hero--${service.pillar}`]} aria-labelledby="svc-title" data-cta-location="service-hero">
+    <div class="container svc-hero__grid">
+      <div class="svc-hero__copy">
+        <nav class="svc-crumbs" aria-label="פירורי לחם">
+          <a href="/services">שירותים</a>
+          <span aria-hidden="true">/</span>
+          <a href={`/services#pillar-${service.pillar}`}>{pillar.title}</a>
+        </nav>
+        <Eyebrow>{pillar.title} · {service.subtitle}</Eyebrow>
+        <h1 id="svc-title" class="svc-hero__title">{service.title}</h1>
+        <p class="svc-hero__tagline">{service.tagline}</p>
+        <p class="svc-hero__lead">{service.description}</p>
+        <div class="svc-hero__actions">
+          <a href={contactHref} class="btn btn-primary lg" data-magnetic>לשיחת היכרות</a>
+          <a href="https://wa.me/972545822451" class="btn btn-ghost lg">WhatsApp</a>
+        </div>
+      </div>
 
-<section class="svc-for">
-  <div class="container">
-    <div class="section-head">
-      <span class="eyebrow" data-reveal>למי זה מתאים</span>
-      <h2 data-reveal>זה בשבילכם <em>אם...</em></h2>
+      <div class="svc-hero__visual">
+        <PillarArt pillar={service.pillar} />
+        <a class="svc-hero__proof" href={`/work/${heroCase.slug}`}>
+          <ProofStat fact={heroProof.fact} size="sm" align="start" plain />
+          <span class="svc-hero__proof-meta">
+            {heroCase.client} · <span class="svc-hero__proof-link">לתיק העבודה ←</span>
+          </span>
+        </a>
+      </div>
     </div>
-    <ul class="svc-for-list">
+  </section>
+
+  <Section space="sm" width="narrow" labelledby="svc-for">
+    <SectionTitle id="svc-for" eyebrow="למי זה מתאים" title="זה בשבילכם" accent="אם..." />
+    <ul class="svc-for">
       {service.forWho.map((w) => (
-        <li data-reveal>{w}</li>
+        <li><Shuriken variant="bullet" /><span>{w}</span></li>
       ))}
     </ul>
-  </div>
-</section>
+  </Section>
 
-<section class="why">
-  <div class="container">
-    <div class="section-head">
-      <span class="eyebrow" data-reveal>מה אתם מקבלים</span>
-      <h2 data-reveal>מה נכלל <em>בעבודה.</em></h2>
-    </div>
-    <div class="why-grid">
+  <Section tone="raised" labelledby="svc-features">
+    <SectionTitle id="svc-features" eyebrow="מה אתם מקבלים" title="מה נכלל" accent="בעבודה." />
+    <ol class="svc-features">
       {service.features.map((f, i) => (
-        <div class="why-item" data-reveal>
-          <div class="why-num">{String(i + 1).padStart(2, '0')}</div>
-          <h3 class="why-h">{f.title}</h3>
+        <li class="svc-feature">
+          <span class="svc-feature__num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+          <h3 class="svc-feature__title">{f.title}</h3>
           <p>{f.desc}</p>
-        </div>
+        </li>
       ))}
-    </div>
-  </div>
-</section>
+    </ol>
+  </Section>
 
-{proofItems.length > 0 && (
-<section class="svc-proof">
-  <div class="container">
-    <div class="section-head">
-      <span class="eyebrow" data-reveal>הוכחה מהשטח</span>
-      <h2 data-reveal>עשינו את זה. <em>הנה איפה.</em></h2>
-    </div>
-    <div class="svc-proof-grid">
-      {proofItems.map((p) => p.caseStudy ? (
-        <a href={`/work/${p.caseStudy.slug}`} class="svc-proof-card" data-cursor="link" data-reveal>
-          <span class="spc-client">{p.caseStudy.client}</span>
-          <span class="spc-num">{p.caseStudy.bigNumber.value}</span>
-          <span class="spc-label">{p.caseStudy.bigNumber.label}</span>
-          <p>{p.text}</p>
-          <span class="spc-link">לקייס המלא ←</span>
-        </a>
-      ) : (
-        <div class="svc-proof-card" data-reveal>
-          <span class="spc-client">מהעבודה שלנו</span>
-          <p>{p.text}</p>
-        </div>
-      ))}
-    </div>
-  </div>
-</section>
-)}
-
-<section class="process">
-  <div class="container">
-    <div class="section-head">
-      <span class="eyebrow" data-reveal>איך אנחנו עובדים</span>
-      <h2 data-reveal>חמישה שלבים. <em>בלי הפתעות.</em></h2>
-    </div>
-    <div class="vtimeline">
-      <div class="vt-line" aria-hidden="true"><span class="vt-line-fill" id="vtFill"></span></div>
-      {service.process.map((step) => (
-        <div class="vt-step" data-reveal>
-          <div class="vt-num">{step.num}</div>
-          <div class="vt-content">
-            <h3 class="vt-h">{step.title}</h3>
-            <p>{step.desc}</p>
+  {proofItems.length > 0 && (
+    <Section labelledby="svc-proof" data-cta-location="service-proof">
+      <SectionTitle
+        id="svc-proof"
+        eyebrow="הוכחה מהשטח"
+        eyebrowTone="gold"
+        title="עשינו את זה."
+        accent="הנה איפה."
+        lead="לקוחות אמיתיים, בלי שמות ובלי סכומים. רק יחסים, אחוזים ומספרים שאפשר לבדוק."
+      />
+      <div class="svc-proof">
+        {proofItems.map((p) => (
+          <div class="svc-proof__item">
+            <p class="svc-proof__why">{p.text}</p>
+            <CaseCard item={p.caseStudy!} />
           </div>
-        </div>
+        ))}
+      </div>
+    </Section>
+  )}
+
+  <Section tone="raised" labelledby="svc-process">
+    <SectionTitle id="svc-process" eyebrow="איך אנחנו עובדים" title={`${STEP_WORDS[service.process.length] ?? 'כמה'} שלבים.`} accent="בלי הפתעות." />
+    <ol class="svc-steps">
+      {service.process.map((step) => (
+        <li class="svc-step">
+          <span class="svc-step__num" aria-hidden="true">{step.num}</span>
+          <h3 class="svc-step__title">{step.title}</h3>
+          <p>{step.desc}</p>
+        </li>
       ))}
-    </div>
-  </div>
-</section>
+    </ol>
+  </Section>
 
-<section class="faq">
-  <div class="container faq-inner">
-    <div class="section-head">
-      <span class="eyebrow" data-reveal>שאלות נפוצות</span>
-      <h2 data-reveal>מה שואלים אותנו <em>לפני שמתחילים.</em></h2>
-    </div>
-    <div class="faq-list">
-      {service.faq.map((item) => (
-        <details class="faq-item" data-reveal>
-          <summary>{item.q}</summary>
-          <div class="faq-body"><p>{item.a}</p></div>
-        </details>
+  {service.faq.length > 0 && (
+    <Section labelledby="svc-faq">
+      <SectionTitle id="svc-faq" eyebrow="שאלות נפוצות" title="מה שואלים אותנו" accent="לפני שמתחילים." />
+      <FAQ items={service.faq} schema />
+    </Section>
+  )}
+
+  <Section space="sm" labelledby="svc-more">
+    <SectionTitle id="svc-more" eyebrow={`עוד ב${pillar.title}`} title={pillar.tagline} />
+    {siblings.length > 0 && (
+      <ul class="svc-more">
+        {siblings.map((s) => (
+          <li>
+            <a href={`/services/${s.slug}`} class="svc-more__card">
+              <b>{s.title}</b>
+              <span>{s.cardDesc}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    )}
+    <ul class="svc-pillars" aria-label="שאר התחומים">
+      {otherPillars.map((k) => (
+        <li>
+          <a href={`/services#pillar-${k}`} class="svc-pillars__link">
+            <PillarGlyph active={[k]} size={28} />
+            <span>{pillars[k].title}</span>
+          </a>
+        </li>
       ))}
-    </div>
-  </div>
-</section>
+    </ul>
+  </Section>
 
-{siblings.length > 0 && (
-<section class="svc-related">
-  <div class="container">
-    <div class="section-head">
-      <span class="eyebrow" data-reveal>עוד ב{pillar.title}</span>
-      <h2 data-reveal>{pillar.tagline}</h2>
-    </div>
-    <div class="svc-related-grid">
-      {siblings.map((s) => (
-        <a href={`/services/${s.slug}`} class="ms-card" data-cursor="link">
-          <span class="ms-icon" aria-hidden="true">{s.cardIcon}</span>
-          <div><b>{s.title}</b><span>{s.cardDesc}</span></div>
-        </a>
-      ))}
-    </div>
-  </div>
-</section>
-)}
-
-<section class="cta-band">
-  <div class="container cta-inner">
-    <h2 data-reveal>רוצים לבדוק <em>אם זה מתאים לכם?</em></h2>
-    <p data-reveal>פגישת היכרות בלי התחייבות. נסתכל על המצב שלכם ונגיד בכנות מה כדאי לעשות קודם.</p>
-    <a href="/contact" class="btn btn-primary lg" data-magnetic data-cursor="link">לתיאום פגישה</a>
-  </div>
-</section>
-
+  <CTABand
+    location={`service-${service.slug}`}
+    title="רוצים לבדוק"
+    accent="אם זה מתאים לכם?"
+    text="שיחת היכרות קצרה, בלי התחייבות. נסתכל על המצב שלכם ונגיד בכנות מה כדאי לעשות קודם."
+    primary={{ href: contactHref, label: 'לשיחת היכרות' }}
+    secondary={{ href: 'https://wa.me/972545822451', label: 'כתבו לנו ב-WhatsApp' }}
+  />
 </Layout>
 
-<style is:global>
-  .svc-for { padding: 80px 0 20px; }
-  .svc-for-list {
-    list-style: none; padding: 0; margin: 0 auto; max-width: 820px;
-    display: grid; gap: 14px;
-  }
-  .svc-for-list li {
+<script is:inline define:vars={{ slug: service.slug, pillarKey: service.pillar }}>
+  (window.dataLayer = window.dataLayer || []).push({ event: 'view_service', service_slug: slug, service_pillar: pillarKey });
+</script>
+
+<style>
+  /* ---------- hero ---------- */
+  .svc-hero {
     position: relative;
-    padding: 18px 54px 18px 22px;
-    border: 1px solid var(--line);
-    border-radius: var(--radius-lg, 16px);
-    background: linear-gradient(135deg, rgba(20,22,28,0.7), rgba(15,17,22,0.5));
-    color: var(--ink);
-    font-size: 1.05rem;
-    line-height: 1.6;
+    z-index: 2;
+    padding: clamp(120px, 16vw, 170px) 0 clamp(var(--space-8), 6vw, var(--space-9));
+    overflow: hidden;
   }
-  .svc-for-list li::before {
+  .svc-hero::after {
     content: '';
-    position: absolute; right: 22px; top: 50%;
-    width: 12px; height: 12px;
-    transform: translateY(-50%) rotate(45deg);
-    background: var(--red);
-    box-shadow: 0 0 0 3px rgba(255,42,60,0.18);
+    position: absolute;
+    inset: auto 0 0;
+    height: 1px;
+    background: linear-gradient(to left, transparent, var(--line-red), transparent);
   }
-  .why-item .why-h, .vt-content .vt-h { font-family: 'Rubik'; font-weight: 800; font-size: 1.15rem; margin-bottom: 8px; }
+  .svc-hero__grid {
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    gap: clamp(var(--space-7), 5vw, var(--space-9));
+    align-items: center;
+  }
+  .svc-crumbs {
+    display: flex;
+    gap: var(--space-2);
+    margin-bottom: var(--space-4);
+    color: var(--ink-mute);
+    font-size: var(--fs-sm);
+  }
+  .svc-crumbs a { color: var(--ink-dim); transition: color var(--t-fast); }
+  .svc-crumbs a:hover { color: var(--gold); }
+  .svc-hero__title {
+    margin: var(--space-4) 0 var(--space-3);
+    font-family: var(--font-display);
+    font-size: var(--fs-h1);
+    font-weight: 900;
+    line-height: var(--lh-tight);
+    letter-spacing: var(--tracking-tight);
+    text-wrap: balance;
+  }
+  .svc-hero__tagline {
+    font-family: var(--font-display);
+    font-size: var(--fs-xl);
+    font-weight: 800;
+    line-height: 1.3;
+    background: var(--grad-blade);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    margin-bottom: var(--space-4);
+  }
+  .svc-hero__lead { color: var(--ink-dim); font-size: var(--fs-lead); line-height: var(--lh-relaxed); max-width: 60ch; }
+  .svc-hero__actions { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-6); }
 
-  .svc-proof { padding: 100px 0; }
-  .svc-proof-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; }
-  .svc-proof-card {
-    display: flex; flex-direction: column; gap: 6px;
-    padding: 28px;
+  .svc-hero__visual { display: flex; flex-direction: column; gap: var(--space-4); }
+  .svc-hero__proof {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding: var(--space-4) var(--space-5);
     border: 1px solid var(--line);
-    border-radius: var(--radius-lg, 16px);
-    background: linear-gradient(135deg, rgba(20,22,28,0.8), rgba(15,17,22,0.55));
+    border-radius: var(--radius);
+    background: var(--surface-glass);
     color: var(--ink);
-    transition: var(--t-base, 250ms);
+    transition: border-color var(--t-base);
   }
-  a.svc-proof-card:hover { border-color: var(--red); transform: translateY(-4px); }
-  .spc-client { font-size: 0.85rem; color: var(--gold); font-weight: 700; }
-  .spc-num { font-family: 'Rubik'; font-weight: 900; font-size: 2.4rem; line-height: 1.1; color: var(--ink); direction: ltr; text-align: right; unicode-bidi: plaintext; }
-  .spc-label { color: var(--ink-dim); font-size: 0.95rem; margin-bottom: 8px; }
-  .svc-proof-card p { color: var(--ink-dim); line-height: 1.7; flex: 1; }
-  .spc-link { color: var(--gold); font-weight: 700; margin-top: 10px; }
+  .svc-hero__proof:hover { border-color: var(--gold); }
+  .svc-hero__proof-meta { color: var(--ink-mute); font-size: var(--fs-sm); }
+  .svc-hero__proof-link { color: var(--gold); font-weight: 700; }
 
-  .svc-related { padding: 80px 0; }
-  .svc-related-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+  /* ---------- who it is for ---------- */
+  .svc-for { list-style: none; display: grid; gap: var(--space-3); }
+  .svc-for li {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-3);
+    padding: var(--space-4) var(--space-5);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--surface-card);
+    font-size: var(--fs-body-lg);
+    line-height: var(--lh-body);
+  }
+
+  /* ---------- features ---------- */
+  .svc-features {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--space-5);
+  }
+  .svc-feature {
+    padding: var(--space-6);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    background: var(--surface-card);
+  }
+  .svc-feature__num {
+    display: block;
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-size: var(--fs-xl);
+    color: var(--red);
+    margin-bottom: var(--space-3);
+  }
+  .svc-feature__title { font-family: var(--font-display); font-weight: 800; font-size: var(--fs-lg); margin-bottom: var(--space-2); }
+  .svc-feature p { color: var(--ink-dim); line-height: var(--lh-relaxed); }
+
+  /* ---------- proof ---------- */
+  .svc-proof {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
+    gap: var(--space-5);
+  }
+  .svc-proof__item { display: flex; flex-direction: column; gap: var(--space-3); }
+  .svc-proof__item > :global(.case-card) { flex: 1; }
+  .svc-proof__why {
+    padding-inline-start: var(--space-4);
+    border-inline-start: 2px solid var(--gold);
+    color: var(--ink-dim);
+    font-size: var(--fs-body-sm);
+    line-height: var(--lh-body);
+  }
+
+  /* ---------- process ---------- */
+  .svc-steps {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+    gap: var(--space-4);
+    counter-reset: none;
+  }
+  .svc-step {
+    position: relative;
+    padding: var(--space-5);
+    border-top: 2px solid var(--line-2);
+  }
+  .svc-step::before {
+    content: '';
+    position: absolute;
+    top: -2px;
+    inset-inline-start: 0;
+    width: 40%;
+    height: 2px;
+    background: var(--grad-blade);
+  }
+  .svc-step__num { font-family: var(--font-display); font-weight: 900; font-size: var(--fs-sm); color: var(--gold); letter-spacing: 0.1em; }
+  .svc-step__title { font-family: var(--font-display); font-weight: 800; font-size: var(--fs-lg); margin: var(--space-2) 0; }
+  .svc-step p { color: var(--ink-dim); font-size: var(--fs-body-sm); line-height: var(--lh-relaxed); }
+
+  /* ---------- more ---------- */
+  .svc-more {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+    gap: var(--space-3);
+  }
+  .svc-more__card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    height: 100%;
+    padding: var(--space-5);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--surface-card);
+    color: var(--ink);
+    transition: border-color var(--t-base), transform var(--t-base);
+  }
+  .svc-more__card:hover { border-color: var(--line-red); transform: translateY(-3px); }
+  .svc-more__card b { font-family: var(--font-display); font-weight: 800; }
+  .svc-more__card span { color: var(--ink-dim); font-size: var(--fs-sm); line-height: var(--lh-body); }
+  .svc-pillars {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-3);
+    margin-top: var(--space-7);
+  }
+  .svc-pillars__link {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 44px;
+    padding: var(--space-2) var(--space-4);
+    border: 1px solid var(--line-2);
+    border-radius: var(--radius-pill);
+    color: var(--ink);
+    font-weight: 700;
+    transition: border-color var(--t-fast), color var(--t-fast);
+  }
+  .svc-pillars__link:hover { border-color: var(--gold); color: var(--gold); }
+
+  /* Long ratio values (e.g. 25.3% to 30.7%) must fit a 390px card. */
+  .svc-proof :global(.proof--md .proof__value) { font-size: clamp(1.9rem, 9vw, var(--fs-stat)); overflow-wrap: anywhere; }
+  @media (max-width: 900px) {
+    .svc-hero__grid { grid-template-columns: 1fr; }
+    .svc-hero__visual { order: 2; }
+    .svc-features { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 600px) {
+    .svc-hero__actions :global(.btn) { flex: 1 1 100%; justify-content: center; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .svc-more__card:hover { transform: none; }
+  }
 </style>

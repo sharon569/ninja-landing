@@ -1,26 +1,54 @@
 ---
 export const prerender = true;
 import Layout from '../layouts/Layout.astro';
+import Eyebrow from '../components/ui/Eyebrow.astro';
+
+/** Topic options. Labels are sent as `topic` to /api/lead (keep them in sync
+ *  with SERVICE_BLURBS there); `slug` lets /contact?service=<slug> preselect. */
+const topicGroups = [
+  { label: 'בנייה', options: [
+    { slug: 'web-build', label: 'בניית אתר / התממשקויות' },
+    { slug: 'ecommerce', label: 'חנות אונליין (WooCommerce / Shopify)' },
+    { slug: 'landing-pages', label: 'דפי נחיתה' },
+    { slug: 'business-systems', label: 'מערכת עסקית בהתאמה אישית' },
+    { slug: 'ai-assistants', label: 'עוזר AI לחנות' },
+    { slug: 'design-studio', label: 'מיתוג ועיצוב' },
+  ] },
+  { label: 'פרסום', options: [
+    { slug: 'google-ads', label: 'גוגל אדס' },
+    { slug: 'meta-ads', label: 'Meta Ads וקריאייטיב' },
+    { slug: 'tracking', label: 'מדידה ו-Tracking' },
+    { slug: 'photography', label: 'צילום ווידאו' },
+  ] },
+  { label: 'אורגני', options: [
+    { slug: 'seo', label: 'SEO אורגני' },
+    { slug: 'content-writing', label: 'כתיבת תוכן' },
+    { slug: 'social-media', label: 'ניהול רשתות חברתיות' },
+  ] },
+  { label: 'שימור', options: [
+    { slug: 'plashi', label: 'פלאשי / ניהול לקוחות' },
+    { slug: 'loyalty', label: 'מועדון לקוחות' },
+  ] },
+];
 ---
 
 <Layout
   title="צרו קשר | NINJA Digital"
-  description="רוצים לדבר על אתר, חנות, Google Ads, Meta, SEO או Flashy? פגישת היכרות בלי התחייבות. WhatsApp 054-582-2451 · sharon@samp.ninja"
+  description="רוצים לדבר על אתר, חנות, Google Ads, Meta, SEO או Flashy? שיחת היכרות בלי התחייבות. חוזרים תוך יום עסקים. WhatsApp 054-582-2451"
   hideFloatWA={true}
+  eagerTags={true}
 >
   <Fragment slot="head">
     <script type="application/ld+json" set:html={JSON.stringify({
       "@context": "https://schema.org",
       "@type": "ContactPage",
       "name": "צרו קשר עם NINJA Digital",
-      "description": "פגישת היכרות בלי התחייבות. WhatsApp, מייל וטלפון.",
+      "description": "שיחת היכרות בלי התחייבות. WhatsApp, טלפון וטופס קצר.",
       "url": "https://www.samp.ninja/contact",
       "inLanguage": "he-IL",
       "isPartOf": { "@id": "https://www.samp.ninja/#website" },
       "about": { "@id": "https://www.samp.ninja/#organization" },
-      "mainEntity": {
-        "@id": "https://www.samp.ninja/#organization"
-      }
+      "mainEntity": { "@id": "https://www.samp.ninja/#organization" }
     })} />
     <script type="application/ld+json" set:html={JSON.stringify({
       "@context": "https://schema.org",
@@ -32,103 +60,189 @@ import Layout from '../layouts/Layout.astro';
     })} />
   </Fragment>
 
-<section class="page-hero">
-  <div class="container">
-    <span class="eyebrow" data-reveal>צרו קשר</span>
-    <h1 data-reveal>נתחיל. <em>בשקט.</em></h1>
-    <p data-reveal>השאירו פרטים ונחזור אליכם בתוך יום עבודה.</p>
-  </div>
-</section>
+  <section class="ct" aria-labelledby="ct-title">
+    <div class="container ct__grid">
+      <div class="ct__intro">
+        <Eyebrow>צרו קשר</Eyebrow>
+        <h1 id="ct-title" class="ct__title">נתחיל. <em>בשקט.</em></h1>
+        <p class="ct__lead">ספרו לנו בכמה מילים מה העסק צריך. חוזרים תוך יום עסקים, ובשיחה הראשונה כבר נגיד מה כדאי לעשות קודם.</p>
+      </div>
 
-<section class="contact" style="padding-top:40px">
-  <div class="container contact-inner">
-    <div class="contact-text">
-      <span class="eyebrow" data-reveal>דרכי התקשרות</span>
-      <h2 data-reveal>שלוש דרכים <em>להגיע אלינו.</em></h2>
-      <p data-reveal>מענה בשעות העבודה. הכי מהיר: WhatsApp.</p>
+      <div class="ct__aside">
+        <ul class="ct__channels" data-cta-location="contact-direct" aria-label="דרכים נוספות ליצור קשר">
+          <li>
+            <a href="https://wa.me/972545822451" class="ct-ch ct-ch--wa">
+              <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.95.5 3.84 1.46 5.51L2 22l4.74-1.55a9.9 9.9 0 005.3 1.45h.01c5.46 0 9.9-4.45 9.9-9.91 0-2.65-1.03-5.13-2.9-7-1.86-1.87-4.34-2.9-7-2.9z"/></svg>
+              <span><span class="ct-ch__l">הכי מהיר: WhatsApp</span><strong dir="ltr">054-582-2451</strong></span>
+            </a>
+          </li>
+          <li>
+            <a href="tel:+972545822451" class="ct-ch">
+              <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path fill="currentColor" d="M6.6 10.8a15.1 15.1 0 006.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.2.4 2.4.6 3.7.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 013 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.7.1.3 0 .7-.2 1l-2.3 2.1z"/></svg>
+              <span><span class="ct-ch__l">חייגו</span><strong dir="ltr">054-582-2451</strong></span>
+            </a>
+          </li>
+          <li>
+            <a href="mailto:sharon@samp.ninja" class="ct-ch">
+              <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path fill="currentColor" d="M20 4H4a2 2 0 00-2 2v12a2 2 0 002 2h16a2 2 0 002-2V6a2 2 0 00-2-2zm0 4l-8 5-8-5V6l8 5 8-5z"/></svg>
+              <span><span class="ct-ch__l">מייל</span><strong dir="ltr">sharon@samp.ninja</strong></span>
+            </a>
+          </li>
+        </ul>
 
-      <address class="contact-direct" data-cta-location="contact-direct">
-        <a href="mailto:sharon@samp.ninja" class="cd" data-cursor="link">
-          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path fill="currentColor" d="M20 4H4a2 2 0 00-2 2v12a2 2 0 002 2h16a2 2 0 002-2V6a2 2 0 00-2-2zm0 4l-8 5-8-5V6l8 5 8-5z"/></svg>
-          <div><span class="cd-l">מייל</span><strong>sharon@samp.ninja</strong></div>
-        </a>
-        <a href="tel:+972545822451" class="cd" data-cursor="link">
-          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path fill="currentColor" d="M6.6 10.8a15.1 15.1 0 006.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.2.4 2.4.6 3.7.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 013 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.7.1.3 0 .7-.2 1l-2.3 2.1z"/></svg>
-          <div><span class="cd-l">חייגו</span><strong>054-582-2451</strong></div>
-        </a>
-        <a href="https://wa.me/972545822451" class="cd" data-cursor="link">
-          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.95.5 3.84 1.46 5.51L2 22l4.74-1.55a9.9 9.9 0 005.3 1.45h.01c5.46 0 9.9-4.45 9.9-9.91 0-2.65-1.03-5.13-2.9-7-1.86-1.87-4.34-2.9-7-2.9z"/></svg>
-          <div><span class="cd-l">WhatsApp</span><strong>054-582-2451</strong></div>
-        </a>
-      </address>
+        <ol class="ct__next" aria-label="מה קורה אחרי שפונים">
+          <li><b>חוזרים תוך יום עסקים</b> בטלפון או ב-WhatsApp, לפי מה שנוח לכם.</li>
+          <li><b>שיחת היכרות קצרה</b> על העסק, היעדים ומה כבר נוסה.</li>
+          <li><b>המלצה כתובה</b>: מה כדאי לעשות קודם, ומה אפשר לדחות.</li>
+        </ol>
+      </div>
+
+      <form class="contact-form ct__form" id="leadForm" novalidate aria-labelledby="lead-form-title" action="/api/lead" method="POST">
+        <h2 id="lead-form-title" class="ct__form-title">השאירו פרטים</h2>
+        <div class="hp-field" aria-hidden="true">
+          <label for="website">אתר (לא למלא)</label>
+          <input type="text" id="website" name="_honey" tabindex="-1" autocomplete="off" />
+        </div>
+
+        <div class="field">
+          <label for="name">שם<span class="req" aria-hidden="true">*</span></label>
+          <input type="text" id="name" name="name" required aria-required="true" maxlength="80" autocomplete="name" />
+        </div>
+        <div class="field">
+          <label for="phone">טלפון<span class="req" aria-hidden="true">*</span></label>
+          <input type="tel" id="phone" name="phone" required aria-required="true" maxlength="20" inputmode="tel" autocomplete="tel" placeholder="050-0000000" dir="ltr" />
+        </div>
+        <div class="field full">
+          <label for="topic">במה נוכל לעזור?</label>
+          <select id="topic" name="topic">
+            <option value="">עוד לא בטוחים, נדבר</option>
+            {topicGroups.map((g) => (
+              <optgroup label={g.label}>
+                {g.options.map((o) => <option data-slug={o.slug}>{o.label}</option>)}
+              </optgroup>
+            ))}
+            <option data-slug="bundle">חבילה משולבת</option>
+          </select>
+        </div>
+        <div class="field full">
+          <label for="msg">משהו שכדאי שנדע? <span class="ct__opt">(לא חובה)</span></label>
+          <textarea id="msg" name="msg" rows="3" maxlength="2000" placeholder="לדוגמה: חנות WooCommerce, רוצים יותר מכירות מגוגל"></textarea>
+        </div>
+        <p class="form-required-note field full"><span class="req" aria-hidden="true">*</span> שדות חובה</p>
+        <button type="submit" class="btn btn-primary lg full" data-magnetic>שליחה</button>
+        <p class="ct__privacy field full">
+          הפרטים ישמשו רק כדי לחזור אליכם בנוגע לפנייה, ויישמרו אצלנו ואצל ספקי השירות שלנו (שליחת מייל ואחסון).
+          אין חובה חוקית למסור אותם, אבל בלי שם וטלפון לא נוכל לחזור אליכם. אפשר לבקש לעיין בפרטים, לתקן או למחוק אותם.
+          הפרטים המלאים ב<a href="/privacy">מדיניות הפרטיות</a>.
+        </p>
+        <div class="form-status" id="formStatus" role="status" aria-live="polite"></div>
+      </form>
     </div>
-
-    <form class="contact-form" id="leadForm" novalidate aria-labelledby="lead-form-title"
-          action="/api/lead" method="POST" data-reveal>
-      <h2 id="lead-form-title" class="visually-hidden">טופס יצירת קשר</h2>
-      <div class="hp-field" aria-hidden="true">
-        <label for="website">אתר (לא למלא)</label>
-        <input type="text" id="website" name="_honey" tabindex="-1" autocomplete="off" />
-      </div>
-
-      <div class="field">
-        <label for="name">שם מלא<span class="req" aria-hidden="true">*</span></label>
-        <input type="text" id="name" name="name" required aria-required="true" maxlength="80" autocomplete="name" placeholder="הקלידו שם מלא" />
-      </div>
-      <div class="field">
-        <label for="phone">טלפון<span class="req" aria-hidden="true">*</span></label>
-        <input type="tel" id="phone" name="phone" required aria-required="true" maxlength="20" inputmode="tel" autocomplete="tel" placeholder="050-0000000" dir="ltr" />
-      </div>
-      <div class="field">
-        <label for="email">דוא״ל</label>
-        <input type="email" id="email" name="email" maxlength="254" autocomplete="email" placeholder="name@business.co.il" dir="ltr" />
-      </div>
-      <div class="field">
-        <label for="topic">מעוניינים ב—</label>
-        <select id="topic" name="topic">
-          <optgroup label="בנייה">
-            <option>בניית אתר / התממשקויות</option>
-            <option>חנות אונליין (WooCommerce / Shopify)</option>
-            <option>דפי נחיתה</option>
-            <option>מערכת עסקית בהתאמה אישית</option>
-            <option>עוזר AI לחנות</option>
-            <option>מיתוג ועיצוב</option>
-          </optgroup>
-          <optgroup label="פרסום">
-            <option>גוגל אדס</option>
-            <option>Meta Ads וקריאייטיב</option>
-            <option>מדידה ו-Tracking</option>
-            <option>צילום ווידאו</option>
-          </optgroup>
-          <optgroup label="אורגני">
-            <option>SEO אורגני</option>
-            <option>כתיבת תוכן</option>
-            <option>ניהול רשתות חברתיות</option>
-          </optgroup>
-          <optgroup label="שימור">
-            <option>פלאשי / ניהול לקוחות</option>
-            <option>מועדון לקוחות</option>
-          </optgroup>
-          <option>חבילה משולבת</option>
-        </select>
-      </div>
-      <div class="field full">
-        <label for="msg">פרטים נוספים</label>
-        <textarea id="msg" name="msg" rows="4" maxlength="2000" placeholder="ספרו לנו על העסק שלכם..."></textarea>
-      </div>
-      <p class="form-required-note field full"><span class="req" aria-hidden="true">*</span> שדות חובה</p>
-      <button type="submit" class="btn btn-primary lg full" data-magnetic data-cursor="link">שליחה</button>
-      <p class="form-privacy field full">הפרטים ישמשו רק כדי לחזור אליכם בנוגע לפנייה, ויישמרו אצלנו ואצל ספקי השירות שלנו (שליחת מייל ואחסון). אין חובה חוקית למסור אותם, אבל בלי שם וטלפון לא נוכל לחזור אליכם. אפשר לבקש לעיין בפרטים, לתקן או למחוק אותם. הפרטים המלאים ב<a href="/privacy">מדיניות הפרטיות</a>.</p>
-      <div class="form-status" id="formStatus" role="status" aria-live="polite"></div>
-    </form>
-  </div>
-</section>
-
+  </section>
 </Layout>
 
-<style is:global>
-  .form-privacy { font-size: 0.82rem; line-height: 1.6; color: var(--ink-mute); margin-top: 4px; }
-  .form-privacy a { color: var(--gold); text-decoration: underline; }
-  .contact-form input[dir="ltr"] { text-align: right; }
-  .form-required-note { font-size: 0.82rem; color: var(--ink-mute); margin: 0; }
+<script>
+  // /contact?service=<slug> preselects the matching topic (links from service pages).
+  const slug = new URLSearchParams(location.search).get('service');
+  if (slug) {
+    const opt = document.querySelector<HTMLOptionElement>(`#topic option[data-slug="${CSS.escape(slug)}"]`);
+    if (opt) opt.selected = true;
+  }
+</script>
+
+<style>
+  .ct {
+    position: relative;
+    z-index: 2;
+    padding: clamp(120px, 16vw, 160px) 0 var(--space-9);
+  }
+  .ct__grid {
+    display: grid;
+    grid-template-columns: 1fr 1.1fr;
+    grid-template-areas: 'intro form' 'aside form';
+    grid-template-rows: auto 1fr;
+    column-gap: clamp(var(--space-7), 5vw, var(--space-9));
+    row-gap: var(--space-6);
+    align-items: start;
+  }
+  .ct__intro { grid-area: intro; }
+  .ct__aside { grid-area: aside; }
+  .ct__form { grid-area: form; }
+  .ct__title {
+    margin: var(--space-4) 0;
+    font-family: var(--font-display);
+    font-size: var(--fs-h1);
+    font-weight: 900;
+    line-height: var(--lh-tight);
+    letter-spacing: var(--tracking-tight);
+  }
+  .ct__title em {
+    font-style: normal;
+    background: var(--grad-blade);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .ct__lead { color: var(--ink-dim); font-size: var(--fs-lead); line-height: var(--lh-relaxed); max-width: 52ch; }
+
+  .ct__channels { list-style: none; display: grid; gap: var(--space-3); }
+  .ct-ch {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    min-height: 56px;
+    padding: var(--space-3) var(--space-5);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--surface-card);
+    color: var(--ink);
+    transition: border-color var(--t-base), transform var(--t-base);
+  }
+  .ct-ch:hover { border-color: var(--gold); transform: translateX(-3px); }
+  .ct-ch svg { flex: none; color: var(--gold); }
+  .ct-ch > span { display: flex; flex-direction: column; }
+  .ct-ch__l { font-size: var(--fs-xs); color: var(--ink-mute); font-weight: 700; }
+  .ct-ch strong { font-family: var(--font-display); font-weight: 800; unicode-bidi: isolate; text-align: start; }
+  .ct-ch--wa { border-color: rgba(37,211,102,0.35); }
+  .ct-ch--wa svg { color: #25d366; }
+
+  .ct__next {
+    list-style: none;
+    display: grid;
+    gap: var(--space-3);
+    margin-top: var(--space-7);
+    padding-top: var(--space-5);
+    border-top: 1px solid var(--line);
+    counter-reset: ct;
+  }
+  .ct__next li {
+    counter-increment: ct;
+    position: relative;
+    padding-inline-start: var(--space-7);
+    color: var(--ink-dim);
+    line-height: var(--lh-body);
+  }
+  .ct__next li::before {
+    content: counter(ct, decimal-leading-zero);
+    position: absolute;
+    inset-inline-start: 0;
+    font-family: var(--font-display);
+    font-weight: 900;
+    color: var(--red);
+  }
+  .ct__next b { color: var(--ink); }
+
+  .ct__form-title { grid-column: 1 / -1; font-family: var(--font-display); font-size: var(--fs-xl); font-weight: 900; }
+  .ct__opt { color: var(--ink-mute); font-weight: 400; }
+  .ct__form input[dir='ltr'] { text-align: right; }
+  .ct__privacy { font-size: var(--fs-xs); line-height: 1.6; color: var(--ink-mute); margin-top: var(--space-1); }
+  .ct__privacy a { color: var(--gold); text-decoration: underline; }
+  .form-required-note { font-size: var(--fs-xs); color: var(--ink-mute); margin: 0; }
+
+  @media (max-width: 900px) {
+    .ct__grid { grid-template-columns: 1fr; grid-template-areas: 'intro' 'form' 'aside'; grid-template-rows: auto; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ct-ch:hover { transform: none; }
+  }
 </style>

@@ -1,121 +1,305 @@
 ---
 export const prerender = true;
 import Layout from '../layouts/Layout.astro';
+import Eyebrow from '../components/ui/Eyebrow.astro';
+import Section from '../components/ui/Section.astro';
+import SectionTitle from '../components/ui/SectionTitle.astro';
+import ProofStat from '../components/ui/ProofStat.astro';
+import PillarGlyph from '../components/ui/PillarGlyph.astro';
+import CTABand from '../components/ui/CTABand.astro';
+import Shuriken from '../components/Shuriken.astro';
 import { facts, credentials, markets } from '../data/brand-facts';
+import { pillars, pillarOrder } from '../data/services';
 
-const aboutFacts = [facts.yearsGoogle, facts.clientsServed, facts.googleAdsAccounts, facts.businessSystems];
+const base = 'https://www.samp.ninja';
+const aboutFacts = [facts.clientsServed, facts.googleAdsAccounts, facts.smartLandingBusinesses, facts.businessSystems];
+
+const principles = [
+  { title: 'אם זה לא נמדד, זה לא קרה', desc: 'לפני שמשנים קמפיין או עמוד, מוודאים שסופרים את הדבר הנכון. בלי מדידה אמינה כל החלטה היא ניחוש.' },
+  { title: 'מספרים שאפשר לבדוק', desc: 'כל מספר שאנחנו מציגים מגיע עם הסבר מה בדיוק נספר. כשאין מספר, אנחנו כותבים שאין.' },
+  { title: 'צוות אחד לכל הצינור', desc: 'האתר, הפרסום, ה-SEO והדיוור אצל אותו צוות. ככה מבצע יוצא בכל הערוצים יחד, ואין על מי להפיל את התוצאה.' },
+  { title: 'דוחות בעברית פשוטה', desc: 'מה עשינו, מה השתנה ומה הלאה. בלי ז׳רגון ובלי גרפים שנועדו להרשים.' },
+];
+
+const steps = [
+  { title: 'אבחון', desc: 'נכנסים לנתונים: חשבונות פרסום, אתר, מדידה ומכירות. מחזירים תמונת מצב כתובה.' },
+  { title: 'תוכנית', desc: 'סדר עדיפויות ברור: מה מתקנים קודם, מה בונים, ואיך נדע שזה עובד.' },
+  { title: 'ביצוע', desc: 'צוות המומחים הרלוונטי עובד על המשימה, ושרון מוביל את הכיוון ואת הקשר איתכם.' },
+  { title: 'מדידה ושיפור', desc: 'בודקים מה השתנה, משאירים את מה שעובד ומוותרים על מה שלא.' },
+];
+
+const disciplines = ['פרסום בגוגל ובמטא', 'פיתוח אתרים, חנויות ומערכות', 'עיצוב ומיתוג', 'SEO ותוכן', 'צילום ווידאו', 'דיוור, SMS ומועדונים'];
 ---
 
 <Layout
-  title="אודות NINJA Digital — שקטים בעבודה, קולניים בתוצאות"
-  description="מי אנחנו ב-NINJA Digital: סוכנות שיווק דיגיטלי עם לקוחות בישראל ובארה״ב, בהובלת שרון, עם 12+ שנה בקידום בגוגל. Google Partner ו-Flashy Partner."
+  title="אודות NINJA Digital: סוכנות בהובלת המייסד, 12+ שנה בקידום בגוגל"
+  description="NINJA Digital היא סוכנות שיווק דיגיטלי בהובלת שרון, המייסד, עם 12+ שנה בקידום בגוגל וצוות מומחים. Google Partner ו-Flashy Partner, לקוחות בישראל ובארה״ב."
 >
   <Fragment slot="head">
     <script type="application/ld+json" set:html={JSON.stringify({
       "@context": "https://schema.org",
       "@type": "AboutPage",
       "name": "אודות NINJA Digital",
-      "description": "מי אנחנו ב-NINJA Digital. השיטה, הצוות והערכים מאחורי הסוכנות.",
-      "url": "https://www.samp.ninja/about",
+      "description": "סוכנות שיווק דיגיטלי בהובלת המייסד, שרון, עם צוות מומחים ולקוחות בישראל ובארה״ב.",
+      "url": `${base}/about`,
       "inLanguage": "he-IL",
-      "isPartOf": { "@id": "https://www.samp.ninja/#website" },
-      "about": { "@id": "https://www.samp.ninja/#organization" }
+      "isPartOf": { "@id": `${base}/#website` },
+      "about": { "@id": `${base}/#organization` },
+      "mainEntity": {
+        "@type": "Person",
+        "@id": `${base}/about#sharon`,
+        "name": "שרון",
+        "jobTitle": "מייסד, NINJA Digital",
+        "worksFor": { "@id": `${base}/#organization` },
+        "knowsAbout": ["Google Ads", "SEO", "Meta Ads", "Flashy", "WooCommerce", "Shopify", "GA4"]
+      }
     })} />
     <script type="application/ld+json" set:html={JSON.stringify({
       "@context": "https://schema.org",
       "@type": "BreadcrumbList",
       "itemListElement": [
-        { "@type": "ListItem", "position": 1, "name": "בית", "item": "https://www.samp.ninja/" },
-        { "@type": "ListItem", "position": 2, "name": "אודות", "item": "https://www.samp.ninja/about" }
+        { "@type": "ListItem", "position": 1, "name": "בית", "item": `${base}/` },
+        { "@type": "ListItem", "position": 2, "name": "אודות", "item": `${base}/about` }
       ]
     })} />
   </Fragment>
 
-<section class="page-hero">
-  <div class="container">
-    <span class="eyebrow" data-reveal>אודות</span>
-    <h1 data-reveal>שקטים בעבודה. <em>קולניים בתוצאות.</em></h1>
-    <p data-reveal>אנחנו NINJA Digital. סוכנות שיווק דיגיטלי עם {markets.line}. בונים, מפרסמים ומודדים.</p>
-  </div>
-</section>
-
-<section class="why">
-  <div class="container">
-    <div class="section-head">
-      <span class="eyebrow" data-reveal>הסיפור שלנו</span>
-      <h2 data-reveal>איך הגענו לכאן.</h2>
-    </div>
-    <div style="max-width:800px;margin:0 auto;font-size:1.1rem;line-height:1.9;color:var(--ink-dim)">
-      <p data-reveal style="margin-bottom:20px">
-        NINJA Digital הוקמה על ידי שרון, עם <strong style="color:var(--ink)">{facts.yearsGoogle.value} {facts.yearsGoogle.label}</strong>. ראינו יותר מדי עסקים שמשלמים על קמפיינים, אתרים ודיוור אצל ספקים שונים, וכל אחד מהם מדווח על הצלחה משלו בזמן שהמכירות לא זזות.
-      </p>
-      <p data-reveal style="margin-bottom:20px">
-        אז בנינו סוכנות שאחראית על כל הצינור: האתר או החנות, הפרסום בגוגל ובמטא, ה-SEO, הדיוור והמועדון, והמדידה שמחברת ביניהם. כשצוות אחד אחראי על הכול, אין על מי להפיל את התוצאה.
-      </p>
-      <p data-reveal style="margin-bottom:20px">
-        אנחנו {credentials.googlePartner.name} ו-{credentials.flashyPartner.name}, ועובדים עם {markets.line}: עסקי שירות, חנויות אונליין וחברות B2B. כשאין לנו מספר שאפשר לבדוק, אנחנו לא כותבים אותו.
-      </p>
-      <p data-reveal>
-        הכלל שלנו: אם זה לא נמדד, זה לא קרה.
-      </p>
-    </div>
-  </div>
-</section>
-
-<section class="results">
-  <div class="container">
-    <div class="section-head">
-      <span class="eyebrow" data-reveal>במספרים</span>
-      <h2 data-reveal>מה שעשינו <em>עד עכשיו.</em></h2>
-    </div>
-    <div class="stats-grid">
-      {aboutFacts.map((f) => (
-        <div class="stat-card" data-reveal>
-          <div class="stat-num" data-count={f.count} data-suffix={f.suffix}>{f.value}</div>
-          <div class="stat-label">{f.label}</div>
-        </div>
-      ))}
-    </div>
-  </div>
-</section>
-
-<section class="why">
-  <div class="container why-inner">
-    <div class="why-text">
-      <span class="eyebrow" data-reveal>הערכים שלנו</span>
-      <h2 data-reveal>במה אנחנו <em>מאמינים.</em></h2>
-      <div class="why-grid" style="margin-top:40px">
-        <div class="why-item" data-reveal>
-          <div class="why-num">01</div>
-          <h4>שקיפות</h4>
-          <p>אם לא נוח לנו להראות לכם את הדוח — לא מגיע לנו לקבל מכם כסף.</p>
-        </div>
-        <div class="why-item" data-reveal>
-          <div class="why-num">02</div>
-          <h4>נתונים, לא תחושות</h4>
-          <p>אנחנו לא חושבים שמשהו עובד. אנחנו יודעים. או שלא — ובודקים.</p>
-        </div>
-        <div class="why-item" data-reveal>
-          <div class="why-num">03</div>
-          <h4>ביצוע מהיר</h4>
-          <p>אם יש משהו לעשות — עושים אותו עכשיו. לא בשבוע הבא.</p>
-        </div>
-        <div class="why-item" data-reveal>
-          <div class="why-num">04</div>
-          <h4>שותף, לא ספק</h4>
-          <p>ההצלחה שלכם = ההצלחה שלנו. אנחנו ב-WhatsApp שלכם, לא במייל.</p>
-        </div>
+  <section class="ab-hero" aria-labelledby="ab-title">
+    <div class="container ab-hero__grid">
+      <div>
+        <Eyebrow>אודות</Eyebrow>
+        <h1 id="ab-title" class="ab-hero__title">שקטים בעבודה. <em>קולניים בתוצאות.</em></h1>
+        <p class="ab-hero__lead">
+          NINJA Digital היא סוכנות בהובלת המייסד. שרון מוביל את הכיוון של כל לקוח, וצוות מומחים מבצע את העבודה: פרסום, אתרים, תוכן, עיצוב ודיוור. {markets.line}.
+        </p>
+      </div>
+      <div class="ab-founder" aria-label="המייסד">
+        <Shuriken variant="mark" size={72} />
+        <p class="ab-founder__name">שרון</p>
+        <p class="ab-founder__role">מייסד ומוביל הלקוחות</p>
+        <ProofStat fact={facts.yearsGoogle} size="md" />
       </div>
     </div>
-  </div>
-</section>
+  </section>
 
-<section class="cta-band">
-  <div class="container cta-inner">
-    <h2 data-reveal>נראה שאנחנו מתאימים?</h2>
-    <p data-reveal>בואו נדבר על העסק שלכם, בלי התחייבות.</p>
-    <a href="/contact" class="btn btn-primary lg" data-magnetic data-cursor="link">לתיאום פגישה</a>
-  </div>
-</section>
+  <Section width="narrow" labelledby="ab-story">
+    <SectionTitle id="ab-story" eyebrow="הסיפור" title="למה בנינו" accent="סוכנות כזו." align="start" />
+    <div class="ab-story">
+      <p>
+        שרון מנהל קמפיינים ומקדם עסקים בגוגל כבר {facts.yearsGoogle.value} שנה. לאורך הדרך הוא ראה את אותה תמונה שוב ושוב: עסק שמשלם לספק אחד על הקמפיינים, לשני על האתר ולשלישי על הדיוור. כל ספק מדווח על הצלחה משלו, והמכירות לא זזות.
+      </p>
+      <p>
+        NINJA Digital נבנתה כדי לסגור את הפער הזה. צוות אחד שאחראי על כל הצינור: האתר או החנות, הפרסום בגוגל ובמטא, ה-SEO, הדיוור והמועדון, והמדידה שמחברת ביניהם. כשמבצע יוצא, הוא יוצא בכל הערוצים יחד. כשמשהו לא עובד, ברור איפה לחפש.
+      </p>
+      <p>
+        אנחנו עובדים עם עסקי שירות שצריכים שיחות, עם חנויות אונליין שצריכות מכירות, ועם חברות B2B שצריכות מערכות שחוסכות עבודה ידנית. {markets.line}.
+      </p>
+    </div>
+  </Section>
 
+  <Section tone="raised" space="sm" labelledby="ab-numbers">
+    <SectionTitle id="ab-numbers" eyebrow="במספרים" eyebrowTone="gold" title="מה שעשינו" accent="עד עכשיו." lead="כל מספר כאן נספר בשמרנות. לחצו על הסימן ליד המספר כדי לראות מה בדיוק נספר." />
+    <ul class="ab-facts">
+      {aboutFacts.map((f) => <li><ProofStat fact={f} /></li>)}
+    </ul>
+  </Section>
+
+  <Section labelledby="ab-team">
+    <div class="ab-team">
+      <div>
+        <SectionTitle id="ab-team" eyebrow="מי עובד אצלכם" title="שרון," accent="וצוות מומחים." align="start" lead="שרון מוביל את הכיוון ואת הקשר איתכם, וכל משימה עוברת למומחה בתחום שלה. ככה מקבלים גם ראייה של כל הצינור וגם עבודה מקצועית בכל ערוץ." />
+      </div>
+      <ul class="ab-disciplines" aria-label="תחומי המומחיות בצוות">
+        {disciplines.map((d) => (
+          <li><Shuriken variant="bullet" /><span>{d}</span></li>
+        ))}
+      </ul>
+    </div>
+  </Section>
+
+  <Section tone="raised" labelledby="ab-how">
+    <SectionTitle id="ab-how" eyebrow="איך אנחנו עובדים" title="ארבעה כללים," accent="ארבעה שלבים." />
+    <ul class="ab-principles">
+      {principles.map((p) => (
+        <li class="ab-principle">
+          <h3>{p.title}</h3>
+          <p>{p.desc}</p>
+        </li>
+      ))}
+    </ul>
+    <ol class="ab-steps" aria-label="שלבי העבודה">
+      {steps.map((s, i) => (
+        <li class="ab-step">
+          <span class="ab-step__no" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+          <h3>{s.title}</h3>
+          <p>{s.desc}</p>
+        </li>
+      ))}
+    </ol>
+  </Section>
+
+  <Section labelledby="ab-creds">
+    <SectionTitle id="ab-creds" eyebrow="שותפויות" title="שותפים רשמיים" accent="בשתי פלטפורמות." lead="בשאר הפלטפורמות (Meta, WooCommerce, Shopify, WordPress) יש לנו ניסיון עבודה רב, לא תעודות. אנחנו כותבים רק מה שאפשר לבדוק." />
+    <ul class="ab-creds">
+      {[credentials.googlePartner, credentials.flashyPartner].map((c) => (
+        <li>
+          <a href={c.profileUrl} class="ab-cred" target="_blank" rel="noopener" aria-label={`${c.name} (נפתח בחלון חדש)`}>
+            <b lang="en">{c.name}</b>
+            <span>{c.note}</span>
+            <span class="ab-cred__link" aria-hidden="true">לפרופיל ↗</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+    <ul class="ab-pillars" aria-label="ארבעת התחומים">
+      {pillarOrder.map((k) => (
+        <li>
+          <a href={`/services#pillar-${k}`}>
+            <PillarGlyph active={[k]} size={28} />
+            <span>{pillars[k].title}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </Section>
+
+  <CTABand
+    location="about"
+    title="נראה שאנחנו"
+    accent="מתאימים?"
+    text="בואו נדבר על העסק שלכם, בלי התחייבות. חוזרים תוך יום עסקים."
+    primary={{ href: '/contact', label: 'לשיחת היכרות' }}
+    secondary={{ href: '/work', label: 'לעבודות שלנו' }}
+  />
 </Layout>
+
+<style>
+  .ab-hero {
+    position: relative;
+    z-index: 2;
+    padding: clamp(120px, 16vw, 170px) 0 var(--space-7);
+  }
+  .ab-hero__grid { display: grid; grid-template-columns: 1.5fr 1fr; gap: var(--space-8); align-items: center; }
+  .ab-hero__title {
+    margin: var(--space-4) 0;
+    font-family: var(--font-display);
+    font-size: var(--fs-h1);
+    font-weight: 900;
+    line-height: var(--lh-tight);
+    letter-spacing: var(--tracking-tight);
+  }
+  .ab-hero__title em {
+    font-style: normal;
+    background: var(--grad-blade);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .ab-hero__lead { color: var(--ink-dim); font-size: var(--fs-lead); line-height: var(--lh-relaxed); max-width: 60ch; }
+
+  .ab-founder {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-7) var(--space-6);
+    border: 1px solid var(--line-red);
+    border-radius: var(--radius-lg);
+    background:
+      radial-gradient(ellipse at top, rgba(255,42,60,0.16), transparent 65%),
+      var(--surface-card-strong);
+    text-align: center;
+  }
+  .ab-founder__name { margin-top: var(--space-3); font-family: var(--font-display); font-size: var(--fs-2xl); font-weight: 900; }
+  .ab-founder__role { color: var(--ink-mute); font-size: var(--fs-sm); margin-bottom: var(--space-4); }
+
+  .ab-story { display: grid; gap: var(--space-5); color: var(--ink-dim); font-size: var(--fs-body-lg); line-height: 1.9; }
+
+  .ab-facts { list-style: none; display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-6); }
+
+  .ab-team { display: grid; grid-template-columns: 1.2fr 1fr; gap: var(--space-8); align-items: center; }
+  .ab-disciplines { list-style: none; display: grid; gap: var(--space-3); }
+  .ab-disciplines li {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-3);
+    padding: var(--space-3) var(--space-5);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--surface-card);
+    font-weight: 600;
+  }
+
+  .ab-principles { list-style: none; display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--space-5); }
+  .ab-principle {
+    padding: var(--space-6);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    background: var(--surface-card);
+  }
+  .ab-principle h3 { font-family: var(--font-display); font-size: var(--fs-lg); font-weight: 800; margin-bottom: var(--space-2); }
+  .ab-principle p { color: var(--ink-dim); line-height: var(--lh-relaxed); }
+
+  .ab-steps {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: var(--space-4);
+    margin-top: var(--space-8);
+  }
+  .ab-step { position: relative; padding: var(--space-5) 0 0; border-top: 2px solid var(--line-2); }
+  .ab-step::before {
+    content: '';
+    position: absolute;
+    top: -2px;
+    inset-inline-start: 0;
+    width: 40%;
+    height: 2px;
+    background: var(--grad-blade);
+  }
+  .ab-step__no { font-family: var(--font-display); font-weight: 900; font-size: var(--fs-sm); color: var(--gold); letter-spacing: 0.1em; }
+  .ab-step h3 { font-family: var(--font-display); font-size: var(--fs-lg); font-weight: 800; margin: var(--space-2) 0; }
+  .ab-step p { color: var(--ink-dim); font-size: var(--fs-body-sm); line-height: var(--lh-relaxed); }
+
+  .ab-creds { list-style: none; display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--space-5); max-width: 860px; margin-inline: auto; }
+  .ab-cred {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    height: 100%;
+    padding: var(--space-6);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    background: var(--surface-card);
+    color: var(--ink);
+    transition: border-color var(--t-base);
+  }
+  .ab-cred:hover { border-color: var(--gold); }
+  .ab-cred b { font-family: var(--font-display); font-size: var(--fs-xl); font-weight: 900; }
+  .ab-cred span { color: var(--ink-dim); line-height: var(--lh-body); }
+  .ab-cred .ab-cred__link { color: var(--gold); font-weight: 700; font-size: var(--fs-sm); margin-top: auto; }
+
+  .ab-pillars { list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-3); margin-top: var(--space-7); }
+  .ab-pillars a {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 44px;
+    padding: var(--space-2) var(--space-4);
+    border: 1px solid var(--line-2);
+    border-radius: var(--radius-pill);
+    color: var(--ink);
+    font-weight: 700;
+    transition: border-color var(--t-fast), color var(--t-fast);
+  }
+  .ab-pillars a:hover { border-color: var(--gold); color: var(--gold); }
+
+  @media (max-width: 900px) {
+    .ab-hero__grid, .ab-team { grid-template-columns: 1fr; }
+    .ab-facts, .ab-steps { grid-template-columns: repeat(2, 1fr); }
+    .ab-principles, .ab-creds { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 520px) {
+    .ab-facts, .ab-steps { grid-template-columns: 1fr; }
+  }
+</style>

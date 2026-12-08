@@ -78,20 +78,20 @@ const related = allPosts.filter(p => p.id !== post.id && p.data.category === pos
       <Content />
     </div>
 
-    <div class="post-cta">
-      <h3>רוצה שנעזור לעסק שלך?</h3>
-      <p>פגישת אסטרטגיה אישית — חינם, ללא התחייבות.</p>
-      <a href="/contact" class="btn btn-primary lg" data-magnetic data-cursor="link">בואו נדבר</a>
+    <div class="post-cta" data-cta-location="blog-post">
+      <h2 class="post-cta__title">רוצים שנעזור לעסק שלכם?</h2>
+      <p>שיחת היכרות בלי התחייבות. חוזרים תוך יום עסקים.</p>
+      <a href="/contact" class="btn btn-primary lg" data-magnetic data-cursor="link">לשיחת היכרות</a>
     </div>
 
     {related.length > 0 && (
       <div class="post-related">
-        <h4>פוסטים נוספים מאותה קטגוריה</h4>
+        <h2 class="post-related__title">פוסטים נוספים מאותה קטגוריה</h2>
         <div class="bp-grid related-grid">
           {related.map((p: any) => (
             <a href={`/blog/${p.id}`} class="bp-card" data-tilt data-cursor="link">
               <span class="bp-tag">{p.data.category}</span>
-              <h4>{p.data.title}</h4>
+              <h3 class="bp-title">{p.data.title}</h3>
               <p>{p.data.description}</p>
               <span class="bp-meta">{new Date(p.data.date).toLocaleDateString('he-IL')} · {p.data.readTime} דק׳ קריאה</span>
             </a>
@@ -104,15 +104,9 @@ const related = allPosts.filter(p => p.id !== post.id && p.data.category === pos
 
 </Layout>
 
-<style is:global>
+<style>
   .post { padding: 140px 0 80px; position: relative; z-index: 2; }
   .post-narrow { max-width: 760px; }
-  .post-back {
-    display: inline-flex; align-items: center; gap: 6px;
-    color: var(--ink-dim); font-size: 0.9rem; margin-bottom: 24px;
-    transition: 200ms;
-  }
-  .post-back:hover { color: var(--gold); }
 
   .post-meta {
     display: flex; align-items: center; gap: 10px;
@@ -122,7 +116,7 @@ const related = allPosts.filter(p => p.id !== post.id && p.data.category === pos
   .post-meta .bp-tag { margin: 0; }
 
   .post h1 {
-    font-family: 'Rubik';
+    font-family: var(--font-display);
     font-size: clamp(2rem, 4.4vw, 3.4rem);
     font-weight: 900; line-height: 1.1;
     letter-spacing: -0.02em;
@@ -138,17 +132,17 @@ const related = allPosts.filter(p => p.id !== post.id && p.data.category === pos
   }
 
   .post-body { font-size: 1.05rem; line-height: 1.8; color: var(--ink); }
-  .post-body h2 { font-family: 'Rubik'; font-size: 1.8rem; font-weight: 900; margin: 48px 0 16px; letter-spacing: -0.01em; }
-  .post-body h3 { font-family: 'Rubik'; font-size: 1.35rem; font-weight: 800; margin: 36px 0 12px; color: var(--gold); }
-  .post-body h4 { font-family: 'Rubik'; font-size: 1.15rem; font-weight: 800; margin: 28px 0 10px; }
-  .post-body p { margin-bottom: 16px; color: var(--ink-dim); }
-  .post-body p strong { color: var(--ink); font-weight: 700; }
-  .post-body ul, .post-body ol { margin: 16px 0 24px; padding-right: 24px; color: var(--ink-dim); }
-  .post-body li { margin-bottom: 8px; }
-  .post-body li strong { color: var(--ink); }
-  .post-body a { color: var(--red); text-decoration: underline; text-underline-offset: 4px; }
-  .post-body a:hover { color: var(--gold); }
-  .post-body blockquote {
+  .post-body :global(h2) { font-family: var(--font-display); font-size: 1.8rem; font-weight: 900; margin: 48px 0 16px; letter-spacing: -0.01em; }
+  .post-body :global(h3) { font-family: var(--font-display); font-size: 1.35rem; font-weight: 800; margin: 36px 0 12px; color: var(--gold); }
+  .post-body :global(h4) { font-family: var(--font-display); font-size: 1.15rem; font-weight: 800; margin: 28px 0 10px; }
+  .post-body :global(p) { margin-bottom: 16px; color: var(--ink-dim); }
+  .post-body :global(p strong) { color: var(--ink); font-weight: 700; }
+  .post-body :global(ul), .post-body :global(ol) { margin: 16px 0 24px; padding-right: 24px; color: var(--ink-dim); }
+  .post-body :global(li) { margin-bottom: 8px; }
+  .post-body :global(li strong) { color: var(--ink); }
+  .post-body :global(a) { color: var(--red); text-decoration: underline; text-underline-offset: 4px; }
+  .post-body :global(a:hover) { color: var(--gold); }
+  .post-body :global(blockquote) {
     border-right: 4px solid var(--red);
     padding: 16px 24px;
     margin: 24px 0;
@@ -157,15 +151,15 @@ const related = allPosts.filter(p => p.id !== post.id && p.data.category === pos
     color: var(--ink);
     font-style: italic;
   }
-  .post-body code {
+  .post-body :global(code) {
     background: rgba(255,255,255,0.06);
     padding: 2px 8px;
     border-radius: 4px;
-    font-family: 'JetBrains Mono', monospace;
+    font-family: var(--font-mono);
     font-size: 0.9em;
     color: var(--gold);
   }
-  .post-body pre {
+  .post-body :global(pre) {
     background: #050608;
     border: 1px solid var(--line);
     border-radius: 12px;
@@ -175,38 +169,39 @@ const related = allPosts.filter(p => p.id !== post.id && p.data.category === pos
     direction: ltr;
     text-align: left;
   }
-  .post-body pre code { background: none; padding: 0; color: #d4d4d4; }
-  .post-body table {
+  .post-body :global(pre code) { background: none; padding: 0; color: #d4d4d4; }
+  .post-body :global(table) {
     width: 100%; border-collapse: collapse; margin: 24px 0;
     font-size: 0.95rem;
   }
-  .post-body th, .post-body td {
+  .post-body :global(th), .post-body :global(td) {
     padding: 10px 14px; border-bottom: 1px solid var(--line);
     text-align: right;
   }
-  .post-body th {
+  .post-body :global(th) {
     background: rgba(255,255,255,0.04);
-    font-family: 'Rubik';
+    font-family: var(--font-display);
     font-size: 0.82rem; font-weight: 800;
     letter-spacing: 0.05em;
   }
-  .post-body hr { border: 0; height: 1px; background: var(--line); margin: 36px 0; }
+  .post-body :global(hr) { border: 0; height: 1px; background: var(--line); margin: 36px 0; }
 
   .post-cta {
     text-align: center;
     margin: 60px 0 40px;
     padding: 48px 32px;
     border: 1px solid var(--line);
-    border-radius: 22px;
+    border-radius: var(--radius-lg);
     background:
       radial-gradient(ellipse at center, rgba(255,42,60,0.1), transparent 70%),
       linear-gradient(135deg, rgba(20,22,28,0.7), rgba(15,17,22,0.5));
   }
-  .post-cta h3 { font-family: 'Rubik'; font-size: 1.5rem; font-weight: 900; margin-bottom: 8px; }
+  .post-cta__title { font-family: var(--font-display); font-size: var(--fs-xl); font-weight: 900; margin-bottom: 8px; }
   .post-cta p { color: var(--ink-dim); margin-bottom: 24px; }
 
   .post-related { margin-top: 60px; padding-top: 40px; border-top: 1px solid var(--line); }
-  .post-related h4 { font-family: 'Rubik'; font-size: 1.2rem; font-weight: 800; margin-bottom: 20px; }
-  .related-grid { grid-template-columns: 1fr 1fr !important; }
-  @media (max-width: 720px) { .related-grid { grid-template-columns: 1fr !important; } }
+  .post-related__title { font-family: var(--font-display); font-size: 1.2rem; font-weight: 800; margin-bottom: 20px; }
+  .bp-title { font-family: var(--font-display); font-weight: 800; font-size: var(--fs-lg); margin-bottom: 10px; line-height: 1.3; }
+  .bp-grid.related-grid { grid-template-columns: 1fr 1fr; }
+  @media (max-width: 720px) { .bp-grid.related-grid { grid-template-columns: 1fr; } }
 </style>
