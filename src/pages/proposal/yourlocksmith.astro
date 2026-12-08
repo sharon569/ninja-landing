@@ -1,0 +1,752 @@
+---
+import Layout from '../../layouts/Layout.astro';
+
+/* ---------------------------------------------------------------------------
+ * מחיר — נקבע מול שרון: 2,500 ₪ חד-פעמי לבנייה ולעיצוב מחדש של האתר,
+ * ו-1,500 ₪ לחודש לקידום אורגני (קוד, פיתוח וקישורים). כל המחירים לפני מע״מ.
+ * ------------------------------------------------------------------------- */
+const BUILD = '2,500';
+const MONTHLY = '1,500';
+
+const CLIENT = 'Your Locksmith Inc';
+const CONTACT = 'הדר';
+const EMAIL = 'Yourlocksmith121@gmail.com';
+const SITE = 'yourlocksmithsf.com';
+
+const stats = [
+  { v: '10', k: 'עמודי שירות קיימים' },
+  { v: '15', k: 'עמודי אזור שירות בביי אריה' },
+  { v: '52/66', k: 'תמונות בלי טקסט חלופי בעמוד הבית' },
+  { v: '0', k: 'כותרות H1 בעמוד הבית' },
+  { v: `${BUILD} ₪`, k: 'בנייה ועיצוב מחדש, חד-פעמי' },
+  { v: `${MONTHLY} ₪`, k: 'קידום אורגני, לחודש' },
+];
+
+// מה שעלה בסריקה של האתר הקיים — רק מה שנראה בפועל
+const findings = [
+  {
+    n: '01',
+    title: 'קורסים לשיווק דיגיטלי בעמוד הבית',
+    body: 'מתחת לכותרת הראשית מופיע אזור "Courses & Training" עם "Digital Marketing Mastery" ו-"Leadership & Management", שאריות מהתבנית. אותו טקסט נכנס גם לתיאור שגוגל מציג בתוצאות החיפוש, כך שמי שמחפש מנעולן רואה תיאור של קורסים.',
+  },
+  {
+    n: '02',
+    title: 'הזמנת אוכל ממסעדה',
+    body: 'בין השירותים להמלצות יש אזור "Order Online for Delivery" עם הטקסט "Enjoy your favorite dishes from ABC Restaurant". לקוח שמחפש מנעולן בדחיפות פוגש באמצע העמוד משלוחי אוכל, וזה פוגע באמון.',
+  },
+  {
+    n: '03',
+    title: 'שם של מנעולן אחר בהמלצות ובבלוג',
+    body: 'ההמלצות מתחילות ב-"Champions Locksmith helped me", וכותרת הבלוג היא "Latest Insights from Champions Locksmith". לצדן מופיע צוות מהתבנית, למשל Brooklyn Simmons (Finance Advisor) ו-Marvin McKinney (Developer). המלצות ושמות צוות הם בדיוק מה שלקוח בודק לפני שהוא מתקשר.',
+  },
+  {
+    n: '04',
+    title: 'הבסיס ל-SEO חסר',
+    body: 'בעמוד הבית אין כותרת H1. ל-52 מתוך 66 תמונות אין טקסט חלופי, ושמות הקבצים הם WhatsApp-Image-2024-11-09. הפוסט האחרון בבלוג פורסם באפריל 2025. מה שכן קיים הוא 10 עמודי שירות ו-15 עמודי אזור, מ-Daly City ועד San Rafael, ועל הבסיס הזה בונים.',
+  },
+];
+
+// מה נבנה — עמוד אחרי עמוד
+const pages = [
+  { n: '01', title: 'עמוד הבית', body: 'כותרת ראשית ברורה, כפתור חיוג בולט בכל גלילה, השירותים המרכזיים, אזורי השירות, המלצות אמיתיות וזמן הגעה. כל השאריות מהתבנית יוצאות.' },
+  { n: '02', title: 'עמודי השירות', body: 'עשרת עמודי השירות הקיימים (נעילה מחוץ לרכב או לבית, החלפה ו-Rekey של מנעולים, מסחרי, חירום, מנעולים דיגיטליים ועוד) מעוצבים מחדש במבנה אחיד: מה השירות, זמן הגעה, אזורים, שאלות נפוצות וכפתור חיוג.' },
+  { n: '03', title: 'עמודי אזור השירות', body: '15 עמודי האזור נשמרים באותן כתובות, כדי לא לאבד את מה שגוגל כבר מכיר, ומקבלים עיצוב אחיד ומבנה מקומי לכל עיר.' },
+  { n: '04', title: 'אודות, צוות והמלצות', body: 'הצוות האמיתי במקום שמות מהתבנית, המלצות של לקוחות של Your Locksmith, ותמונות עבודה מהשטח עם שמות קבצים וטקסט חלופי תקינים.' },
+  { n: '05', title: 'צור קשר', body: 'טלפון, טופס פנייה קצר ומפה. הכול בנוי כך שבמובייל לוחצים וזה מחייג, כי רוב מי שננעל מחוץ לבית מחפש מהטלפון.' },
+  { n: '06', title: 'בלוג', body: 'תבנית בלוג נקייה, כדי שהתוכן מהקידום האורגני ייכנס למקום מסודר מהיום הראשון.' },
+];
+
+// מה נכנס מתחת למכסה המנוע בבנייה
+const systems = [
+  {
+    icon: 'search',
+    title: 'שמירה על מה שגוגל כבר מכיר',
+    body: 'האתר נשאר על וורדפרס, ועמודי השירות והאזור נשמרים באותן כתובות. אם כתובת כלשהי משתנה, היא מקבלת הפניית 301.',
+  },
+  {
+    icon: 'code',
+    title: 'תשתית SEO טכנית',
+    body: 'H1 וכותרות מסודרות, Title ו-Description לכל עמוד, Schema של LocksmithBusiness עם אזורי השירות, sitemap נקי וחיבור ל-Search Console.',
+  },
+  {
+    icon: 'bolt',
+    title: 'מהירות ומובייל',
+    body: 'ניקוי אזורים ורכיבים מיותרים מהתבנית, דחיסת תמונות ו-caching. התוצאה היא אתר שנטען מהר גם בקליטה חלשה, ברגע שהלקוח עומד מול דלת נעולה.',
+  },
+  {
+    icon: 'chart',
+    title: 'מדידת שיחות ופניות',
+    body: 'GA4 ו-Google Tag Manager עם אירוע לכל לחיצה על מספר טלפון ולכל שליחת טופס. כך אפשר לדעת כמה פניות האתר מביא, ולא רק כמה כניסות.',
+  },
+];
+
+// שלבי הבנייה
+const phases = [
+  {
+    n: 'שלב 1',
+    title: 'מיפוי ותכנון',
+    when: 'אפיון',
+    items: [
+      '<strong>מיפוי כל העמודים והכתובות הקיימים</strong>: מה נשאר, מה מתאחד ומה יוצא.',
+      '<strong>איסוף החומרים האמיתיים</strong>: צוות, המלצות, תמונות עבודה, מספרי טלפון ושעות פעילות.',
+    ],
+  },
+  {
+    n: 'שלב 2',
+    title: 'עיצוב ובנייה',
+    when: 'עיצוב',
+    items: [
+      '<strong>עיצוב מחדש</strong> של עמוד הבית, עמוד שירות ועמוד אזור, במובייל ובדסקטופ, כולל סבב תיקונים אחד.',
+      '<strong>בניית כל העמודים</strong> בסביבת בדיקה סגורה, בלי לגעת באתר החי עד ההשקה.',
+    ],
+  },
+  {
+    n: 'שלב 3',
+    title: 'בדיקות והשקה',
+    when: 'השקה',
+    items: [
+      '<strong>בדיקות</strong> של מובייל, מהירות, טפסים ולחיצות חיוג.',
+      '<strong>עלייה לאוויר</strong> על {SITE}, בדיקת הפניות, הגשת sitemap ל-Search Console, ומשם ממשיכים ישר לקידום החודשי.',
+    ],
+  },
+].map((p) => ({ ...p, items: p.items.map((i) => i.replace('{SITE}', SITE)) }));
+
+// מה נכנס בכל חודש בקידום האורגני
+const monthly = [
+  {
+    icon: 'code',
+    title: 'קוד ופיתוח באתר',
+    body: 'תיקונים טכניים שוטפים: מהירות, Schema, קישורים פנימיים, כותרות ותיאורים, ותיקון כל מה ש-Search Console מסמן. העבודה נעשית ישירות באתר, בלי לחכות למפתח חיצוני.',
+  },
+  {
+    icon: 'doc',
+    title: 'תוכן',
+    body: 'הרחבה וחיזוק של עמודי השירות והאזור, ותוכן חדש לביטויים שאנשים מחפשים בפועל באזור, כמו car lockout, rekey ו-emergency locksmith.',
+  },
+  {
+    icon: 'link',
+    title: 'בניית קישורים',
+    body: 'קישורים לאתר ממקורות רלוונטיים: אינדקסים מקומיים של עסקים בקליפורניה, אתרי שירותים לבית ולרכב ואתרי תוכן בתחום. זה מה שמחזק את הסמכות של האתר מול המתחרים בסן פרנסיסקו.',
+  },
+  {
+    icon: 'chart',
+    title: 'מעקב ודוח חודשי',
+    body: 'מיקומים בגוגל, חשיפות, קליקים, ובעיקר שיחות ופניות מהאתר. כל חודש מקבלים דוח קצר: מה נעשה, מה זז ומה מתוכנן לחודש הבא.',
+  },
+];
+
+// החלטות שהן של הלקוח
+const decisions = [
+  {
+    title: 'גישות לאתר ולדומיין',
+    body: 'גישת מנהל לוורדפרס, לחשבון האחסון ולניהול הדומיין, וגישה ל-Search Console ול-Google Analytics אם הם קיימים.',
+  },
+  {
+    title: 'חומרים אמיתיים',
+    body: 'שמות ותמונות של הצוות, המלצות אמיתיות של לקוחות ותמונות עבודה. הם מחליפים את הטקסטים מהתבנית, ובלעדיהם אזורי הצוות וההמלצות יוסרו ולא יוחלפו בטקסט מומצא.',
+  },
+  {
+    title: 'אישורים בזמן',
+    body: 'איש קשר אחד שמאשר את העיצוב ואת השינויים. זה מה שמאפשר לעלות לאוויר מהר ולהתחיל את הקידום החודשי.',
+  },
+];
+
+// מה לא כלול — שקיפות מראש
+const notIncluded = [
+  'אחסון, חידוש דומיין ותיבות דואר',
+  'רישיונות שנתיים לתוספים או לתבניות בתשלום, אם יידרשו',
+  'ניהול פרופיל Google Business Profile',
+  'קמפיינים ממומנים (Google Ads, Local Services Ads, פייסבוק)',
+  'צילום מקצועי בשטח',
+];
+
+const today = new Date().toLocaleDateString('he-IL', { day: '2-digit', month: '2-digit', year: 'numeric' });
+---
+<Layout
+  title="הצעת מחיר · בנייה מחדש וקידום אורגני · Your Locksmith — NINJA Digital"
+  description="הצעת מחיר לבנייה ולעיצוב מחדש של yourlocksmithsf.com ולקידום אורגני חודשי עבור Your Locksmith Inc."
+  noindex={true}
+  hideFloatWA={true}
+  hideNav={true}
+>
+
+<section class="proposal-hero">
+  <div class="container">
+    <span class="eyebrow">הצעת מחיר · NINJA Digital</span>
+    <h1>אתר חדש ל-<em>Your Locksmith</em>, וקידום שמביא שיחות.</h1>
+    <p class="lede">
+      <strong>שני רכיבים:</strong> בנייה ועיצוב מחדש של {SITE} בתשלום חד-פעמי, וקידום אורגני חודשי
+      שכולל קוד, פיתוח ובניית קישורים. ההצעה מפרטת מה ראינו באתר היום, מה נבנה, מה נכנס בכל חודש ומה כלול במחיר.
+      תקפה ל-30 יום מתאריך השליחה.
+    </p>
+
+    <div class="meta">
+      <div><span>לקוח</span><strong>{CLIENT}</strong></div>
+      <div><span>איש קשר</span><strong>{CONTACT}</strong></div>
+      <div><span>אימייל</span><strong dir="ltr">{EMAIL}</strong></div>
+      <div><span>אתר</span><strong>{SITE}</strong></div>
+      <div><span>תאריך</span><strong>{today}</strong></div>
+    </div>
+  </div>
+</section>
+
+<section class="overview">
+  <div class="container">
+    <span class="eyebrow">במבט אחד</span>
+    <h2>יש על מה לבנות. צריך לנקות ולחזק.</h2>
+    <div class="stats">
+      {stats.map((s) => (
+        <div class="stat"><strong>{s.v}</strong><span>{s.k}</span></div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<section class="findings">
+  <div class="container">
+    <span class="eyebrow">נקודת הפתיחה</span>
+    <h2>ארבעה דברים שראינו באתר הקיים.</h2>
+    <p class="lede">
+      עברנו על {SITE} כפי שגולש רואה אותו. <strong>המבנה טוב</strong>: יש עמוד לכל שירות ועמוד לכל עיר באזור.
+      הבעיה היא מה שנשאר מהתבנית, והוא פוגע גם באמון של הלקוח וגם במה שגוגל מבין מהאתר.
+    </p>
+    <div class="finds">
+      {findings.map((f) => (
+        <div class="find">
+          <div class="fn">{f.n}</div>
+          <div>
+            <h3>{f.title}</h3>
+            <p>{f.body}</p>
+          </div>
+        </div>
+      ))}
+    </div>
+    <p class="src">מקור: סריקה של {SITE} · דצמבר 2026 · עמוד הבית, עמודי שירות, עמודי אזור ו-sitemap</p>
+  </div>
+</section>
+
+<section class="pages">
+  <div class="container">
+    <span class="eyebrow">חלק א׳ · בנייה ועיצוב מחדש</span>
+    <h2>עמוד אחרי עמוד.</h2>
+    <p class="lede">
+      האתר נשאר על וורדפרס, ומקבל עיצוב חדש ונקי ותוכן שמתאים לעסק.
+    </p>
+    <div class="finds">
+      {pages.map((p) => (
+        <div class="find">
+          <div class="fn">{p.n}</div>
+          <div>
+            <h3>{p.title}</h3>
+            <p>{p.body}</p>
+          </div>
+        </div>
+      ))}
+    </div>
+
+    <div class="callout">
+      <h4>למה זה בנוי ככה</h4>
+      <p>
+        מי שננעל מחוץ לבית או לרכב לא משווה עשרה אתרים. <strong>הוא מתקשר לראשון שנראה אמין ומקומי.</strong>
+        לכן האתר נמדד בשני דברים: כמה מהר רואים טלפון, וכמה מהר משתכנעים שזה מנעולן אמיתי מהאזור.
+      </p>
+    </div>
+  </div>
+</section>
+
+<section class="included">
+  <div class="container">
+    <span class="eyebrow">מתחת למכסה המנוע</span>
+    <h2>מה שנכנס לבנייה מעבר לעיצוב.</h2>
+    <div class="inc-grid">
+      {systems.map((m) => (
+        <div class="inc-card">
+          <div class="inc-icon" aria-hidden="true">
+            {m.icon === 'search' && (
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.35-4.35"/></svg>
+            )}
+            {m.icon === 'code' && (
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="m8 7-5 5 5 5M16 7l5 5-5 5"/></svg>
+            )}
+            {m.icon === 'bolt' && (
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/></svg>
+            )}
+            {m.icon === 'chart' && (
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="m3 17 6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg>
+            )}
+          </div>
+          <h3>{m.title}</h3>
+          <p>{m.body}</p>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<section class="plan">
+  <div class="container">
+    <span class="eyebrow">תוכנית עבודה · בנייה</span>
+    <h2>שלושה שלבים עד ההשקה.</h2>
+    {phases.map((p) => (
+      <article class="phase">
+        <header>
+          <span class="pn">{p.n}</span>
+          <h3>{p.title}</h3>
+          <span class="when">{p.when}</span>
+        </header>
+        <ul>
+          {p.items.map((i) => <li set:html={i} />)}
+        </ul>
+      </article>
+    ))}
+  </div>
+</section>
+
+<section class="included">
+  <div class="container">
+    <span class="eyebrow">חלק ב׳ · קידום אורגני חודשי</span>
+    <h2>מה נכנס בכל חודש.</h2>
+    <p class="lede">
+      הקידום מתחיל על האתר החדש, כשהבסיס הטכני כבר תקין. <strong>כל חודש כולל קוד, פיתוח, תוכן וקישורים</strong>,
+      והוא נמדד במספר השיחות והפניות שמגיעות מגוגל.
+    </p>
+    <div class="inc-grid">
+      {monthly.map((m) => (
+        <div class="inc-card">
+          <div class="inc-icon" aria-hidden="true">
+            {m.icon === 'code' && (
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="m8 7-5 5 5 5M16 7l5 5-5 5"/></svg>
+            )}
+            {m.icon === 'doc' && (
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 3h9l4 4v14H6z"/><path d="M9 11h7M9 15h7"/></svg>
+            )}
+            {m.icon === 'link' && (
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1"/><path d="M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1"/></svg>
+            )}
+            {m.icon === 'chart' && (
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="m3 17 6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg>
+            )}
+          </div>
+          <h3>{m.title}</h3>
+          <p>{m.body}</p>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<section class="decisions">
+  <div class="container">
+    <span class="eyebrow">לפני שמתחילים</span>
+    <h2>שלושה דברים שאנחנו צריכים מכם.</h2>
+    <div class="dec-grid">
+      {decisions.map((d) => (
+        <div class="dec-card">
+          <h3>{d.title}</h3>
+          <p>{d.body}</p>
+        </div>
+      ))}
+    </div>
+
+    <div class="extras">
+      <div class="extras-head">
+        <span class="extras-tag">שקיפות</span>
+        <h3>מה לא כלול בהצעה</h3>
+      </div>
+      <ul class="extras-list">
+        {notIncluded.map((n) => <li>{n}</li>)}
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="price">
+  <div class="container">
+    <span class="eyebrow">סיכום עלות</span>
+    <h2>מחיר אחד לבנייה. מחיר אחד לחודש.</h2>
+    <div class="price-card">
+      <div class="price-row">
+        <span>בנייה ועיצוב מחדש של האתר: מיפוי, עיצוב, בנייה והשקה</span>
+        <strong>{BUILD} ₪</strong>
+      </div>
+      <div class="price-row sub"><span>עיצוב מחדש מותאם למובייל ולדסקטופ</span><strong>כלול</strong></div>
+      <div class="price-row sub"><span>ניקוי כל השאריות מהתבנית</span><strong>כלול</strong></div>
+      <div class="price-row sub"><span>10 עמודי שירות ו-15 עמודי אזור באותן כתובות</span><strong>כלול</strong></div>
+      <div class="price-row sub"><span>תשתית SEO טכנית, Schema והפניות 301</span><strong>כלול</strong></div>
+      <div class="price-row sub"><span>מדידת שיחות ופניות ב-GA4</span><strong>כלול</strong></div>
+      <div class="price-row total">
+        <span>סה״כ חד-פעמי, לפני מע״מ</span>
+        <strong>{BUILD} ₪</strong>
+      </div>
+      <p class="price-note">
+        המחירים אינם כוללים מע״מ, שיתווסף כחוק. <strong>תנאי תשלום על הבנייה: תשלום אחד מלא עם אישור ההצעה</strong>,
+        בהעברה בנקאית או בכרטיס אשראי. שינויים מהותיים בהיקף אחרי אישור העיצוב יתומחרו מראש ובכתב.
+      </p>
+    </div>
+
+    <div class="hosting-card">
+      <div>
+        <span class="extras-tag">תשלום חודשי</span>
+        <h3>קידום אורגני</h3>
+        <ul class="extras-list">
+          <li>קוד ופיתוח באתר</li>
+          <li>תוכן לעמודי השירות והאזור</li>
+          <li>בניית קישורים</li>
+          <li>מעקב ודוח חודשי</li>
+        </ul>
+      </div>
+      <div class="hosting-price">
+        <strong>{MONTHLY}</strong>
+        <span>₪ + מע״מ / חודש</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sign">
+  <div class="container">
+    <span class="eyebrow">אישור הצעה</span>
+    <h2>אם המחיר ותיאור העבודה מקובלים, חתמו כאן.</h2>
+    <p class="lede">אישור ההצעה ישלח התראה במייל ואחזור אליכם עם פרטי התשלום ורשימת הגישות הנדרשות.</p>
+
+    <form id="proposal-sign" class="sign-card">
+      <div class="field-row">
+        <div class="field">
+          <label for="name">שם מלא</label>
+          <input id="name" name="name" type="text" required autocomplete="name" />
+        </div>
+        <div class="field">
+          <label for="email">אימייל</label>
+          <input id="email" name="email" type="email" required autocomplete="email" dir="ltr" />
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label for="phone">טלפון</label>
+          <input id="phone" name="phone" type="tel" autocomplete="tel" dir="ltr" />
+        </div>
+        <div class="field">
+          <label for="title">תפקיד</label>
+          <input id="title" name="title" type="text" placeholder="לדוגמה: בעלים, מנהל" />
+        </div>
+      </div>
+
+      <fieldset class="confirms">
+        <label class="check">
+          <input type="checkbox" name="confirm_scope" required />
+          <span>אני מאשר את היקף העבודה שתואר בהצעה, כולל הסעיפים שאינם כלולים.</span>
+        </label>
+        <label class="check">
+          <input type="checkbox" name="confirm_price" required />
+          <span>אני מאשר את המחיר: {BUILD} ₪ + מע״מ חד-פעמי עבור בנייה ועיצוב מחדש של האתר, ו-{MONTHLY} ₪ + מע״מ לחודש עבור קידום אורגני.</span>
+        </label>
+        <label class="check">
+          <input type="checkbox" name="confirm_terms" required />
+          <span>אני מאשר שהבנייה משולמת בתשלום אחד מלא עם אישור ההצעה, שהקידום האורגני נגבה מדי חודש, ומתחייב לספק את הגישות, את החומרים ואת האישורים בזמן.</span>
+        </label>
+      </fieldset>
+
+      <div class="signature-block">
+        <label for="signature">חתימה דיגיטלית</label>
+        <p class="hint">לחצו בתוך הריבוע וציירו את שמכם כחתימה.</p>
+        <div class="sig-wrap">
+          <canvas id="signature" aria-label="אזור חתימה"></canvas>
+          <span class="sig-line" aria-hidden="true"></span>
+          <span class="sig-x" aria-hidden="true">×</span>
+        </div>
+        <div class="sig-actions">
+          <button type="button" id="sig-clear" class="btn-ghost">נקה חתימה</button>
+        </div>
+      </div>
+
+      <div class="sign-actions">
+        <button type="submit" class="btn-primary">
+          אישור ושליחה
+          <span aria-hidden="true">←</span>
+        </button>
+        <p class="legal">בלחיצה על האישור, אני מקבל את התנאים המופיעים בהצעה זו ומסמיך את NINJA Digital להתחיל בעבודה.</p>
+      </div>
+    </form>
+
+    <div id="sign-success" class="sign-success" hidden>
+      <h3>התקבל. תודה.</h3>
+      <p>שרון יחזור אליכם תוך יום עסקים אחד עם פרטי התשלום ורשימת הגישות הנדרשות.</p>
+    </div>
+  </div>
+</section>
+
+<script is:inline define:vars={{ BUILD, MONTHLY, CLIENT, SITE }}>
+(() => {
+  const form = document.getElementById('proposal-sign');
+  const success = document.getElementById('sign-success');
+  const canvas = /** @type {HTMLCanvasElement} */(document.getElementById('signature'));
+  const ctx = canvas?.getContext('2d');
+  let drawing = false;
+  let hasInk = false;
+
+  if (canvas && ctx) {
+    const dpr = Math.max(1, window.devicePixelRatio || 1);
+    function setupCanvas() {
+      const rect = canvas.getBoundingClientRect();
+      canvas.width = Math.round(rect.width * dpr);
+      canvas.height = Math.round(rect.height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.lineWidth = 2.2;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.strokeStyle = '#1a1a1a';
+    }
+    setupCanvas();
+    let resizeTimer;
+    window.addEventListener('resize', () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => {
+        const data = canvas.toDataURL();
+        setupCanvas();
+        const img = new Image();
+        img.onload = () => ctx.drawImage(img, 0, 0, canvas.width / dpr, canvas.height / dpr);
+        img.src = data;
+      }, 150);
+    });
+
+    function pos(e) {
+      const r = canvas.getBoundingClientRect();
+      return { x: e.clientX - r.left, y: e.clientY - r.top };
+    }
+    function onDown(e) {
+      drawing = true;
+      canvas.setPointerCapture?.(e.pointerId);
+      const { x, y } = pos(e);
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      e.preventDefault();
+    }
+    function onMove(e) {
+      if (!drawing) return;
+      const { x, y } = pos(e);
+      ctx.lineTo(x, y);
+      ctx.stroke();
+      hasInk = true;
+      e.preventDefault();
+    }
+    function onUp(e) {
+      if (!drawing) return;
+      drawing = false;
+      canvas.releasePointerCapture?.(e.pointerId);
+    }
+    canvas.addEventListener('pointerdown', onDown);
+    canvas.addEventListener('pointermove', onMove);
+    canvas.addEventListener('pointerup', onUp);
+    canvas.addEventListener('pointercancel', onUp);
+    canvas.addEventListener('pointerleave', onUp);
+
+    document.getElementById('sig-clear')?.addEventListener('click', () => {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      hasInk = false;
+    });
+  }
+
+  form?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!hasInk) {
+      alert('נדרשת חתימה לפני האישור.');
+      return;
+    }
+    const data = Object.fromEntries(new FormData(form).entries());
+    const signature = canvas?.toDataURL('image/png');
+
+    // סיכום שנכנס כמו שהוא ל-PDF החתום ולמייל
+    const summary = {
+      title: 'בנייה מחדש וקידום אורגני ל-Your Locksmith',
+      client: CLIENT,
+      project: `בנייה ועיצוב מחדש · קידום אורגני חודשי · ${SITE}`,
+      lede: 'בנייה ועיצוב מחדש של אתר המנעולן בסן פרנסיסקו על וורדפרס, וקידום אורגני חודשי הכולל קוד, פיתוח, תוכן ובניית קישורים.',
+      items: [
+        { label: 'בנייה ועיצוב מחדש של האתר', detail: 'מיפוי · עיצוב מחדש · ניקוי שאריות התבנית · 10 עמודי שירות ו-15 עמודי אזור · SEO טכני, Schema והפניות 301 · מדידת שיחות ופניות', amount: `${BUILD} ₪` },
+        { label: 'קידום אורגני חודשי', detail: 'קוד ופיתוח באתר · תוכן · בניית קישורים · מעקב ודוח חודשי', amount: `${MONTHLY} ₪ / חודש` },
+      ],
+      totals: [
+        { label: 'תשלום חודשי לפני מע״מ', amount: `${MONTHLY} ₪` },
+      ],
+      total: { label: 'סה״כ חד-פעמי לפני מע״מ', amount: `${BUILD} ₪` },
+      terms: 'המחירים אינם כוללים מע״מ. על הבנייה: תשלום אחד מלא עם אישור ההצעה. הקידום האורגני נגבה מדי חודש. אחסון, דומיין, רישיונות, Google Business Profile ופרסום ממומן אינם כלולים.',
+      confirms: [
+        'אישור היקף העבודה כפי שתואר בהצעה',
+        `אישור מחיר: ${BUILD} ₪ + מע״מ חד-פעמי, ו-${MONTHLY} ₪ + מע״מ לחודש`,
+        'אישור תנאי התשלום והתחייבות לספק גישות, חומרים ואישורים בזמן',
+      ],
+    };
+
+    try {
+      const res = await fetch('/api/proposal-sign', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ proposal: 'yourlocksmith-rebuild-seo', ...data, signature, summary, signedAt: new Date().toISOString() }),
+      });
+      if (res.ok || res.status === 202) {
+        form.style.display = 'none';
+        success.removeAttribute('hidden');
+        success.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      } else {
+        alert('משהו השתבש. נסו שוב או שלחו לי במייל ישירות.');
+      }
+    } catch {
+      alert('משהו השתבש בחיבור. נסו שוב.');
+    }
+  });
+})();
+</script>
+
+<style>
+/* ---------- HERO ---------- */
+.proposal-hero { padding: 120px 0 70px; position: relative; z-index: 2; }
+.proposal-hero h1 { font-size: clamp(2.4rem, 5.5vw, 4.4rem); font-weight: 800; letter-spacing: -0.02em; margin-top: 12px; line-height: 1.05; }
+.proposal-hero h1 em { font-style: normal; color: var(--gold, #ffd166); }
+.lede { color: rgba(255,255,255,0.78); max-width: 760px; margin-top: 18px; font-size: 1.05rem; line-height: 1.7; }
+.lede strong { color: #fff; font-weight: 700; }
+.meta { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; margin-top: 48px; padding: 22px 26px; border: 1px solid rgba(255,255,255,0.08); border-radius: 18px; background: rgba(255,255,255,0.02); }
+@media (min-width: 860px) { .meta { grid-template-columns: repeat(5, 1fr); } }
+.meta > div { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.meta span { font-size: 0.72rem; letter-spacing: 0.18em; text-transform: uppercase; color: rgba(255,255,255,0.45); }
+.meta strong { font-size: 1.02rem; color: #fff; overflow-wrap: anywhere; }
+
+section { padding: 60px 0; }
+.eyebrow { font-size: 0.78rem; letter-spacing: 0.22em; text-transform: uppercase; color: rgba(255,255,255,0.55); display: inline-block; }
+section h2 { font-size: clamp(1.9rem, 4vw, 2.8rem); font-weight: 800; letter-spacing: -0.02em; margin-top: 12px; }
+
+/* ---------- STATS ---------- */
+.stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin-top: 34px; }
+@media (min-width: 720px) { .stats { grid-template-columns: repeat(3, 1fr); } }
+@media (min-width: 1000px) { .stats { grid-template-columns: repeat(6, 1fr); } }
+.stat { display: flex; flex-direction: column; gap: 6px; padding: 22px 18px; border: 1px solid rgba(255,255,255,0.08); border-radius: 14px; background: rgba(255,255,255,0.02); min-width: 0; }
+.stat strong { font-size: 1.5rem; font-weight: 800; color: var(--gold, #ffd166); line-height: 1.2; overflow-wrap: anywhere; }
+.stat span { font-size: 0.82rem; color: rgba(255,255,255,0.6); line-height: 1.45; }
+
+/* ---------- FINDINGS / PAGES ---------- */
+.finds { display: grid; gap: 14px; margin-top: 34px; }
+@media (min-width: 900px) { .finds { grid-template-columns: 1fr 1fr; } }
+.find { display: grid; grid-template-columns: auto 1fr; gap: 0 18px; align-items: start; padding: 24px 26px; border: 1px solid rgba(255,255,255,0.08); border-radius: 16px; background: rgba(255,255,255,0.02); }
+.find .fn { font-family: 'Rubik', sans-serif; font-size: 1.1rem; font-weight: 700; color: var(--gold, #ffd166); padding-top: 3px; min-width: 2.2em; }
+.find h3 { font-size: 1.2rem; font-weight: 700; line-height: 1.35; }
+.find p { margin-top: 8px; color: rgba(255,255,255,0.72); line-height: 1.65; font-size: 0.95rem; }
+.src { margin-top: 16px; font-size: 0.8rem; color: rgba(255,255,255,0.42); }
+
+/* ---------- CALLOUT ---------- */
+.callout { margin-top: 26px; padding: 22px 26px; border: 1px solid rgba(255,209,102,0.22); border-inline-start: 3px solid var(--gold, #ffd166); border-radius: 0 16px 16px 0; background: rgba(255,209,102,0.05); }
+.callout h4 { font-size: 1.05rem; font-weight: 700; margin-bottom: 8px; color: #fff; }
+.callout p { color: rgba(255,255,255,0.78); line-height: 1.7; font-size: 0.97rem; }
+.callout strong { color: var(--gold, #ffd166); }
+
+/* ---------- SYSTEMS ---------- */
+.inc-grid { display: grid; grid-template-columns: 1fr; gap: 18px; margin-top: 34px; }
+@media (min-width: 720px) { .inc-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 1000px) { .inc-grid { grid-template-columns: repeat(3, 1fr); } }
+.inc-card { padding: 28px 26px; border: 1px solid rgba(255,255,255,0.08); border-radius: 18px; background: rgba(255,255,255,0.02); }
+.inc-icon { width: 46px; height: 46px; border-radius: 13px; display: grid; place-items: center; color: var(--gold, #ffd166); background: rgba(255,209,102,0.1); border: 1px solid rgba(255,209,102,0.2); margin-bottom: 16px; }
+.inc-icon svg { width: 23px; height: 23px; }
+.inc-card h3 { font-size: 1.15rem; font-weight: 700; margin-bottom: 8px; line-height: 1.35; }
+.inc-card p { color: rgba(255,255,255,0.7); line-height: 1.65; font-size: 0.94rem; }
+
+/* ---------- PHASES ---------- */
+.phase { margin-top: 18px; border: 1px solid rgba(255,255,255,0.08); border-radius: 18px; background: rgba(255,255,255,0.02); overflow: hidden; }
+.phase > header { display: flex; align-items: baseline; gap: 16px; padding: 18px 26px; border-bottom: 1px solid rgba(255,255,255,0.08); background: rgba(255,255,255,0.02); flex-wrap: wrap; }
+.phase .pn { font-family: 'Rubik', sans-serif; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.08em; color: var(--gold, #ffd166); border: 1px solid rgba(255,209,102,0.35); border-radius: 999px; padding: 4px 12px; white-space: nowrap; }
+.phase h3 { font-size: 1.3rem; font-weight: 700; letter-spacing: -0.01em; }
+.phase .when { margin-inline-start: auto; font-size: 0.78rem; letter-spacing: 0.12em; text-transform: uppercase; color: rgba(255,255,255,0.42); }
+.phase ul { list-style: none; padding: 20px 26px; display: grid; gap: 13px; margin: 0; }
+.phase li { position: relative; padding-inline-start: 22px; color: rgba(255,255,255,0.75); line-height: 1.68; font-size: 0.96rem; }
+.phase li::before { content: ''; position: absolute; inset-inline-start: 0; top: 10px; width: 8px; height: 8px; border-radius: 50%; background: rgba(255,209,102,0.65); }
+.phase li :global(strong) { color: #fff; font-weight: 700; }
+
+/* ---------- DECISIONS ---------- */
+.dec-grid { display: grid; grid-template-columns: 1fr; gap: 16px; margin-top: 34px; }
+@media (min-width: 900px) { .dec-grid { grid-template-columns: repeat(2, 1fr); } }
+.dec-card { padding: 26px; border: 1px solid rgba(120,180,255,0.18); border-radius: 18px; background: linear-gradient(180deg, rgba(120,180,255,0.05), rgba(255,255,255,0.01)); }
+.dec-card h3 { font-size: 1.1rem; font-weight: 700; margin-bottom: 10px; color: rgb(170, 200, 255); line-height: 1.35; }
+.dec-card p { color: rgba(255,255,255,0.72); line-height: 1.65; font-size: 0.92rem; }
+
+/* ---------- EXTRAS / NOT INCLUDED ---------- */
+.extras { margin-top: 20px; padding: 28px 32px; border: 1px solid rgba(255,255,255,0.1); border-radius: 22px; background: rgba(255,255,255,0.02); }
+.extras-head { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.extras-tag { display: inline-block; font-family: 'Rubik', sans-serif; font-size: 0.68rem; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: rgb(170, 200, 255); border: 1px solid rgba(120,180,255,0.32); border-radius: 999px; padding: 4px 13px; white-space: nowrap; }
+.extras-head h3 { font-size: 1.3rem; font-weight: 700; letter-spacing: -0.01em; }
+.extras-list { list-style: none; padding: 18px 0 0; margin: 18px 0 0; display: grid; gap: 10px; border-top: 1px solid rgba(255,255,255,0.07); }
+.extras-list li { position: relative; padding-inline-start: 22px; color: rgba(255,255,255,0.72); line-height: 1.65; font-size: 0.93rem; }
+.extras-list li::before { content: ''; position: absolute; inset-inline-start: 0; top: 9px; width: 7px; height: 7px; border-radius: 50%; background: rgba(120,180,255,0.6); }
+
+/* ---------- PRICE ---------- */
+.price h2 { margin-bottom: 28px; }
+.price-card { border: 1px solid rgba(255,255,255,0.12); border-radius: 22px; padding: 30px 36px; background: linear-gradient(180deg, rgba(255,209,102,0.08), rgba(255,255,255,0.02)); }
+.price-row { display: flex; justify-content: space-between; align-items: center; padding: 14px 0; border-top: 1px solid rgba(255,255,255,0.06); gap: 14px; }
+.price-row:first-of-type { border-top: none; }
+.price-row span { line-height: 1.55; }
+.price-row strong { font-weight: 700; color: #fff; font-size: 1.05rem; white-space: nowrap; unicode-bidi: plaintext; }
+.price-row.sub { color: rgba(255,255,255,0.7); }
+.price-row.sub strong { color: rgb(74, 222, 128); font-size: 0.95rem; }
+.price-row.timeline strong { color: var(--gold, #ffd166); font-size: 0.95rem; }
+.price-row.total { border-top: 1px solid rgba(255,209,102,0.4); padding-top: 22px; margin-top: 12px; }
+.price-row.total strong { font-size: 2rem; color: var(--gold, #ffd166); }
+.price-note { color: rgba(255,255,255,0.55); font-size: 0.85rem; margin-top: 16px; line-height: 1.7; }
+.price-note strong { color: rgba(255,255,255,0.8); }
+
+.hosting-card { margin-top: 20px; display: flex; align-items: center; justify-content: space-between; gap: 28px; padding: 30px 36px; border: 1px solid rgba(120,180,255,0.2); border-radius: 22px; background: linear-gradient(180deg, rgba(120,180,255,0.05), rgba(255,255,255,0.01)); flex-wrap: wrap; }
+.hosting-card h3 { font-size: 1.4rem; font-weight: 700; margin: 12px 0 0; }
+.hosting-card .extras-list { border-top: none; padding-top: 0; margin-top: 16px; }
+.hosting-price { display: flex; align-items: baseline; gap: 8px; color: var(--gold, #ffd166); }
+.hosting-price strong { font-size: 3rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.hosting-price span { font-size: 0.95rem; }
+
+/* ---------- SIGN ---------- */
+.sign-card { margin-top: 32px; padding: 32px; border: 1px solid rgba(255,255,255,0.12); border-radius: 22px; background: rgba(255,255,255,0.03); display: grid; gap: 20px; }
+.field-row { display: grid; grid-template-columns: 1fr; gap: 16px; }
+@media (min-width: 768px) { .field-row { grid-template-columns: 1fr 1fr; } }
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field label { font-size: 0.78rem; letter-spacing: 0.16em; text-transform: uppercase; color: rgba(255,255,255,0.55); }
+.field input { height: 48px; padding: 0 14px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.12); border-radius: 10px; color: #fff; font-size: 1rem; transition: border-color 0.2s; }
+.field input:focus { outline: none; border-color: var(--gold, #ffd166); }
+.confirms { display: grid; gap: 8px; padding: 14px 16px; border: 1px solid rgba(255,255,255,0.08); border-radius: 14px; background: rgba(0,0,0,0.2); }
+.check { display: grid; grid-template-columns: 22px 1fr; gap: 12px; align-items: start; cursor: pointer; padding: 10px 8px; border-radius: 10px; transition: background 0.15s; }
+.check:hover { background: rgba(255,255,255,0.04); }
+.check input[type=checkbox] { width: 18px; height: 18px; margin: 2px 0 0; accent-color: var(--gold, #ffd166); cursor: pointer; flex-shrink: 0; }
+.check span { line-height: 1.55; color: rgba(255,255,255,0.88); font-size: 0.95rem; }
+
+.signature-block { display: grid; gap: 10px; padding: 18px 20px; border: 1px solid rgba(255,255,255,0.12); border-radius: 14px; background: rgba(0,0,0,0.25); }
+.signature-block label { font-size: 0.78rem; letter-spacing: 0.16em; text-transform: uppercase; color: rgba(255,255,255,0.65); }
+.signature-block .hint { font-size: 0.85rem; color: rgba(255,255,255,0.55); margin: 0; }
+.sig-wrap { position: relative; width: 100%; }
+canvas#signature { display: block; width: 100%; height: 200px; background: #ffffff; border-radius: 10px; border: 1px solid rgba(255,255,255,0.16); cursor: crosshair; touch-action: none; }
+.sig-line { position: absolute; inset-inline: 24px; bottom: 38px; height: 1px; background: rgba(0,0,0,0.18); pointer-events: none; }
+.sig-x { position: absolute; inset-inline-start: 24px; bottom: 26px; font-size: 0.85rem; color: rgba(0,0,0,0.45); letter-spacing: 0.05em; pointer-events: none; font-family: 'Rubik', sans-serif; }
+.sig-actions { display: flex; justify-content: flex-end; }
+.btn-ghost { background: transparent; border: 1px solid rgba(255,255,255,0.18); color: rgba(255,255,255,0.7); padding: 8px 16px; border-radius: 8px; font-size: 0.85rem; cursor: pointer; transition: border-color 0.2s; }
+.btn-ghost:hover { border-color: rgba(255,255,255,0.4); color: #fff; }
+
+.sign-actions { margin-top: 12px; display: flex; flex-direction: column; gap: 14px; align-items: stretch; }
+.btn-primary { height: 56px; background: linear-gradient(135deg, var(--gold, #ffd166), #d4a534); color: #0a0a0a; border: none; font-size: 1.05rem; font-weight: 700; border-radius: 12px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 10px; transition: transform 0.2s, box-shadow 0.2s; }
+.btn-primary:hover { transform: translateY(-1px); box-shadow: 0 14px 30px -10px rgba(255,209,102,0.3); }
+.legal { color: rgba(255,255,255,0.5); font-size: 0.82rem; text-align: center; }
+
+.sign-success { margin-top: 32px; padding: 36px; border: 1px solid rgba(74,222,128,0.3); background: rgba(74,222,128,0.06); border-radius: 22px; text-align: center; }
+.sign-success h3 { font-size: 1.8rem; font-weight: 700; color: rgb(134, 239, 172); margin-bottom: 10px; }
+.sign-success p { color: rgba(255,255,255,0.85); line-height: 1.6; }
+
+@media (max-width: 720px) {
+  .proposal-hero { padding: 36px 0 50px; }
+  .proposal-hero h1 { font-size: 2.1rem; line-height: 1.15; }
+  .proposal-hero .lede { font-size: 0.98rem; }
+  .meta { gap: 12px; padding: 16px; margin-top: 24px; }
+  .meta strong { font-size: 0.92rem; }
+  section { padding: 44px 0; }
+  .price-card, .hosting-card, .extras { padding: 22px 20px; }
+  .price-row { flex-direction: column; align-items: flex-start; gap: 6px; }
+  .sign-card { padding: 22px 18px; }
+}
+</style>
+
+<style is:global>
+/* site.js מצפה לניווט הרגיל שהוסתר בעמוד הזה וזורק TypeError,
+ * מה ששובר את ה-IntersectionObserver שמוסיף .in — לכן כופים נראות. */
+[data-reveal] { opacity: 1 !important; transform: none !important; }
+html, body { overflow-x: clip; }
+</style>
+</Layout>
