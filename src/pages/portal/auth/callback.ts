@@ -4,12 +4,13 @@
 
 import type { APIRoute } from 'astro';
 import { createSupabaseServerClient } from '../../../lib/supabase';
+import { safeNext } from '../../../lib/safe-redirect';
 
 export const prerender = false;
 
 export const GET: APIRoute = async ({ url, cookies, request, redirect }) => {
   const code = url.searchParams.get('code');
-  const next = url.searchParams.get('next') ?? '/portal/dashboard';
+  const next = safeNext(url.searchParams.get('next'));
   const error = url.searchParams.get('error_description') ?? url.searchParams.get('error');
 
   if (error) {

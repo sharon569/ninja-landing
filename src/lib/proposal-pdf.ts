@@ -55,6 +55,11 @@ export async function generateProposalPDF(input: ProposalPDFInput): Promise<Buff
   }
 }
 
+/** Only a base64 PNG/JPEG data URL drawn by the signature canvas is accepted. */
+export function isSafeSignature(sig?: string): boolean {
+  return !!sig && sig.length < 600_000 && /^data:image\/(png|jpeg);base64,[A-Za-z0-9+/]+={0,2}$/.test(sig);
+}
+
 function escape(s: string) {
   return s
     .replace(/&/g, '&amp;')
@@ -176,7 +181,7 @@ ${body}
       <div>
         <div style="font-size:10px;letter-spacing:0.18em;text-transform:uppercase;color:#71717a;font-weight:700;margin-bottom:6px;">חתימה דיגיטלית</div>
         <div class="sig-box">
-          ${d.signature ? `<img src="${d.signature}" alt="חתימה">` : `<span class="sig-empty">לא צורפה חתימה</span>`}
+          ${isSafeSignature(d.signature) ? `<img src="${escape(d.signature!)}" alt="חתימה">` : `<span class="sig-empty">לא צורפה חתימה</span>`}
         </div>
       </div>
     </div>
