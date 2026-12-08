@@ -59,6 +59,7 @@ const year = new Date().getFullYear();
       <a href="/privacy">מדיניות פרטיות</a>
       <a href="/accessibility">הצהרת נגישות</a>
       <a href="/terms">תנאי שימוש</a>
+      <button type="button" class="f-consent" data-consent-open hidden>הגדרות עוגיות</button>
     </nav>
     <span>נבנה בלילות. בלי רעש. <i class="redot" aria-hidden="true"></i></span>
   </div>
@@ -69,4 +70,7 @@ const year = new Date().getFullYear();
   .f-legal { display: flex; flex-wrap: wrap; gap: 6px 18px; }
   .f-legal a { color: var(--ink-dim); font-size: 0.88rem; text-decoration: underline; text-underline-offset: 3px; }
   .f-legal a:hover { color: var(--gold); }
+  .f-consent { color: var(--ink-dim); font-size: 0.88rem; text-decoration: underline; text-underline-offset: 3px; padding: 0; }
+  .f-consent[hidden] { display: none; }
+  .f-consent:hover { color: var(--gold); }
 </style>

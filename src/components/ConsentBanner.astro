@@ -1,0 +1,85 @@
+---
+// Small, non-blocking cookie notice. Rendered only when a cookie-setting tag is configured
+// (GTM / GA4 / Meta Pixel env vars). Choice is stored in localStorage ("ninja_consent")
+// and pushed to Google Consent Mode via window.ninjaTracking.setConsent (see Analytics.astro).
+// Any element with [data-consent-open] (footer link) re-opens it.
+import { trackingEnabled, isTrackedPath } from '../lib/tracking';
+const show = trackingEnabled && isTrackedPath(Astro.url.pathname);
+---
+{show && (
+  <div class="consent" id="consentBanner" role="region" aria-label="הגדרות עוגיות" hidden>
+    <p class="consent-text">
+      אנחנו משתמשים בעוגיות כדי למדוד את האתר ואת הפרסום שלנו. אפשר לאשר הכל, או להשאיר רק את מה שהאתר צריך כדי לעבוד.
+      <a href="/privacy#cookies">פרטים במדיניות הפרטיות</a>
+    </p>
+    <div class="consent-actions">
+      <button type="button" class="consent-btn consent-all" data-consent="all">אישור הכל</button>
+      <button type="button" class="consent-btn consent-min" data-consent="necessary">רק נחוצות</button>
+    </div>
+  </div>
+)}
+{show && (
+  <script is:inline>
+  (function () {
+    var b = document.getElementById('consentBanner');
+    var t = window.ninjaTracking;
+    if (!b || !t) return;
+    function open() { b.hidden = false; }
+    function close() { b.hidden = true; }
+    if (!t.getConsent()) open();
+    b.addEventListener('click', function (e) {
+      var btn = e.target.closest('[data-consent]');
+      if (!btn) return;
+      t.setConsent(btn.getAttribute('data-consent'));
+      close();
+    });
+    document.addEventListener('click', function (e) {
+      var o = e.target.closest('[data-consent-open]');
+      if (!o) return;
+      e.preventDefault();
+      open();
+      var first = b.querySelector('button');
+      if (first) first.focus();
+    });
+    document.querySelectorAll('[data-consent-open]').forEach(function (el) { el.hidden = false; });
+  })();
+  </script>
+)}
+
+<style is:global>
+  .consent {
+    position: fixed;
+    z-index: 400;
+    bottom: 16px;
+    right: 16px;
+    left: auto;
+    max-width: 440px;
+    width: calc(100% - 32px);
+    padding: 16px 18px;
+    background: rgba(12, 14, 19, 0.97);
+    border: 1px solid rgba(255, 209, 102, 0.28);
+    border-radius: 14px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+    color: #f5f5f7;
+    font-size: 0.9rem;
+    line-height: 1.6;
+  }
+  .consent[hidden] { display: none; }
+  .consent-text a { color: #ffd166; text-decoration: underline; }
+  .consent-actions { display: flex; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
+  .consent-btn {
+    cursor: pointer;
+    padding: 10px 18px;
+    border-radius: 10px;
+    font-weight: 700;
+    font-size: 0.92rem;
+    font-family: inherit;
+  }
+  .consent-all { background: #d4001f; color: #fff; border: 1px solid #d4001f; }
+  .consent-all:hover { background: #b3001b; }
+  .consent-min { background: transparent; color: #f5f5f7; border: 1px solid rgba(255, 255, 255, 0.3); }
+  .consent-min:hover { border-color: #ffd166; }
+  @media (max-width: 720px) {
+    .consent { right: 12px; left: 12px; width: auto; max-width: none; bottom: 84px; }
+  }
+</style>

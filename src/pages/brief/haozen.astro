@@ -5,6 +5,7 @@
 // Self-contained <head> + reset keeps it isolated and predictable.
 // Structure: questions are split per-site (האוזן / in-ear) so the client
 // doesn't conflate the two, with shared general + ops sections around them.
+import Fonts from '../../components/Fonts.astro';
 ---
 <!doctype html>
 <html lang="he" dir="rtl">
@@ -13,12 +14,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="robots" content="noindex, nofollow" />
     <title>אפיון אתרים — האוזן | NINJA Digital</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;800;900&family=Rubik:wght@400;500;600;700;800;900&display=swap"
-      rel="stylesheet"
-    />
+    <Fonts />
+    <script src="/attribution.js" is:inline></script>
   </head>
   <body>
     <main class="brief" dir="rtl">
@@ -220,6 +217,7 @@
       const statusEl = document.getElementById('status')!;
       const doneEl = document.getElementById('done')!;
       const KEY = 'haozen_brief_draft';
+      const startedAt = performance.now();
       let step = 1;
 
       function render() {
@@ -277,9 +275,13 @@
         submitBtn.disabled = true;
         statusEl.textContent = 'שולח…';
         try {
-          const res = await fetch('/api/brief', { method: 'POST', body: new FormData(form) });
+          const fd = new FormData(form);
+          fd.set('_elapsed', String(Math.round(performance.now() - startedAt)));
+          const attr = (window as any).NinjaAttribution;
+          if (attr) attr.attach(fd);
+          const res = await fetch('/api/brief', { method: 'POST', headers: { Accept: 'application/json' }, body: fd });
           const out = await res.json();
-          if (out.success) {
+          if (out.ok || out.success) {
             localStorage.removeItem(KEY);
             form.hidden = true;
             document.querySelector('.brief-head')!.setAttribute('hidden', '');

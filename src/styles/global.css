@@ -15,6 +15,9 @@
   --red: #ff2a3c;
   --red-deep: #b3001b;
   --red-glow: rgba(255,42,60,0.35);
+  /* CTA fills: white text on these is >= 5.5:1 (WCAG AA). --red stays for accents. */
+  --red-cta: #d4001f;
+  --red-cta-deep: #9e0018;
   --gold: #ffd166;
   --gold-deep: #a07b00;
   --green: #2ee685;
@@ -102,11 +105,10 @@ body {
   position: relative;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  cursor: none;
 }
 img, svg { display: block; max-width: 100%; }
 a { color: inherit; text-decoration: none; }
-button { font-family: inherit; cursor: none; border: 0; background: none; color: inherit; }
+button { font-family: inherit; cursor: pointer; border: 0; background: none; color: inherit; }
 input, textarea, select {
   font-family: inherit;
   font-size: 1rem;
@@ -118,7 +120,6 @@ input, textarea, select {
   outline: none;
   transition: var(--t-fast);
   width: 100%;
-  cursor: none;
 }
 input:focus, textarea:focus, select:focus {
   border-color: var(--red);
@@ -126,76 +127,25 @@ input:focus, textarea:focus, select:focus {
 }
 .container { width: min(1240px, 92%); margin-inline: auto; }
 
-/* ---------- LOADER ---------- */
-.loader {
-  position: fixed; inset: 0;
-  background: var(--bg-0);
-  z-index: 9999;
-  display: grid; place-items: center;
-  transition: opacity 600ms ease, visibility 600ms ease;
-}
-.loader.done { opacity: 0; visibility: hidden; pointer-events: none; }
-.loader-inner { display: flex; flex-direction: column; align-items: center; gap: 28px; }
-.loader-shuriken {
-  width: 120px; height: 120px;
-  filter: drop-shadow(0 0 30px var(--red-glow));
-  animation: loaderPop 800ms cubic-bezier(.16,1,.3,1) both;
-}
-.loader-spin { animation: spin 1.6s linear infinite; }
-@keyframes loaderPop { 0% { transform: scale(0); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
-
-.loader-text {
-  font-family: 'Rubik', sans-serif;
-  font-size: 2.4rem; font-weight: 900;
-  letter-spacing: 0.4em;
-  background: linear-gradient(135deg, #fff, var(--gold));
-  -webkit-background-clip: text; background-clip: text; color: transparent;
-  animation: letterFade 1s ease 200ms both;
-}
-.loader-text span {
-  color: var(--red); -webkit-text-fill-color: var(--red);
-}
-@keyframes letterFade { 0% { opacity: 0; letter-spacing: 1em; } 100% { opacity: 1; letter-spacing: 0.4em; } }
-
-.loader-bar {
-  width: 220px; height: 2px;
-  background: rgba(255,255,255,0.08);
-  border-radius: 4px; overflow: hidden;
-}
-.loader-bar span {
-  display: block; height: 100%;
-  background: linear-gradient(to left, var(--red), var(--gold), var(--red));
-  background-size: 200% 100%;
-  animation: barFill 1.4s ease-out forwards, barGrad 1.4s linear infinite;
-}
-@keyframes barFill { 0% { width: 0; } 100% { width: 100%; } }
-@keyframes barGrad { 0% { background-position: 0 0; } 100% { background-position: 200% 0; } }
-
-/* ---------- CUSTOM CURSOR ---------- */
-.cursor-dot, .cursor-ring {
+/* ---------- CURSOR RING ----------
+   Decorative ring that trails the NATIVE cursor (never hides it).
+   Off on touch, small screens and reduced motion. */
+.cursor-ring {
   position: fixed; top: 0; left: 0;
   pointer-events: none;
   z-index: 9998;
   border-radius: 50%;
   will-change: transform;
-}
-.cursor-dot {
-  width: 6px; height: 6px;
-  background: var(--red);
-  box-shadow: 0 0 12px var(--red);
-  transition: transform 80ms ease, width 220ms ease, height 220ms ease, background 220ms ease;
-}
-.cursor-ring {
   width: 36px; height: 36px;
   border: 1.5px solid rgba(255,42,60,0.5);
-  transition: transform 200ms cubic-bezier(.4,0,.2,1), width 280ms ease, height 280ms ease, border-color 280ms ease;
+  opacity: 0;
+  transition: width 280ms ease, height 280ms ease, border-color 280ms ease, opacity 200ms ease;
 }
-.cursor-dot.active { width: 14px; height: 14px; background: var(--gold); box-shadow: 0 0 16px var(--gold); }
+.cursor-ring.on { opacity: 1; }
 .cursor-ring.active { width: 60px; height: 60px; border-color: var(--gold); }
 
 @media (max-width: 900px), (pointer: coarse) {
-  body, button, input, textarea, select { cursor: auto; }
-  .cursor-dot, .cursor-ring { display: none; }
+  .cursor-ring { display: none; }
 }
 
 /* ---------- SCROLL PROGRESS ---------- */
@@ -230,18 +180,6 @@ input:focus, textarea:focus, select:focus {
   mask-image: radial-gradient(ellipse 80% 80% at 50% 30%, black 30%, transparent 75%);
 }
 
-.kanji-bg {
-  position: fixed; left: 50%; top: 35%;
-  transform: translate(-50%, -50%);
-  font-family: 'Noto Serif JP', serif;
-  font-size: 60vw;
-  font-weight: 900;
-  color: rgba(255,42,60,0.025);
-  pointer-events: none;
-  z-index: 0;
-  user-select: none;
-  letter-spacing: -0.05em;
-}
 
 .floating-shuriken {
   position: fixed; border-radius: 50%; filter: blur(60px); pointer-events: none; z-index: 0; opacity: 0.4;
@@ -294,7 +232,7 @@ input:focus, textarea:focus, select:focus {
 .nav-links a:not(.cta-mini):hover::after { width: 100%; }
 
 .cta-mini {
-  background: linear-gradient(135deg, var(--red) 0%, var(--red-deep) 100%);
+  background: linear-gradient(135deg, var(--red-cta) 0%, var(--red-cta-deep) 100%);
   color: #fff !important;
   padding: 10px 20px;
   border-radius: var(--radius-sm);
@@ -321,7 +259,7 @@ input:focus, textarea:focus, select:focus {
 .btn.lg { padding: 18px 36px; font-size: 1.05rem; }
 .btn.full { width: 100%; justify-content: center; }
 .btn-primary {
-  background: linear-gradient(135deg, var(--red) 0%, var(--red-deep) 100%);
+  background: linear-gradient(135deg, var(--red-cta) 0%, var(--red-cta-deep) 100%);
   color: #fff;
   box-shadow: 0 12px 32px var(--red-glow);
 }
@@ -1123,7 +1061,7 @@ section h2 em {
 .faq-item summary {
   list-style: none;
   padding: 22px 28px;
-  cursor: none;
+  cursor: pointer;
   font-family: 'Rubik', sans-serif;
   font-weight: 700;
   font-size: 1.05rem;
@@ -1206,6 +1144,13 @@ section h2 em {
 .form-status { grid-column: 1 / -1; min-height: 20px; font-size: 0.95rem; }
 .form-status.ok { color: var(--green); }
 .form-status.err { color: var(--red); }
+.field .req { color: var(--gold); font-weight: 700; margin-inline-start: 4px; }
+.field-error { min-height: 0; margin-top: 6px; font-size: 0.85rem; color: #ff6b78; }
+.field-error:empty { display: none; }
+input[aria-invalid="true"], textarea[aria-invalid="true"], select[aria-invalid="true"] {
+  border-color: #ff6b78;
+}
+.hp-field { position: absolute !important; left: -9999px !important; width: 1px; height: 1px; overflow: hidden; }
 
 /* ---------- FOOTER ---------- */
 .footer {
@@ -1270,8 +1215,29 @@ section h2 em {
 }
 
 /* ---------- REVEAL ---------- */
-[data-reveal] { opacity: 0; transform: translateY(40px); transition: opacity 800ms cubic-bezier(.16,1,.3,1), transform 800ms cubic-bezier(.16,1,.3,1); }
-[data-reveal].in { opacity: 1; transform: translateY(0); }
+/* Hidden-until-revealed only when JS runs (html.js is set inline in <head>).
+   Without JS everything is visible. */
+html.js [data-reveal] { opacity: 0; transform: translateY(40px); transition: opacity 800ms cubic-bezier(.16,1,.3,1), transform 800ms cubic-bezier(.16,1,.3,1); }
+html.js [data-reveal].in { opacity: 1; transform: translateY(0); }
+
+/* Above-the-fold hero entrance: CSS only, never invisible (starts at 0.5 opacity),
+   independent of JS, so LCP text paints immediately. */
+html.js .hero [data-reveal],
+html.js .page-hero [data-reveal] {
+  opacity: 1;
+  transform: none;
+  transition: none;
+  animation: heroIn 700ms cubic-bezier(.16,1,.3,1) both;
+}
+.hero [data-reveal]:nth-child(2), .page-hero [data-reveal]:nth-child(2) { animation-delay: 60ms; }
+.hero [data-reveal]:nth-child(3), .page-hero [data-reveal]:nth-child(3) { animation-delay: 120ms; }
+.hero [data-reveal]:nth-child(4), .page-hero [data-reveal]:nth-child(4) { animation-delay: 180ms; }
+.hero [data-reveal]:nth-child(n+5) { animation-delay: 240ms; }
+@keyframes heroIn { from { opacity: 0.5; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  html.js [data-reveal] { opacity: 1; transform: none; transition: none; }
+  html.js .hero [data-reveal], html.js .page-hero [data-reveal] { animation: none; }
+}
 
 /* ---------- RESPONSIVE ---------- */
 @media (max-width: 1024px) {
@@ -1479,11 +1445,8 @@ section h2 em {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
-  /* Restore native cursor — custom cursor depends on smooth motion */
-  html, body, button, input, textarea, select, a { cursor: auto !important; }
-  .cursor-dot, .cursor-ring,
-  .floating-shuriken, .hero-particles,
-  .arena-kanji, .kanji-bg { display: none !important; }
+  .cursor-ring,
+  .floating-shuriken, .hero-particles { display: none !important; }
 }
 ::selection { background: var(--red); color: #fff; }
 ::-webkit-scrollbar { width: 10px; }
@@ -1701,8 +1664,6 @@ section h2 em {
   .ninja-half, .ninja-slice-line { display: none !important; animation: none !important; }
 }
 
-/* Hide loader entirely on subsequent page loads in the session */
-html.skip-loader .loader { display: none !important; }
 
 /* ========================================================================
    MORE SERVICES tease (homepage)
@@ -3167,17 +3128,6 @@ html.skip-loader .loader { display: none !important; }
   -webkit-mask-image: radial-gradient(ellipse at center, #000 50%, transparent 90%);
 }
 
-.arena-kanji {
-  position: absolute;
-  font-family: 'Noto Serif JP', serif;
-  font-weight: 900;
-  font-size: 28rem;
-  line-height: 1;
-  color: rgba(255,42,60,0.045);
-  top: 50%; left: 50%;
-  transform: translate(-50%, -50%);
-  pointer-events: none;
-}
 
 .game-hud {
   position: absolute; top: 16px; left: 16px; right: 16px;
@@ -3261,8 +3211,8 @@ html.skip-loader .loader { display: none !important; }
   transition: transform 200ms, border-color 200ms, box-shadow 200ms;
   animation: target-float 7s ease-in-out infinite;
   will-change: transform, left, top;
-  outline: none;
 }
+.target:focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
 .target::before {
   content: ''; position: absolute; inset: 9px;
   border-radius: 50%;
@@ -3413,7 +3363,6 @@ html.skip-loader .loader { display: none !important; }
   .target { width: 78px; height: 78px; }
   .target .t-label { font-size: 0.58rem; }
   .target .t-value { font-size: 0.92rem; }
-  .arena-kanji { font-size: 16rem; }
   .game-hud { gap: 8px; top: 12px; left: 12px; right: 12px; }
   .hud-stat { padding: 6px 10px; }
   .hud-stat span { font-size: 0.6rem; }
@@ -3427,5 +3376,4 @@ html.skip-loader .loader { display: none !important; }
 @media (prefers-reduced-motion: reduce) {
   .target { animation: none !important; }
   .thrown-shuriken { animation-duration: 200ms !important; }
-  .arena-kanji { display: none; }
 }

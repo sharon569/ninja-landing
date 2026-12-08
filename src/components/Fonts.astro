@@ -1,0 +1,25 @@
+---
+// Self-hosted Rubik + Heebo (variable, Hebrew + Latin subsets) from @fontsource-variable.
+// Replaces the Google Fonts request: no third-party connection, no render-blocking CSS,
+// and one variable file per subset covers every weight the site uses (300-900).
+// Only the hero face (Rubik, Hebrew subset) is preloaded.
+import rubikHe from '@fontsource-variable/rubik/files/rubik-hebrew-wght-normal.woff2?url';
+import rubikLatin from '@fontsource-variable/rubik/files/rubik-latin-wght-normal.woff2?url';
+import heeboHe from '@fontsource-variable/heebo/files/heebo-hebrew-wght-normal.woff2?url';
+import heeboLatin from '@fontsource-variable/heebo/files/heebo-latin-wght-normal.woff2?url';
+
+const HE = 'U+0307-0308,U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F';
+const LATIN = 'U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD';
+
+const face = (family: string, url: string, range: string) =>
+  `@font-face{font-family:'${family}';font-style:normal;font-display:swap;font-weight:100 900;src:url(${url}) format('woff2-variations'),url(${url}) format('woff2');unicode-range:${range};}`;
+
+const css = [
+  face('Rubik', rubikHe, HE),
+  face('Rubik', rubikLatin, LATIN),
+  face('Heebo', heeboHe, HE),
+  face('Heebo', heeboLatin, LATIN),
+].join('');
+---
+<link rel="preload" href={rubikHe} as="font" type="font/woff2" crossorigin />
+<style is:inline set:html={css}></style>

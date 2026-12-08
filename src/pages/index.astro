@@ -1,4 +1,5 @@
 ---
+export const prerender = true;
 import Layout from '../layouts/Layout.astro';
 import { getCollection } from 'astro:content';
 import { facts, caseMetrics, credentials, markets, expertise } from '../data/brand-facts';
@@ -408,9 +409,8 @@ try {
     </div>
 
     <div class="game-frame" data-reveal>
-      <div class="game-arena" id="gameArena" data-cursor="link" role="application" aria-label="משחק זריקת שורקנים על מטרות KPI">
+      <div class="game-arena" id="gameArena" data-cursor="link" role="group" aria-label="משחק זריקת שורקנים על מטרות. אפשר לשחק גם במקלדת: Tab למעבר בין מטרות, Enter לזריקה.">
         <div class="arena-grid" aria-hidden="true"></div>
-        <div class="arena-kanji" aria-hidden="true">忍</div>
 
         <div class="game-hud" role="status" aria-live="polite" aria-atomic="true">
           <div class="hud-stat"><span>פגיעות</span><b id="hudHits">0</b></div>
@@ -419,7 +419,7 @@ try {
           <button class="hud-reset" id="hudReset" type="button" aria-label="התחל מחדש" data-cursor="link"><span aria-hidden="true">↻</span></button>
         </div>
 
-        <div class="game-hint" id="gameHint">לחצו / הקישו על המטרה כדי לזרוק שורקן</div>
+        <div class="game-hint" id="gameHint">לחצו על מטרה כדי לזרוק שורקן (או Tab ו-Enter)</div>
 
         <div class="target" data-kpi="chimneyLeads" data-value={caseMetrics.chimneyLeads.value} data-cursor="link" tabindex="0" role="button" aria-label="פגעו במטרה: פניות פי 3.75">
           <span class="t-label">פניות</span><span class="t-value"><bdi dir="ltr">{caseMetrics.chimneyLeads.value}</bdi></span>

@@ -1,0 +1,119 @@
+---
+// Head-level measurement bootstrap.
+// 1. Google Consent Mode v2 defaults (everything denied except necessary) BEFORE any tag.
+// 2. A stored choice ("all") is re-applied immediately.
+// 3. GTM / gtag / Meta Pixel load lazily: on first interaction or when the browser is idle
+//    (protects LCP). `eager` loads right away (used on /thank-you so the conversion fires).
+// 4. Vercel Web Analytics + Speed Insights (cookie-less) in production builds.
+import { GTM_ID, GA4_ID, META_PIXEL_ID, isTrackedPath } from '../lib/tracking';
+
+interface Props { eager?: boolean }
+const { eager = false } = Astro.props;
+
+const tracked = isTrackedPath(Astro.url.pathname);
+const cfg = { gtm: GTM_ID, ga4: GA4_ID, pixel: META_PIXEL_ID, eager };
+const vercelInsights = import.meta.env.PROD;
+---
+{tracked && (
+<script is:inline define:vars={{ cfg }}>
+(function () {
+  var w = window, d = document;
+  w.dataLayer = w.dataLayer || [];
+  w.gtag = w.gtag || function () { w.dataLayer.push(arguments); };
+  var GRANTED = { ad_storage: 'granted', ad_user_data: 'granted', ad_personalization: 'granted', analytics_storage: 'granted', personalization_storage: 'granted' };
+  var DENIED = { ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: 'denied', personalization_storage: 'denied' };
+  w.gtag('consent', 'default', {
+    ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied',
+    analytics_storage: 'denied', personalization_storage: 'denied',
+    functionality_storage: 'granted', security_storage: 'granted',
+    wait_for_update: 500
+  });
+  w.gtag('set', 'ads_data_redaction', true);
+  w.gtag('set', 'url_passthrough', true);
+
+  var KEY = 'ninja_consent';
+  var choice = null;
+  try {
+    var s = JSON.parse(localStorage.getItem(KEY) || 'null');
+    if (s && s.v === 1 && (s.choice === 'all' || s.choice === 'necessary')) choice = s.choice;
+  } catch (e) {}
+  if (choice === 'all') w.gtag('consent', 'update', GRANTED);
+
+  var loaded = false, pixelLoaded = false;
+  function addScript(src) {
+    var el = d.createElement('script');
+    el.async = true; el.src = src;
+    d.head.appendChild(el);
+  }
+  function loadPixel() {
+    if (!cfg.pixel || pixelLoaded) return;
+    pixelLoaded = true;
+    /* Meta Pixel base code (queue stub) */
+    if (!w.fbq) {
+      var n = w.fbq = function () { n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments); };
+      if (!w._fbq) w._fbq = n;
+      n.push = n; n.loaded = true; n.version = '2.0'; n.queue = [];
+    }
+    addScript('https://connect.facebook.net/en_US/fbevents.js');
+    w.fbq('consent', 'grant');
+    w.fbq('init', cfg.pixel);
+    w.fbq('track', 'PageView');
+  }
+  function load() {
+    if (loaded) return;
+    loaded = true;
+    if (cfg.gtm) {
+      w.dataLayer.push({ 'gtm.start': Date.now(), event: 'gtm.js' });
+      addScript('https://www.googletagmanager.com/gtm.js?id=' + encodeURIComponent(cfg.gtm));
+    } else if (cfg.ga4) {
+      addScript('https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(cfg.ga4));
+      w.gtag('js', new Date());
+      w.gtag('config', cfg.ga4);
+    }
+    if (choice === 'all') loadPixel();
+  }
+
+  w.ninjaTracking = {
+    cfg: cfg,
+    directGa4: !cfg.gtm && !!cfg.ga4,
+    getConsent: function () { return choice; },
+    setConsent: function (c) {
+      if (c !== 'all' && c !== 'necessary') return;
+      choice = c;
+      try { localStorage.setItem(KEY, JSON.stringify({ v: 1, choice: c, ts: Date.now() })); } catch (e) {}
+      w.gtag('consent', 'update', c === 'all' ? GRANTED : DENIED);
+      w.dataLayer.push({ event: 'consent_update', consent_choice: c });
+      if (c === 'all' && loaded) loadPixel();
+      if (c !== 'all' && w.fbq) w.fbq('consent', 'revoke');
+    },
+    load: load
+  };
+
+  if (!cfg.gtm && !cfg.ga4 && !cfg.pixel) return;
+  if (cfg.eager) { load(); return; }
+
+  var evs = ['pointerdown', 'keydown', 'scroll', 'touchstart'];
+  function onFirst() {
+    evs.forEach(function (e) { w.removeEventListener(e, onFirst, { passive: true }); });
+    load();
+  }
+  evs.forEach(function (e) { w.addEventListener(e, onFirst, { passive: true, once: true }); });
+  function idle() {
+    if ('requestIdleCallback' in w) w.requestIdleCallback(load, { timeout: 4000 });
+    else setTimeout(load, 2500);
+  }
+  if (d.readyState === 'complete') idle();
+  else w.addEventListener('load', idle, { once: true });
+})();
+</script>
+)}
+{tracked && vercelInsights && (
+  <Fragment>
+    <script is:inline>
+      window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+      window.si = window.si || function () { (window.siq = window.siq || []).push(arguments); };
+    </script>
+    <script is:inline defer src="/_vercel/insights/script.js"></script>
+    <script is:inline defer src="/_vercel/speed-insights/script.js"></script>
+  </Fragment>
+)}

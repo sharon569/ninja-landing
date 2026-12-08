@@ -5,72 +5,134 @@
 const yearEl = document.getElementById('year');
 if (yearEl) yearEl.textContent = new Date().getFullYear();
 
-// ---------- LOADER (only on first visit per session) ----------
-const _loaderEl = document.getElementById('loader');
-const _loaderShown = (() => { try { return sessionStorage.getItem('ninjaLoaderShown'); } catch { return null; } })();
-if (_loaderShown && _loaderEl) {
-  _loaderEl.classList.add('done');
-} else {
-  window.addEventListener('load', () => {
-    setTimeout(() => {
-      if (_loaderEl) _loaderEl.classList.add('done');
-      try { sessionStorage.setItem('ninjaLoaderShown', '1'); } catch {}
-    }, 1100);
-  });
-  setTimeout(() => {
-    if (_loaderEl) _loaderEl.classList.add('done');
-    try { sessionStorage.setItem('ninjaLoaderShown', '1'); } catch {}
-  }, 2400);
+const REDUCED_MOTION = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// ============================================================
+// MEASUREMENT: one helper for every event (dataLayer → GTM;
+// gtag directly only when GA4 runs without GTM; Meta Pixel for leads)
+// ============================================================
+function track(event, params) {
+  params = params || {};
+  window.dataLayer = window.dataLayer || [];
+  window.dataLayer.push(Object.assign({ event: event }, params));
+  const t = window.ninjaTracking;
+  if (t && t.directGa4 && typeof window.gtag === 'function') window.gtag('event', event, params);
+  if (event === 'generate_lead' && typeof window.fbq === 'function') {
+    window.fbq('track', 'Lead', { content_name: params.lead_topic || '' }, { eventID: params.lead_id });
+  }
+}
+window.ninjaTrack = track;
+
+// Where on the page an element lives (for {location} params).
+function ctaLocation(el) {
+  const explicit = el.closest('[data-cta-location]');
+  if (explicit) return explicit.getAttribute('data-cta-location');
+  if (el.closest('.nav, header')) return 'nav';
+  if (el.closest('footer')) return 'footer';
+  const sec = el.closest('section[id], section[class]');
+  if (sec) return sec.id || sec.className.split(' ')[0];
+  return 'page';
 }
 
-// ---------- CUSTOM CURSOR ----------
-const cursorDot = document.getElementById('cursorDot');
+// ---------- WHATSAPP: prefilled text per page (built centrally) ----------
+const WA_NUMBER = '972545822451';
+const pageLabel = document.body.dataset.pageLabel || document.title.split('|')[0].trim();
+const waText = 'היי, הגעתי מעמוד ' + pageLabel;
+document.querySelectorAll('a[href*="wa.me/"]').forEach((a) => {
+  try {
+    const u = new URL(a.href);
+    if (!u.pathname.includes(WA_NUMBER)) return;
+    if (!u.searchParams.has('text')) {
+      // encodeURIComponent (%20), not URLSearchParams ('+'), which WhatsApp may show literally.
+      a.href = u.origin + u.pathname + '?text=' + encodeURIComponent(waText);
+    }
+  } catch {}
+});
+
+// ---------- CLICK EVENTS: contact channels + CTAs ----------
+document.addEventListener('click', (e) => {
+  const a = e.target.closest('a, button');
+  if (!a) return;
+  const href = a.getAttribute('href') || '';
+  const loc = ctaLocation(a);
+  if (href.includes('wa.me/')) { track('contact_whatsapp', { location: loc }); return; }
+  if (href.startsWith('tel:')) { track('contact_phone', { location: loc }); return; }
+  if (href.startsWith('mailto:')) { track('contact_email', { location: loc }); return; }
+  if (a.matches('.btn, .cta-mini, [data-cta]') && a.type !== 'submit') {
+    track('cta_click', {
+      location: loc,
+      cta_text: (a.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 80),
+      cta_href: href.slice(0, 200),
+    });
+  }
+}, { capture: true });
+
+// ---------- SCROLL MILESTONES ----------
+(() => {
+  const marks = [25, 50, 75, 90];
+  const fired = new Set();
+  const onScrollDepth = () => {
+    const h = document.documentElement;
+    const max = h.scrollHeight - h.clientHeight;
+    if (max <= 0) return;
+    const pct = (h.scrollTop / max) * 100;
+    for (const m of marks) {
+      if (pct >= m && !fired.has(m)) {
+        fired.add(m);
+        track('scroll_depth', { percent: m });
+      }
+    }
+    if (fired.size === marks.length) window.removeEventListener('scroll', onScrollDepth);
+  };
+  window.addEventListener('scroll', onScrollDepth, { passive: true });
+})();
+
+// ---------- THANK-YOU: fire generate_lead once, only for a lead the server confirmed ----------
+(() => {
+  if (!document.querySelector('[data-thank-you]')) return;
+  let pending = null;
+  try {
+    pending = JSON.parse(sessionStorage.getItem('ninja_pending_lead') || 'null');
+    sessionStorage.removeItem('ninja_pending_lead');
+  } catch {}
+  if (pending && pending.lead_id) {
+    track('generate_lead', {
+      lead_id: pending.lead_id,
+      form_id: pending.form_id || 'contact',
+      lead_topic: pending.lead_topic || '',
+      lead_source_page: pending.page || '',
+    });
+  }
+})();
+
+// ---------- CURSOR RING (follows the native cursor; never hides it) ----------
 const cursorRing = document.getElementById('cursorRing');
-let mouseX = 0, mouseY = 0;
-let ringX = 0, ringY = 0;
-
-if (window.matchMedia('(pointer: fine)').matches) {
-  document.addEventListener('mousemove', (e) => {
-    mouseX = e.clientX;
-    mouseY = e.clientY;
-    cursorDot.style.transform = `translate(${mouseX - 3}px, ${mouseY - 3}px)`;
-  });
-
-  // Ring follows with delay
+if (cursorRing && !REDUCED_MOTION && window.matchMedia('(pointer: fine)').matches && window.innerWidth > 900) {
+  let mouseX = 0, mouseY = 0, ringX = 0, ringY = 0, running = false;
   const animateRing = () => {
     ringX += (mouseX - ringX) * 0.18;
     ringY += (mouseY - ringY) * 0.18;
     cursorRing.style.transform = `translate(${ringX - 18}px, ${ringY - 18}px)`;
-    requestAnimationFrame(animateRing);
+    if (Math.abs(mouseX - ringX) > 0.3 || Math.abs(mouseY - ringY) > 0.3) requestAnimationFrame(animateRing);
+    else running = false;
   };
-  animateRing();
-
-  // Hover states
-  document.querySelectorAll('a, button, [data-cursor], summary, input, textarea, select').forEach(el => {
-    el.addEventListener('mouseenter', () => {
-      cursorDot.classList.add('active');
-      cursorRing.classList.add('active');
-    });
-    el.addEventListener('mouseleave', () => {
-      cursorDot.classList.remove('active');
-      cursorRing.classList.remove('active');
-    });
+  document.addEventListener('mousemove', (e) => {
+    mouseX = e.clientX;
+    mouseY = e.clientY;
+    cursorRing.classList.add('on');
+    if (!running) { running = true; requestAnimationFrame(animateRing); }
+  }, { passive: true });
+  document.addEventListener('mouseover', (e) => {
+    const hit = e.target.closest && e.target.closest('a, button, [data-cursor], summary, input, textarea, select');
+    cursorRing.classList.toggle('active', !!hit);
   });
-
-  // Hide on leaving viewport
-  document.addEventListener('mouseleave', () => {
-    cursorDot.style.opacity = '0';
-    cursorRing.style.opacity = '0';
-  });
-  document.addEventListener('mouseenter', () => {
-    cursorDot.style.opacity = '1';
-    cursorRing.style.opacity = '1';
-  });
+  document.addEventListener('mouseleave', () => cursorRing.classList.remove('on'));
 }
 
 // ---------- SCROLL PROGRESS BAR ----------
 const scrollProgress = document.getElementById('scrollProgress');
 const updateScrollProgress = () => {
+  if (!scrollProgress) return;
   const h = document.documentElement;
   const scrolled = h.scrollTop / (h.scrollHeight - h.clientHeight);
   scrollProgress.style.width = (scrolled * 100) + '%';
@@ -80,6 +142,7 @@ window.addEventListener('scroll', updateScrollProgress, { passive: true });
 // ---------- NAV SCROLL EFFECT ----------
 const nav = document.getElementById('nav');
 const onScroll = () => {
+  if (!nav) return;
   if (window.scrollY > 30) nav.classList.add('scrolled');
   else nav.classList.remove('scrolled');
 };
@@ -92,6 +155,7 @@ const navLinks = document.getElementById('navLinks');
 const MOBILE_BREAKPOINT = 900;
 
 const closeMobileMenu = () => {
+  if (!navLinks || !burger) return;
   navLinks.classList.remove('open');
   burger.classList.remove('open');
   burger.setAttribute('aria-expanded', 'false');
@@ -100,7 +164,7 @@ const closeMobileMenu = () => {
   document.querySelectorAll('.nav-dd').forEach(dd => dd.classList.remove('dd-open'));
 };
 
-burger.addEventListener('click', () => {
+if (burger && navLinks) burger.addEventListener('click', () => {
   const opening = !navLinks.classList.contains('open');
   navLinks.classList.toggle('open');
   burger.classList.toggle('open');
@@ -127,7 +191,7 @@ document.querySelectorAll('.nav-dd .nav-trigger').forEach(trigger => {
 });
 
 // Close mobile menu when clicking any actual destination link (NOT the dropdown trigger itself)
-navLinks.querySelectorAll('a:not(.nav-trigger)').forEach(a => {
+if (navLinks) navLinks.querySelectorAll('a:not(.nav-trigger)').forEach(a => {
   a.addEventListener('click', () => {
     if (window.innerWidth <= MOBILE_BREAKPOINT) closeMobileMenu();
   });
@@ -140,6 +204,9 @@ window.addEventListener('resize', () => {
 
 // ---------- REVEAL ON SCROLL ----------
 const revealEls = document.querySelectorAll('[data-reveal]');
+if (!('IntersectionObserver' in window)) {
+  revealEls.forEach(el => el.classList.add('in'));
+}
 const io = new IntersectionObserver((entries) => {
   entries.forEach(entry => {
     if (entry.isIntersecting) {
@@ -165,10 +232,10 @@ const animateCounter = (el) => {
   const target = parseFloat(el.dataset.count);
   const suffix = el.dataset.suffix || (el.querySelector('span') ? el.querySelector('span').textContent : '');
   const isDecimal = el.dataset.suffix === '.';
-  const duration = 1800;
+  const duration = REDUCED_MOTION ? 0 : 1800;
   const start = performance.now();
   const tick = (now) => {
-    const t = Math.min(1, (now - start) / duration);
+    const t = duration ? Math.min(1, (now - start) / duration) : 1;
     const eased = 1 - Math.pow(1 - t, 3);
     let val = target * eased;
     let display;
@@ -206,7 +273,7 @@ const counterIO = new IntersectionObserver((entries) => {
 counters.forEach(c => counterIO.observe(c));
 
 // ---------- TILT CARDS ----------
-document.querySelectorAll('[data-tilt]').forEach(card => {
+if (!REDUCED_MOTION) document.querySelectorAll('[data-tilt]').forEach(card => {
   card.addEventListener('mousemove', (e) => {
     const rect = card.getBoundingClientRect();
     const x = e.clientX - rect.left;
@@ -227,7 +294,7 @@ document.querySelectorAll('[data-tilt]').forEach(card => {
 });
 
 // ---------- MAGNETIC BUTTONS ----------
-document.querySelectorAll('[data-magnetic]').forEach(btn => {
+if (!REDUCED_MOTION) document.querySelectorAll('[data-magnetic]').forEach(btn => {
   btn.addEventListener('mousemove', (e) => {
     const rect = btn.getBoundingClientRect();
     const x = e.clientX - rect.left - rect.width / 2;
@@ -239,7 +306,7 @@ document.querySelectorAll('[data-magnetic]').forEach(btn => {
 
 // ---------- HERO PARALLAX (mouse tracking) ----------
 const heroVisual = document.getElementById('heroVisual');
-if (heroVisual) {
+if (heroVisual && !REDUCED_MOTION) {
   const hero = document.getElementById('hero');
   const parallaxItems = heroVisual.querySelectorAll('[data-parallax]');
   const shuriken = heroVisual.querySelector('.hero-shuriken');
@@ -269,7 +336,7 @@ if (heroVisual) {
 
 // ---------- HERO PARTICLES ----------
 const particlesContainer = document.getElementById('heroParticles');
-if (particlesContainer) {
+if (particlesContainer && !REDUCED_MOTION) {
   const particleCount = 30;
   for (let i = 0; i < particleCount; i++) {
     const p = document.createElement('span');
@@ -316,59 +383,122 @@ document.querySelectorAll('.faq-item').forEach(item => {
   });
 });
 
-// ---------- FORM HANDLING ----------
+// ---------- FORM HANDLING (contact) ----------
+// Field-level errors (aria-invalid + aria-describedby), attribution + time-to-submit
+// sent to /api/lead. generate_lead fires on /thank-you, only after the server
+// confirmed the lead with a lead_id.
 const form = document.getElementById('leadForm');
 const status = document.getElementById('formStatus');
+const formStart = performance.now();
 
-if (form) form.addEventListener('submit', async (e) => {
-  e.preventDefault();
-  status.className = 'form-status';
-  status.textContent = '';
-
-  const name = form.name.value.trim();
-  const phone = form.phone.value.trim();
-
-  if (!name || name.length < 2) {
-    status.classList.add('err');
-    status.textContent = 'שם מלא נדרש';
-    return;
+function setFieldError(input, msg) {
+  if (!input) return;
+  const errId = input.id + '-error';
+  let err = document.getElementById(errId);
+  if (!err) {
+    err = document.createElement('p');
+    err.id = errId;
+    err.className = 'field-error';
+    input.insertAdjacentElement('afterend', err);
   }
-
-  const phoneClean = phone.replace(/[\s\-]/g, '');
-  if (!/^0\d{8,9}$/.test(phoneClean)) {
-    status.classList.add('err');
-    status.textContent = 'טלפון לא תקין (לדוגמה: 050-0000000)';
-    return;
+  err.textContent = msg || '';
+  if (msg) {
+    input.setAttribute('aria-invalid', 'true');
+    const ids = new Set((input.getAttribute('aria-describedby') || '').split(' ').filter(Boolean));
+    ids.add(errId);
+    input.setAttribute('aria-describedby', [...ids].join(' '));
+  } else {
+    input.removeAttribute('aria-invalid');
   }
+}
 
-  const btn = form.querySelector('button[type="submit"]');
-  const original = btn.textContent;
-  btn.textContent = 'שולח...';
-  btn.disabled = true;
+const PHONE_RE = /^(0\d{8,9}|\+?\d{9,15})$/;
+function validateLeadForm() {
+  const errors = [];
+  const name = form.elements.name;
+  const phone = form.elements.phone;
+  const email = form.elements.email;
+  const nameV = name.value.trim();
+  const phoneV = phone.value.replace(/[\s\-().]/g, '');
+  const emailV = email ? email.value.trim() : '';
+  setFieldError(name, nameV.length < 2 ? 'נא להזין שם מלא' : '');
+  if (nameV.length < 2) errors.push(name);
+  setFieldError(phone, !PHONE_RE.test(phoneV) ? 'נא להזין טלפון תקין, לדוגמה 050-0000000' : '');
+  if (!PHONE_RE.test(phoneV)) errors.push(phone);
+  if (email) {
+    const bad = emailV && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailV);
+    setFieldError(email, bad ? 'כתובת המייל לא תקינה' : '');
+    if (bad) errors.push(email);
+  }
+  return errors;
+}
 
-  try {
-    const res = await fetch(form.action, {
-      method: 'POST',
-      headers: { 'Accept': 'application/json' },
-      body: new FormData(form)
-    });
-    const data = await res.json().catch(() => ({}));
-    if (res.ok && (data.success === 'true' || data.success === true)) {
-      status.classList.add('ok');
-      status.textContent = '✓ קיבלנו! נחזור אליכם תוך 24 שעות.';
-      form.reset();
-    } else {
+if (form) {
+  ['name', 'phone', 'email'].forEach((n) => {
+    const el = form.elements[n];
+    if (el) el.addEventListener('blur', () => { if (el.getAttribute('aria-invalid') === 'true') validateLeadForm(); });
+  });
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    status.className = 'form-status';
+    status.textContent = '';
+
+    const errors = validateLeadForm();
+    if (errors.length) {
       status.classList.add('err');
-      status.textContent = 'שליחה נכשלה. נסה שוב או חייג 054-582-2451.';
+      status.textContent = 'יש לתקן את השדות המסומנים.';
+      errors[0].focus();
+      return;
     }
-  } catch (err) {
-    status.classList.add('err');
-    status.textContent = 'שליחה נכשלה. בדקו חיבור אינטרנט.';
-  } finally {
-    btn.textContent = original;
-    btn.disabled = false;
-  }
-});
+
+    const btn = form.querySelector('button[type="submit"]');
+    const original = btn.textContent;
+    btn.textContent = 'שולח...';
+    btn.disabled = true;
+
+    const fd = new FormData(form);
+    fd.set('_elapsed', String(Math.round(performance.now() - formStart)));
+    fd.set('page', location.pathname);
+    if (window.NinjaAttribution) window.NinjaAttribution.attach(fd);
+
+    try {
+      const res = await fetch(form.action, {
+        method: 'POST',
+        headers: { 'Accept': 'application/json' },
+        body: fd,
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.ok) {
+        if (data.lead_id) {
+          try {
+            sessionStorage.setItem('ninja_pending_lead', JSON.stringify({
+              lead_id: data.lead_id,
+              form_id: 'contact',
+              lead_topic: (form.elements.topic && form.elements.topic.value) || '',
+              page: location.pathname,
+            }));
+          } catch {}
+        }
+        status.classList.add('ok');
+        status.textContent = 'קיבלנו! מעבירים אתכם...';
+        form.reset();
+        window.location.href = '/thank-you';
+        return;
+      }
+      status.classList.add('err');
+      status.textContent = data.error === 'invalid_phone'
+        ? 'הטלפון לא תקין. נסו שוב.'
+        : 'השליחה נכשלה. נסו שוב או כתבו לנו ב-WhatsApp: 054-582-2451.';
+    } catch (err) {
+      status.classList.add('err');
+      status.textContent = 'השליחה נכשלה. בדקו את החיבור לאינטרנט ונסו שוב.';
+    } finally {
+      btn.textContent = original;
+      btn.disabled = false;
+    }
+  });
+}
 
 // ---------- SMOOTH SCROLL ----------
 document.querySelectorAll('a[href^="#"]').forEach(a => {
@@ -379,7 +509,7 @@ document.querySelectorAll('a[href^="#"]').forEach(a => {
       if (target) {
         e.preventDefault();
         const top = target.getBoundingClientRect().top + window.scrollY - 70;
-        window.scrollTo({ top, behavior: 'smooth' });
+        window.scrollTo({ top, behavior: REDUCED_MOTION ? 'auto' : 'smooth' });
       }
     }
   });
@@ -777,11 +907,15 @@ document.querySelectorAll('a[href^="#"]').forEach(a => {
     const banner = document.createElement('div');
     banner.className = 'victory-banner';
     banner.innerHTML = `
-      <h3>🥷 חמש פגיעות. דיוק מלא.</h3>
+      <h3>חמש פגיעות. דיוק מלא.</h3>
       <p>כל מטרה כאן היא מספר אמיתי מקייס שלנו.<br>רוצים לראות איך זה נראה אצלכם?</p>
       <a href="/contact" class="btn btn-primary" data-cursor="link">לתיאום פגישה</a>
     `;
     arena.appendChild(banner);
+    if (arena.contains(document.activeElement) || document.activeElement === document.body) {
+      const cta = banner.querySelector('a');
+      if (cta) cta.focus();
+    }
   }
 
   function rearm(t) {
@@ -793,38 +927,44 @@ document.querySelectorAll('a[href^="#"]').forEach(a => {
     }, 750);
   }
 
-  arena.addEventListener('click', (e) => {
+  // One code path for mouse, touch and keyboard throws.
+  function throwAt(x, y, t) {
     if (gameOver) return;
-    if (e.target.closest('.game-hud')) return;
-    if (e.target.closest('.victory-banner')) return;
-
     const r = arena.getBoundingClientRect();
-    const x = e.clientX - r.left;
-    const y = e.clientY - r.top;
-
-    spawnShuriken(x, y);
+    if (!REDUCED_MOTION) spawnShuriken(x, y);
     if (hint) hint.classList.add('hidden');
 
-    const t = e.target.closest('.target');
     if (t && !t.classList.contains('hit')) {
       hits++;
       t.classList.add('hit');
       const tr = t.getBoundingClientRect();
       const cx = (tr.left + tr.width / 2) - r.left;
       const cy = (tr.top + tr.height / 2) - r.top;
-      setTimeout(() => spawnSparks(cx, cy), 220);
+      if (!REDUCED_MOTION) setTimeout(() => spawnSparks(cx, cy), 220);
       spawnKpiFly(cx, cy, t.dataset.value || '');
       updateHUD();
       if (hits >= 5) {
         gameOver = true;
-        setTimeout(showVictory, 600);
+        setTimeout(showVictory, REDUCED_MOTION ? 0 : 600);
       } else {
+        // Keep keyboard focus inside the game: move to the next live target.
+        if (document.activeElement === t) {
+          const next = targets.find(o => o !== t && !o.classList.contains('hit'));
+          if (next) next.focus();
+        }
         rearm(t);
       }
     } else if (!t) {
       misses++;
       updateHUD();
     }
+  }
+
+  arena.addEventListener('click', (e) => {
+    if (e.target.closest('.game-hud')) return;
+    if (e.target.closest('.victory-banner')) return;
+    const r = arena.getBoundingClientRect();
+    throwAt(e.clientX - r.left, e.clientY - r.top, e.target.closest('.target'));
   });
 
   reset.addEventListener('click', (e) => {
@@ -843,12 +983,14 @@ document.querySelectorAll('a[href^="#"]').forEach(a => {
     updateHUD();
   });
 
-  // Keyboard a11y — Enter/Space on focused target counts as a hit
+  // Keyboard: Tab between targets, Enter/Space throws at the focused one.
   targets.forEach(t => {
     t.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault();
-        t.click();
+        const r = arena.getBoundingClientRect();
+        const tr = t.getBoundingClientRect();
+        throwAt(tr.left + tr.width / 2 - r.left, tr.top + tr.height / 2 - r.top, t);
       }
     });
   });

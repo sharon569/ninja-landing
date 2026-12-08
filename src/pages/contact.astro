@@ -1,4 +1,5 @@
 ---
+export const prerender = true;
 import Layout from '../layouts/Layout.astro';
 ---
 
@@ -46,7 +47,7 @@ import Layout from '../layouts/Layout.astro';
       <h2 data-reveal>שלוש דרכים <em>להגיע אלינו.</em></h2>
       <p data-reveal>מענה בשעות העבודה. הכי מהיר: WhatsApp.</p>
 
-      <address class="contact-direct">
+      <address class="contact-direct" data-cta-location="contact-direct">
         <a href="mailto:sharon@samp.ninja" class="cd" data-cursor="link">
           <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path fill="currentColor" d="M20 4H4a2 2 0 00-2 2v12a2 2 0 002 2h16a2 2 0 002-2V6a2 2 0 00-2-2zm0 4l-8 5-8-5V6l8 5 8-5z"/></svg>
           <div><span class="cd-l">מייל</span><strong>sharon@samp.ninja</strong></div>
@@ -65,19 +66,22 @@ import Layout from '../layouts/Layout.astro';
     <form class="contact-form" id="leadForm" novalidate aria-labelledby="lead-form-title"
           action="/api/lead" method="POST" data-reveal>
       <h2 id="lead-form-title" class="visually-hidden">טופס יצירת קשר</h2>
-      <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <div class="hp-field" aria-hidden="true">
+        <label for="website">אתר (לא למלא)</label>
+        <input type="text" id="website" name="_honey" tabindex="-1" autocomplete="off" />
+      </div>
 
       <div class="field">
-        <label for="name">שם מלא</label>
-        <input type="text" id="name" name="name" required autocomplete="name" placeholder="הקלידו שם מלא" />
+        <label for="name">שם מלא<span class="req" aria-hidden="true">*</span></label>
+        <input type="text" id="name" name="name" required aria-required="true" maxlength="80" autocomplete="name" placeholder="הקלידו שם מלא" />
       </div>
       <div class="field">
-        <label for="phone">טלפון</label>
-        <input type="tel" id="phone" name="phone" required autocomplete="tel" placeholder="050-0000000" />
+        <label for="phone">טלפון<span class="req" aria-hidden="true">*</span></label>
+        <input type="tel" id="phone" name="phone" required aria-required="true" maxlength="20" inputmode="tel" autocomplete="tel" placeholder="050-0000000" dir="ltr" />
       </div>
       <div class="field">
         <label for="email">דוא״ל</label>
-        <input type="email" id="email" name="email" autocomplete="email" placeholder="name@business.co.il" />
+        <input type="email" id="email" name="email" maxlength="254" autocomplete="email" placeholder="name@business.co.il" dir="ltr" />
       </div>
       <div class="field">
         <label for="topic">מעוניינים ב—</label>
@@ -110,8 +114,9 @@ import Layout from '../layouts/Layout.astro';
       </div>
       <div class="field full">
         <label for="msg">פרטים נוספים</label>
-        <textarea id="msg" name="msg" rows="4" placeholder="ספרו לנו על העסק שלכם..."></textarea>
+        <textarea id="msg" name="msg" rows="4" maxlength="2000" placeholder="ספרו לנו על העסק שלכם..."></textarea>
       </div>
+      <p class="form-required-note field full"><span class="req" aria-hidden="true">*</span> שדות חובה</p>
       <button type="submit" class="btn btn-primary lg full" data-magnetic data-cursor="link">שליחה</button>
       <p class="form-privacy field full">הפרטים ישמשו רק כדי לחזור אליכם בנוגע לפנייה, ויישמרו אצלנו ואצל ספקי השירות שלנו (שליחת מייל ואחסון). אין חובה חוקית למסור אותם, אבל בלי שם וטלפון לא נוכל לחזור אליכם. אפשר לבקש לעיין בפרטים, לתקן או למחוק אותם. הפרטים המלאים ב<a href="/privacy">מדיניות הפרטיות</a>.</p>
       <div class="form-status" id="formStatus" role="status" aria-live="polite"></div>
@@ -124,4 +129,6 @@ import Layout from '../layouts/Layout.astro';
 <style is:global>
   .form-privacy { font-size: 0.82rem; line-height: 1.6; color: var(--ink-mute); margin-top: 4px; }
   .form-privacy a { color: var(--gold); text-decoration: underline; }
+  .contact-form input[dir="ltr"] { text-align: right; }
+  .form-required-note { font-size: 0.82rem; color: var(--ink-mute); margin: 0; }
 </style>

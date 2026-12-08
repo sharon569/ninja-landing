@@ -25,7 +25,7 @@ export default defineConfig({
   },
   integrations: [
     sitemap({
-      filter: (page) => !page.includes('/portal/') && !page.includes('/proposal/') && !page.includes('/brief/'),
+      filter: (page) => !page.includes('/portal/') && !page.includes('/proposal/') && !page.includes('/brief/') && !page.includes('/thank-you'),
       i18n: { defaultLocale: 'he', locales: { he: 'he-IL' } },
       serialize(item) {
         const url = item.url;

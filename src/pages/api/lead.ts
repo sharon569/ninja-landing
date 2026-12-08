@@ -1,4 +1,9 @@
 import type { APIRoute } from 'astro';
+import {
+  readLead, validateLead, isTooFast, parseAttribution, rateLimited, normalizePhone,
+  type Attribution,
+} from '../../lib/lead-safety';
+import { saveLead, markLeadNotified } from '../../lib/lead-store';
 
 export const prerender = false;
 
@@ -25,64 +30,119 @@ const SERVICE_BLURBS: Record<string, string> = {
   'ניהול רשתות חברתיות': 'תוכנית תוכן, עיצובים, ריילס ומענה, מתואמים עם הפרסום הממומן.',
 };
 
+// Flow: parse → honeypot / time-to-submit / rate-limit → validate & bound →
+// persist to Supabase `leads` (best effort) → email (Resend) → { ok, lead_id }.
+// A lead counts as accepted if it was saved OR emailed; it is never lost silently.
+// Native (no-JS) form posts get a 303 redirect to /thank-you instead of JSON.
 export const POST: APIRoute = async ({ request }) => {
+  const wantsJson = (request.headers.get('accept') ?? '').includes('application/json');
+  const reply = (body: Record<string, unknown>, status = 200) => {
+    if (wantsJson) return json(body, status);
+    const to = body.ok ? '/thank-you' : `/contact?error=${encodeURIComponent(String(body.error ?? 'failed'))}#leadForm`;
+    return new Response(null, { status: 303, headers: { Location: to } });
+  };
+
+  const len = Number(request.headers.get('content-length') ?? '0');
+  if (len > 64 * 1024) return reply({ ok: false, success: false, error: 'too_large' }, 413);
+
   let form: FormData;
   try {
     form = await request.formData();
   } catch {
-    return json({ success: false, error: 'invalid_form' }, 400);
-  }
-
-  if (str(form.get('_honey'))) {
-    return json({ success: true });
-  }
-
-  const name = str(form.get('name'));
-  const phone = str(form.get('phone'));
-  const email = str(form.get('email'));
-  const topic = str(form.get('topic'));
-  const msg = str(form.get('msg'));
-
-  if (name.length < 2) {
-    return json({ success: false, error: 'invalid_name' }, 400);
-  }
-  if (!/^0\d{8,9}$/.test(phone.replace(/[\s\-]/g, ''))) {
-    return json({ success: false, error: 'invalid_phone' }, 400);
+    return reply({ ok: false, success: false, error: 'invalid_form' }, 400);
   }
 
   const ip = request.headers.get('x-forwarded-for')?.split(',')[0].trim() ?? 'unknown';
-  console.log('[lead]', JSON.stringify({ name, phone, email, topic, msg: msg.slice(0, 200), ip }));
+
+  // Bots: answer like a success (no signal to retry) but without a lead_id,
+  // so the page never fires a conversion for them.
+  if ((form.get('_honey') ?? '').toString().trim() || isTooFast(form.get('_elapsed'))) {
+    console.log('[lead] dropped as bot', ip);
+    return reply({ ok: true, success: true, lead_id: null });
+  }
+  if (rateLimited(`lead:${ip}`)) {
+    return reply({ ok: false, success: false, error: 'rate_limited' }, 429);
+  }
+
+  const lead = readLead(form);
+  const v = validateLead(lead);
+  if (!v.ok) return reply({ ok: false, success: false, error: v.error }, 400);
+
+  const attribution = parseAttribution(form.get('attribution'));
+  const { name, phone, email, topic, msg } = lead;
+  const page = lead.page || refererPath(request);
+  const lead_id = crypto.randomUUID();
+
+  console.log('[lead]', JSON.stringify({ lead_id, name, phone, email, topic, msg: msg.slice(0, 200), page, ip }));
+
+  const { saved } = await saveLead({
+    id: lead_id,
+    name,
+    phone: normalizePhone(phone),
+    email: email || null,
+    topic: topic || null,
+    message: msg || null,
+    source_page: page || null,
+    attribution,
+    user_agent: (request.headers.get('user-agent') ?? '').slice(0, 300) || null,
+  });
 
   const key = process.env.RESEND_API_KEY;
   if (!key) {
-    return json({ success: true, transport: 'logged_only' });
+    // No email transport configured (local/dev): keep the previous behaviour and accept.
+    console.warn('[lead] RESEND_API_KEY missing; saved to DB:', saved);
+    return reply({ ok: true, success: true, lead_id, transport: saved ? 'db_only' : 'logged_only' });
   }
 
   const adminRes = await sendEmail(key, {
     to: [TO_EMAIL],
     reply_to: email || undefined,
     subject: `ליד חדש: ${name}${topic ? ` (${topic})` : ''}`,
-    html: renderAdmin({ name, phone, email, topic, msg, ip }),
+    html: renderAdmin({ name, phone, email, topic, msg, ip, page, lead_id, attribution, saved }),
+  }).catch((err) => {
+    console.error('[lead] resend error', (err as Error).message);
+    return { ok: false } as Response;
   });
 
-  if (!adminRes.ok) {
-    return json({ success: false, error: 'send_failed' }, 502);
+  if (saved) await markLeadNotified(lead_id, adminRes.ok);
+
+  if (!adminRes.ok && !saved) {
+    // Neither stored nor emailed: tell the visitor so they can use WhatsApp/phone.
+    return reply({ ok: false, success: false, error: 'send_failed' }, 502);
   }
 
-  if (email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+  if (email && adminRes.ok) {
     const customerRes = await sendEmail(key, {
       to: [email],
       reply_to: REPLY_TO_CUSTOMER,
-      subject: `תודה ${name}, קיבלנו את פנייתך`,
+      subject: `תודה ${name}, קיבלנו את הפנייה`,
       html: renderCustomer({ name, phone, topic, msg }),
-    });
+    }).catch(() => ({ ok: false }) as Response);
     if (!customerRes.ok) {
       console.error('[lead] customer thank-you failed but admin sent — continuing');
     }
   }
 
-  return json({ success: true });
+  return reply({ ok: true, success: true, lead_id });
 };
+
+function refererPath(request: Request): string {
+  try {
+    const r = request.headers.get('referer');
+    return r ? new URL(r).pathname.slice(0, 200) : '';
+  } catch {
+    return '';
+  }
+}
+
+function touchLine(label: string, t: Attribution['first']): string {
+  if (!t) return '';
+  const parts = Object.entries(t)
+    .filter(([k]) => k !== 'ts')
+    .map(([k, v]) => `${k}=${v}`)
+    .join(' · ');
+  return parts ? `${label}: ${parts}${t.ts ? ` (${t.ts.slice(0, 10)})` : ''}` : '';
+}
 
 async function sendEmail(
   key: string,
@@ -103,9 +163,6 @@ async function sendEmail(
   return res;
 }
 
-function str(v: FormDataEntryValue | null) {
-  return (v ?? '').toString().trim();
-}
 
 function json(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), {
@@ -123,7 +180,10 @@ function escape(s: string) {
     .replace(/'/g, '&#39;');
 }
 
-function renderAdmin(d: { name: string; phone: string; email: string; topic: string; msg: string; ip: string }) {
+function renderAdmin(d: {
+  name: string; phone: string; email: string; topic: string; msg: string; ip: string;
+  page: string; lead_id: string; attribution: Attribution; saved: boolean;
+}) {
   const row = (label: string, value: string) =>
     value
       ? `<tr><td style="padding:6px 10px;border-bottom:1px solid #eee;"><strong>${escape(label)}</strong></td><td style="padding:6px 10px;border-bottom:1px solid #eee;">${escape(value)}</td></tr>`
@@ -136,7 +196,12 @@ function renderAdmin(d: { name: string; phone: string; email: string; topic: str
         ${row('טלפון', d.phone)}
         ${row('אימייל', d.email)}
         ${row('מעוניין ב', d.topic)}
+        ${row('עמוד', d.page)}
+        ${row('מקור ראשון', touchLine('first', d.attribution.first))}
+        ${row('מקור אחרון', touchLine('last', d.attribution.last))}
         ${row('IP', d.ip)}
+        ${row('מזהה ליד', d.lead_id)}
+        ${row('נשמר ב-DB', d.saved ? 'כן' : 'לא (רק במייל)')}
       </table>
       ${d.msg ? `<h3 style="margin-top:22px;">פרטים נוספים</h3><div style="white-space:pre-wrap;background:#f7f7f7;padding:12px;border-radius:6px;">${escape(d.msg)}</div>` : ''}
     </div>
@@ -166,7 +231,7 @@ function renderCustomer(d: { name: string; phone: string; topic: string; msg: st
           <div style="font-family:'Rubik',Arial,sans-serif;font-weight:900;letter-spacing:0.22em;font-size:13px;color:#0a0a0a;">NINJA DIGITAL</div>
         </div>
         <h1 style="font-family:'Rubik',Arial,sans-serif;font-size:30px;font-weight:900;color:#0a0a0a;margin:0 0 14px;text-align:center;line-height:1.15;letter-spacing:-0.01em;">תודה, ${escape(d.name)}.</h1>
-        <p style="color:#52525b;font-size:16px;line-height:1.7;margin:0 0 28px;text-align:center;">קיבלנו את פנייתך. נחזור אליך תוך 24 שעות עם תוכנית התקפה ראשונית.</p>
+        <p style="color:#52525b;font-size:16px;line-height:1.7;margin:0 0 28px;text-align:center;">קיבלנו את הפנייה. נחזור אליכם בתוך יום עבודה.</p>
         ${blurb ? `<div style="border-right:3px solid #ff2a3c;background:#fafafa;padding:18px 22px;margin-bottom:28px;border-radius:6px;color:#27272a;font-size:14px;line-height:1.75;">${escape(blurb)}</div>` : ''}
         ${recap ? `
         <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="background:#fafafa;border-radius:12px;margin-bottom:28px;border-collapse:separate;">
