@@ -1,0 +1,29 @@
+---
+/**
+ * <Eyebrow> — the small pill label above a heading.
+ * tone: red (default, the house style) | gold (proof / numbers) | quiet (no fill).
+ * Text is kept short (1–3 words). Red on the dark tint is 5.4:1.
+ */
+interface Props {
+  tone?: 'red' | 'gold' | 'quiet';
+  as?: 'span' | 'p' | 'div';
+  class?: string;
+}
+const { tone = 'red', as: Tag = 'span', class: extra } = Astro.props;
+---
+
+<Tag class:list={['eyebrow', 'ui-eyebrow', `ui-eyebrow--${tone}`, extra]}><slot /></Tag>
+
+<style>
+  /* Base look comes from .eyebrow in global.css (kept for existing pages). */
+  .ui-eyebrow--gold {
+    color: var(--gold);
+    border-color: rgba(255,209,102,0.3);
+    background: var(--tint-gold);
+  }
+  .ui-eyebrow--quiet {
+    color: var(--ink-dim);
+    border-color: var(--line-2);
+    background: transparent;
+  }
+</style>

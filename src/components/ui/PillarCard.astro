@@ -1,0 +1,97 @@
+---
+/**
+ * <PillarCard> — one of the four service pillars (בנייה · פרסום · אורגני · שימור).
+ * Lists the services under the pillar from src/data/services.ts and links to
+ * the pillar anchor on /services. The PillarGlyph lights the pillar's blade.
+ */
+import { pillars, servicesByPillar, type PillarKey } from '../../data/services';
+import PillarGlyph from './PillarGlyph.astro';
+import Shuriken from '../Shuriken.astro';
+
+interface Props {
+  pillar: PillarKey;
+  href?: string;
+  /** Max services to list (the rest are reachable through the link). */
+  limit?: number;
+  headingLevel?: 2 | 3 | 4;
+  class?: string;
+}
+
+const { pillar: key, href = `/services#pillar-${key}`, limit = 6, headingLevel = 3, class: extra } = Astro.props;
+const pillar = pillars[key];
+const items = servicesByPillar(key);
+const shown = items.slice(0, limit);
+const more = items.length - shown.length;
+const H = `h${headingLevel}` as 'h2' | 'h3' | 'h4';
+---
+
+<article class:list={['pillar-card', extra]} data-pillar={key}>
+  <div class="pillar-card__top">
+    <PillarGlyph active={[key]} size={44} />
+    <span class="pillar-card__en" lang="en">{pillar.en}</span>
+  </div>
+  <H class="pillar-card__title">{pillar.title}</H>
+  <p class="pillar-card__tagline">{pillar.tagline}</p>
+  <ul class="pillar-card__list">
+    {shown.map((s) => (
+      <li>
+        <Shuriken variant="bullet" />
+        <a href={`/services/${s.slug}`}>{s.subtitle}</a>
+      </li>
+    ))}
+  </ul>
+  <a class="pillar-card__more" href={href} data-cta-location={`pillar-${key}`}>
+    {more > 0 ? `עוד ${more} שירותים ב${pillar.title}` : `הכול על ${pillar.title}`}
+    <span aria-hidden="true">←</span>
+  </a>
+</article>
+
+<style>
+  .pillar-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    padding: var(--space-6);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    background: var(--surface-card);
+    transition: border-color var(--t-base), transform var(--t-base);
+  }
+  .pillar-card:hover { border-color: var(--line-red); transform: translateY(-4px); }
+  .pillar-card__top { display: flex; align-items: center; justify-content: space-between; }
+  .pillar-card__en {
+    font-family: var(--font-display);
+    font-size: var(--fs-xs);
+    font-weight: 700;
+    letter-spacing: var(--tracking-caps);
+    text-transform: uppercase;
+    color: var(--ink-mute);
+  }
+  .pillar-card__title {
+    font-family: var(--font-display);
+    font-size: var(--fs-xl);
+    font-weight: 900;
+    line-height: var(--lh-tight);
+  }
+  .pillar-card__tagline { color: var(--ink-dim); font-size: var(--fs-body-sm); }
+  .pillar-card__list { list-style: none; display: grid; gap: var(--space-2); margin-block: var(--space-2); }
+  .pillar-card__list li { display: flex; align-items: baseline; gap: var(--space-2); font-size: var(--fs-body-sm); }
+  .pillar-card__list a { color: var(--ink); padding-block: 2px; transition: color var(--t-fast); }
+  .pillar-card__list a:hover { color: var(--gold); }
+  .pillar-card__more {
+    margin-top: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 44px;
+    color: var(--gold);
+    font-weight: 700;
+    font-size: var(--fs-body-sm);
+  }
+  .pillar-card__more span { transition: transform var(--t-fast); }
+  .pillar-card__more:hover span { transform: translateX(-4px); }
+  @media (prefers-reduced-motion: reduce) {
+    .pillar-card:hover { transform: none; }
+  }
+</style>

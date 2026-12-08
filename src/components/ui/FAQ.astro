@@ -1,0 +1,107 @@
+---
+/**
+ * <FAQ> — accessible accordion on native <details>/<summary>.
+ * Keyboard, screen readers and find-in-page work without JS. `exclusive`
+ * gives the group a shared `name` so only one answer is open at a time
+ * (supported browsers; others simply allow several open).
+ * `schema` emits FAQPage JSON-LD — use it once per page, and only when the
+ * answers are visible on that page.
+ * Answers are plain text; keep them short and factual (claims policy applies).
+ */
+import { uid } from '../../lib/uid';
+
+interface Item { q: string; a: string }
+interface Props {
+  items: Item[];
+  exclusive?: boolean;
+  schema?: boolean;
+  /** Open the first item by default. */
+  openFirst?: boolean;
+  headingLevel?: 3 | 4;
+  class?: string;
+}
+
+const { items, exclusive = true, schema = false, openFirst = false, headingLevel = 3, class: extra } = Astro.props;
+const group = uid('faq');
+const H = `h${headingLevel}` as 'h3' | 'h4';
+const jsonLd = schema
+  ? JSON.stringify({
+      '@context': 'https://schema.org',
+      '@type': 'FAQPage',
+      mainEntity: items.map((i) => ({ '@type': 'Question', name: i.q, acceptedAnswer: { '@type': 'Answer', text: i.a } })),
+    })
+  : null;
+---
+
+<div class:list={['ui-faq', extra]}>
+  {items.map((item, i) => (
+    <details class="ui-faq__item" name={exclusive ? group : undefined} open={openFirst && i === 0}>
+      <summary class="ui-faq__q">
+        <H class="ui-faq__h">{item.q}</H>
+        <span class="ui-faq__icon" aria-hidden="true"></span>
+      </summary>
+      <div class="ui-faq__a"><p>{item.a}</p></div>
+    </details>
+  ))}
+</div>
+{jsonLd && <script type="application/ld+json" set:html={jsonLd} />}
+
+<style>
+  .ui-faq { display: flex; flex-direction: column; gap: var(--space-3); max-width: 800px; margin-inline: auto; }
+  .ui-faq__item {
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--surface-glass);
+    overflow: hidden;
+    transition: border-color var(--t-base), background var(--t-base);
+  }
+  .ui-faq__item:hover { border-color: var(--line-2); }
+  .ui-faq__item[open] { border-color: var(--red); background: rgba(20,22,28,0.85); box-shadow: var(--shadow-card); }
+
+  .ui-faq__q {
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    min-height: 44px;
+    padding: 20px 28px;
+    cursor: pointer;
+  }
+  .ui-faq__q::-webkit-details-marker { display: none; }
+  .ui-faq__q:focus-visible { outline: 2px solid var(--gold); outline-offset: -2px; border-radius: var(--radius); }
+  .ui-faq__h {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: var(--fs-body-lg);
+    line-height: 1.4;
+    transition: color var(--t-fast);
+  }
+  .ui-faq__q:hover .ui-faq__h { color: var(--gold); }
+
+  /* Plus that turns into a cross: two bars, no glyph font needed. */
+  .ui-faq__icon {
+    position: relative;
+    flex: none;
+    width: 32px; height: 32px;
+    border: 1px solid var(--line-red);
+    border-radius: 50%;
+    transition: transform var(--t-base), background var(--t-base), border-color var(--t-base);
+  }
+  .ui-faq__icon::before,
+  .ui-faq__icon::after {
+    content: '';
+    position: absolute;
+    top: 50%; left: 50%;
+    width: 12px; height: 2px;
+    margin: -1px 0 0 -6px;
+    background: var(--red);
+    border-radius: 2px;
+  }
+  .ui-faq__icon::after { transform: rotate(90deg); }
+  .ui-faq__item[open] .ui-faq__icon { transform: rotate(135deg); background: var(--red-cta); border-color: var(--red-cta); }
+  .ui-faq__item[open] .ui-faq__icon::before,
+  .ui-faq__item[open] .ui-faq__icon::after { background: var(--on-cta); }
+
+  .ui-faq__a { padding: 0 28px 24px; color: var(--ink-dim); line-height: var(--lh-relaxed); font-size: var(--fs-body); max-width: var(--measure); }
+</style>

@@ -1,0 +1,59 @@
+---
+/**
+ * <PillarGlyph> — the shuriken as a system.
+ * Four blades = four pillars, clockwise from the top:
+ *   build (N) · ads (E) · organic (S) · retention (W)
+ * Active blades are filled with the mark gradient; the rest are hairline
+ * outlines. Used on PillarCard (one blade) and CaseCard (the blades a case
+ * actually used). Decorative unless `label` is given.
+ */
+import type { PillarKey } from '../../data/services';
+import { uid } from '../../lib/uid';
+
+interface Props {
+  active: PillarKey[];
+  size?: number;
+  label?: string;
+  class?: string;
+}
+
+const { active, size = 48, label, class: extra } = Astro.props;
+const id = uid('pg');
+
+const BLADES: Record<PillarKey, string> = {
+  build: 'M32 4 L38 26 L32 32 L26 26 Z',
+  ads: 'M60 32 L38 38 L32 32 L38 26 Z',
+  organic: 'M32 60 L26 38 L32 32 L38 38 Z',
+  retention: 'M4 32 L26 26 L32 32 L26 38 Z',
+};
+const order: PillarKey[] = ['build', 'ads', 'organic', 'retention'];
+const a11y = label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': 'true' as const };
+---
+
+<svg class:list={['pillar-glyph', extra]} viewBox="0 0 64 64" width={size} height={size} focusable="false" {...a11y}>
+  <defs>
+    <linearGradient id={id} x1="0" x2="1" y1="0" y2="1">
+      <stop offset="0" style="stop-color:var(--blade-red)" />
+      <stop offset="1" style="stop-color:var(--mark-deep-red)" />
+    </linearGradient>
+  </defs>
+  {order.map((k) => (
+    <path
+      d={BLADES[k]}
+      class:list={['pillar-glyph__blade', { 'is-on': active.includes(k) }]}
+      fill={active.includes(k) ? `url(#${id})` : 'none'}
+    />
+  ))}
+  <circle cx="32" cy="32" r="3.2" class="pillar-glyph__core" />
+</svg>
+
+<style>
+  .pillar-glyph { flex: none; overflow: visible; }
+  .pillar-glyph__blade {
+    stroke: var(--line-2);
+    stroke-width: 1.2;
+    stroke-linejoin: round;
+  }
+  .pillar-glyph__blade.is-on { stroke: var(--gold); filter: drop-shadow(0 0 6px var(--red-glow)); }
+  .pillar-glyph__core { fill: var(--mark-core); stroke: var(--gold); stroke-width: 1; }
+</style>

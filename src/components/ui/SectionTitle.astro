@@ -1,0 +1,130 @@
+---
+/**
+ * <SectionTitle> — eyebrow + heading + lead, with the "blade cut" accent.
+ *
+ *   <SectionTitle eyebrow="עבודות" title="תוצאות" accent="שאפשר לבדוק" lead="..." id="work-title" />
+ *
+ * The accent words are set in the Blade gradient (red → gold) and drawn as two
+ * halves split along a shallow diagonal, the top half nudged off the line, as
+ * if the word was cut once with a blade. It is static typography: no motion,
+ * the real text stays in the DOM for screen readers, search and selection,
+ * and the halves are decorative pseudo-elements.
+ *
+ * `cut` opts the heading into the click-to-slice interaction in site.js
+ * ([data-ninja-cut]). Use it at most once per screen (motion rule:
+ * one signature moment per screen).
+ *
+ * `accentFirst` puts the accent before the title (e.g. "תוצאות" + " שאפשר לבדוק").
+ */
+interface Props {
+  title: string;
+  accent?: string;
+  accentFirst?: boolean;
+  eyebrow?: string;
+  eyebrowTone?: 'red' | 'gold' | 'quiet';
+  lead?: string;
+  level?: 1 | 2 | 3;
+  align?: 'center' | 'start';
+  /** id for the heading, so <Section labelledby> can point at it. */
+  id?: string;
+  cut?: boolean;
+  class?: string;
+}
+
+import Eyebrow from './Eyebrow.astro';
+
+const {
+  title,
+  accent,
+  accentFirst = false,
+  eyebrow,
+  eyebrowTone = 'red',
+  lead,
+  level = 2,
+  align = 'center',
+  id,
+  cut = false,
+  class: extra,
+} = Astro.props;
+
+const H = `h${level}` as 'h1' | 'h2' | 'h3';
+const hasLead = Boolean(lead) || Astro.slots.has('default');
+---
+
+<header class:list={['ui-title', `ui-title--${align}`, extra]}>
+  {eyebrow && <Eyebrow tone={eyebrowTone}>{eyebrow}</Eyebrow>}
+  <H id={id} class:list={['ui-title__h', `ui-title__h--${level}`]} data-ninja-cut={cut ? '' : undefined}>
+    {accent && accentFirst && <><em class="blade" data-text={accent}>{accent}</em>{' '}</>}
+    {title}
+    {accent && !accentFirst && <>{' '}<em class="blade" data-text={accent}>{accent}</em></>}
+  </H>
+  {hasLead && (
+    <div class="ui-title__lead">
+      {lead && <p>{lead}</p>}
+      <slot />
+    </div>
+  )}
+</header>
+
+<style>
+  .ui-title { max-width: 760px; margin: 0 auto var(--space-8); }
+  .ui-title--center { text-align: center; }
+  .ui-title--start { text-align: start; margin-inline: 0; }
+
+  .ui-title__h {
+    font-family: var(--font-display);
+    font-weight: 900;
+    line-height: var(--lh-tight);
+    letter-spacing: var(--tracking-tight);
+    margin-bottom: var(--space-4);
+    text-wrap: balance;
+  }
+  .ui-title__h--1 { font-size: var(--fs-h1); }
+  .ui-title__h--2 { font-size: var(--fs-h2); }
+  .ui-title__h--3 { font-size: var(--fs-h3); }
+
+  .ui-title__lead { color: var(--ink-dim); font-size: var(--fs-lead); }
+  .ui-title__lead :global(p + p) { margin-top: var(--space-3); }
+
+  /* ---- Blade cut ----
+     The <em> keeps its text (transparent) for layout + a11y; ::before draws the
+     top half, ::after the bottom half, split on a diagonal from 38% to 62%. */
+  .blade {
+    position: relative;
+    display: inline-block;
+    font-style: normal;
+    color: transparent;
+    -webkit-text-fill-color: transparent;
+    background: none;
+  }
+  .blade::before,
+  .blade::after {
+    content: attr(data-text);
+    content: attr(data-text) / "";
+    position: absolute;
+    inset: 0;
+    white-space: nowrap;
+    background: var(--grad-blade);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    pointer-events: none;
+  }
+  .blade::before {
+    clip-path: polygon(0 0, 100% 0, 100% 38%, 0 62%);
+    transform: translate(0.035em, -0.03em);
+  }
+  .blade::after {
+    clip-path: polygon(0 62%, 100% 38%, 100% 100%, 0 100%);
+  }
+  /* Fallback where clip-path on text is not trusted (very old engines): plain gradient word. */
+  @supports not (clip-path: polygon(0 0, 1px 0, 1px 1px)) {
+    .blade { background: var(--grad-blade); -webkit-background-clip: text; background-clip: text; }
+    .blade::before, .blade::after { content: none; }
+  }
+  /* Forced colours / high contrast: show the real text, drop the effect. */
+  @media (forced-colors: active) {
+    .blade { color: CanvasText; -webkit-text-fill-color: CanvasText; }
+    .blade::before, .blade::after { content: none; }
+  }
+</style>

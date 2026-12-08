@@ -1,0 +1,111 @@
+---
+/**
+ * <Shuriken /> — the one source of the NINJA mark.
+ *
+ * Geometry: a 4-point throwing star, 8 vertices (outer r=28, inner r≈8.5 on a
+ * 64 grid). Colours come from tokens in global.css:
+ *   fill    --grad-mark   Blade Red #ff2a3c → Deep Red (mark) #8b0000
+ *   stroke  --gold        Shogun Gold
+ *   core    --mark-core   #0a0a0a
+ *
+ * Variants
+ *   mark    logo mark in Nav / Footer / minimal header. Slow idle spin.
+ *   hero    the big radial-gradient star behind the home hero. Slow spin.
+ *   loader  spinning mark for waiting states (role=status, has a label).
+ *   bullet  tiny flat star for list bullets. Never animated.
+ *
+ * Motion is decorative and is switched off by the global
+ * prefers-reduced-motion rule. Pass `spin={false}` to keep a mark still.
+ * Pass `label` only when the mark carries meaning on its own; otherwise it is
+ * aria-hidden.
+ */
+import { uid } from '../lib/uid';
+
+type Variant = 'mark' | 'hero' | 'loader' | 'bullet';
+
+interface Props {
+  variant?: Variant;
+  /** Rendered width/height in px (or any CSS length). Defaults come from CSS. */
+  size?: number | string;
+  spin?: boolean;
+  label?: string;
+  class?: string;
+}
+
+const { variant = 'mark', size, spin = variant !== 'bullet', label, class: extra = '' } = Astro.props;
+
+const id = uid('shk');
+const dim = typeof size === 'number' ? `${size}px` : size;
+const sizeStyle = dim ? `width:${dim};height:${dim};` : '';
+
+const MARK_PATH = 'M32 4 L38 26 L60 32 L38 38 L32 60 L26 38 L4 32 L26 26 Z';
+const HERO_PATH = 'M200 20 L222 160 L380 200 L222 240 L200 380 L178 240 L20 200 L178 160 Z';
+
+const a11y = label
+  ? { role: variant === 'loader' ? 'status' : 'img', 'aria-label': label }
+  : { 'aria-hidden': 'true' as const };
+
+const variantClass = {
+  mark: 'logo-mark',
+  hero: 'hero-shuriken',
+  loader: 'shuriken-loader',
+  bullet: 'shuriken-bullet',
+}[variant];
+---
+
+{variant === 'hero' ? (
+  <svg class:list={[variantClass, extra]} viewBox="0 0 400 400" style={sizeStyle || undefined} focusable="false" {...a11y}>
+    <defs>
+      <radialGradient id={`${id}-r`} cx="50%" cy="50%" r="50%">
+        <stop offset="0%" style="stop-color:var(--blade-red)" />
+        <stop offset="60%" style="stop-color:var(--mark-deep-red)" />
+        <stop offset="100%" stop-color="#1a0000" />
+      </radialGradient>
+      <linearGradient id={`${id}-g`} x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#fff1aa" />
+        <stop offset="50%" style="stop-color:var(--shogun-gold)" />
+        <stop offset="100%" style="stop-color:var(--gold-deep-raw)" />
+      </linearGradient>
+    </defs>
+    <g class:list={[{ 'big-rotate': spin }]} style="transform-origin: 200px 200px;">
+      <path d={HERO_PATH} fill={`url(#${id}-r)`} stroke={`url(#${id}-g)`} stroke-width="3" />
+      <circle cx="200" cy="200" r="22" style="fill:var(--mark-core)" stroke={`url(#${id}-g)`} stroke-width="2" />
+      <circle cx="200" cy="200" r="6" fill={`url(#${id}-g)`} />
+    </g>
+  </svg>
+) : variant === 'bullet' ? (
+  <svg class:list={[variantClass, extra]} viewBox="0 0 64 64" style={sizeStyle || undefined} focusable="false" {...a11y}>
+    <path d={MARK_PATH} style="fill:currentColor" />
+  </svg>
+) : (
+  <svg class:list={[variantClass, extra]} viewBox="0 0 64 64" style={sizeStyle || undefined} focusable="false" {...a11y}>
+    <defs>
+      <linearGradient id={`${id}-m`} x1="0" x2="1" y1="0" y2="1">
+        <stop offset="0" style="stop-color:var(--blade-red)" />
+        <stop offset="1" style="stop-color:var(--mark-deep-red)" />
+      </linearGradient>
+    </defs>
+    <g class:list={[{ 'shuriken-rotate': spin && variant === 'mark', 'shuriken-loader-spin': spin && variant === 'loader' }]}>
+      <path d={MARK_PATH} fill={`url(#${id}-m)`} style="stroke:var(--gold)" stroke-width="1.2" />
+      <circle cx="32" cy="32" r="4" style="fill:var(--mark-core);stroke:var(--gold)" stroke-width="1" />
+    </g>
+  </svg>
+)}
+
+<style is:global>
+  /* Loader + bullet live here so they ship only where the component is used.
+     .logo-mark / .hero-shuriken / .shuriken-rotate / .big-rotate stay in
+     global.css because site.js and existing pages rely on them. */
+  .shuriken-loader { width: 40px; height: 40px; filter: var(--glow-mark); }
+  .shuriken-loader-spin { animation: spin 1.1s var(--ease-standard) infinite; transform-origin: 32px 32px; }
+  .shuriken-bullet {
+    display: inline-block;
+    width: 0.7em; height: 0.7em;
+    color: var(--red);
+    flex: none;
+    vertical-align: 0.05em;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .shuriken-loader-spin { animation: none; }
+  }
+</style>

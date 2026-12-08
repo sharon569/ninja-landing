@@ -1,0 +1,64 @@
+---
+/**
+ * <CTABand> — the closing call to action of a page or section.
+ * One primary action (red CTA fill, white text 5.5:1) and an optional
+ * secondary. `location` feeds cta_click tracking (data-cta-location).
+ * Copy is plural, short and concrete. No urgency tricks, no countdowns.
+ */
+import SectionTitle from './SectionTitle.astro';
+
+interface Action { href: string; label: string }
+interface Props {
+  title: string;
+  accent?: string;
+  text?: string;
+  primary: Action;
+  secondary?: Action;
+  location: string;
+  id?: string;
+  class?: string;
+}
+
+const { title, accent, text, primary, secondary, location, id = `cta-${location}`, class: extra } = Astro.props;
+---
+
+<section class:list={['cta-band-v2', extra]} aria-labelledby={`${id}-title`} data-cta-location={location}>
+  <div class="container cta-band-v2__inner">
+    <SectionTitle id={`${id}-title`} title={title} accent={accent} lead={text} />
+    <div class="cta-band-v2__actions">
+      <a class="btn btn-primary lg" href={primary.href} data-magnetic>{primary.label}</a>
+      {secondary && <a class="btn btn-ghost lg" href={secondary.href}>{secondary.label}</a>}
+    </div>
+    <slot />
+  </div>
+</section>
+
+<style>
+  .cta-band-v2 {
+    position: relative;
+    z-index: 2;
+    padding-block: clamp(var(--section-y-sm), 8vw, 90px);
+    background:
+      radial-gradient(ellipse at center, rgba(255,42,60,0.18), transparent 70%),
+      linear-gradient(135deg, rgba(255,42,60,0.04), rgba(255,209,102,0.03));
+    border-block: 1px solid var(--line);
+    overflow: hidden;
+  }
+  /* Two blade hairlines, the band's only decoration. */
+  .cta-band-v2::before,
+  .cta-band-v2::after {
+    content: '';
+    position: absolute;
+    top: 0; bottom: 0;
+    width: 1px;
+    background: linear-gradient(to bottom, transparent, var(--red), transparent);
+  }
+  .cta-band-v2::before { right: 20%; }
+  .cta-band-v2::after { left: 20%; }
+  .cta-band-v2__inner { text-align: center; }
+  .cta-band-v2__inner :global(.ui-title) { margin-bottom: var(--space-6); }
+  .cta-band-v2__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-4); }
+  @media (max-width: 600px) {
+    .cta-band-v2__actions :global(.btn) { width: 100%; justify-content: center; }
+  }
+</style>

@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>NINJA Digital — ספר מיתוג v2</title>
+<meta name="robots" content="noindex" />
+<meta name="theme-color" content="#08090c" />
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<link rel="preload" href="/brand/v2/fonts/rubik-hebrew-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+<style>
+/* Fonts: same self-hosted variable files as the site (SIL OFL 1.1). */
+@font-face{font-family:'Rubik';font-style:normal;font-display:swap;font-weight:300 900;src:url(/brand/v2/fonts/rubik-hebrew-wght-normal.woff2) format('woff2');unicode-range:U+0307-0308,U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F;}
+@font-face{font-family:'Rubik';font-style:normal;font-display:swap;font-weight:300 900;src:url(/brand/v2/fonts/rubik-latin-wght-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}
+@font-face{font-family:'Heebo';font-style:normal;font-display:swap;font-weight:100 900;src:url(/brand/v2/fonts/heebo-hebrew-wght-normal.woff2) format('woff2');unicode-range:U+0307-0308,U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F;}
+@font-face{font-family:'Heebo';font-style:normal;font-display:swap;font-weight:100 900;src:url(/brand/v2/fonts/heebo-latin-wght-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}
+
+/* Tokens — a copy of the :root block in src/styles/global.css (the source of truth). */
+:root{
+  --ninja-black:#08090c; --bg-1:#0c0e13; --bg-2:#11141b;
+  --blade-red:#ff2a3c; --deep-red:#b3001b; --mark-deep-red:#8b0000; --mark-core:#0a0a0a;
+  --gold:#ffd166; --gold-deep:#a07b00; --green:#2ee685;
+  --red-cta:#d4001f; --red-cta-deep:#9e0018;
+  --ink:#f5f5f7; --ink-dim:#a8acb6; --ink-mute:#9095a3;
+  --paper:#ffffff; --ink-on-paper:#0a0a0a; --mute-on-paper:#5b606c;
+  --line:rgba(255,255,255,0.08); --line-2:rgba(255,255,255,0.14);
+  --grad-blade:linear-gradient(135deg,var(--blade-red) 0%,var(--gold) 100%);
+  --grad-steel:linear-gradient(135deg,#fff 0%,var(--gold) 100%);
+  --font-display:'Rubik',sans-serif; --font-body:'Heebo','Rubik',system-ui,sans-serif;
+  --radius-sm:10px; --radius:16px; --radius-lg:22px;
+  --ease-standard:cubic-bezier(.4,0,.2,1); --ease-out:cubic-bezier(.16,1,.3,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--font-body);background:var(--ninja-black);color:var(--ink);line-height:1.6;-webkit-font-smoothing:antialiased}
+a{color:var(--gold)}
+img,svg{display:block;max-width:100%}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:4px}
+.container{width:min(1180px,92%);margin-inline:auto}
+code,.mono{font-family:ui-monospace,'Cascadia Code',Consolas,monospace;font-size:.85em;direction:ltr;unicode-bidi:isolate}
+
+/* Header */
+.bb-top{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:24px 0;flex-wrap:wrap}
+.bb-top nav{display:flex;gap:18px;flex-wrap:wrap;font-size:.95rem}
+.bb-top nav a{color:var(--ink-dim);text-decoration:none}
+.bb-top nav a:hover{color:var(--gold)}
+.ver{display:inline-block;padding:4px 12px;border:1px solid rgba(255,209,102,.35);border-radius:999px;color:var(--gold);font-size:.78rem;font-weight:700;letter-spacing:.08em}
+.hero{padding:56px 0 40px;display:grid;grid-template-columns:1.3fr 1fr;gap:40px;align-items:center}
+.hero h1{font-family:var(--font-display);font-size:clamp(2.4rem,5.4vw,4.4rem);font-weight:900;line-height:1.05;letter-spacing:-.02em;margin-bottom:16px}
+.hero p{color:var(--ink-dim);font-size:1.1rem;max-width:60ch}
+.hero-mark{justify-self:center;width:min(300px,70vw);filter:drop-shadow(0 0 50px rgba(255,42,60,.35))}
+.hero-mark g{transform-origin:32px 32px;animation:spin 40s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* Blade cut (same recipe as SectionTitle.astro) */
+.blade{position:relative;display:inline-block;font-style:normal;color:transparent;-webkit-text-fill-color:transparent}
+.blade::before,.blade::after{content:attr(data-text);content:attr(data-text) / "";position:absolute;inset:0;white-space:nowrap;background:var(--grad-blade);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.blade::before{clip-path:polygon(0 0,100% 0,100% 38%,0 62%);transform:translate(.035em,-.03em)}
+.blade::after{clip-path:polygon(0 62%,100% 38%,100% 100%,0 100%)}
+
+/* TOC */
+.toc{display:flex;flex-wrap:wrap;gap:8px;padding:18px 0 8px;border-top:1px solid var(--line)}
+.toc a{padding:6px 12px;border:1px solid var(--line-2);border-radius:999px;color:var(--ink-dim);text-decoration:none;font-size:.85rem}
+.toc a:hover{border-color:var(--gold);color:var(--gold)}
+
+/* Sections */
+section.bb{padding:72px 0;border-top:1px solid var(--line)}
+.eyebrow{display:inline-block;font-size:.78rem;font-weight:700;color:var(--blade-red);letter-spacing:.2em;text-transform:uppercase;padding:6px 14px;border:1px solid rgba(255,42,60,.3);border-radius:999px;background:rgba(255,42,60,.08);margin-bottom:16px}
+section.bb h2{font-family:var(--font-display);font-size:clamp(1.8rem,3.6vw,2.6rem);font-weight:900;line-height:1.1;letter-spacing:-.02em;margin-bottom:12px}
+section.bb h3{font-family:var(--font-display);font-size:1.2rem;font-weight:800;margin:36px 0 12px}
+.intro{color:var(--ink-dim);font-size:1.05rem;max-width:72ch;margin-bottom:28px}
+.card{border:1px solid var(--line);border-radius:var(--radius-lg);background:linear-gradient(135deg,rgba(20,22,28,.7),rgba(15,17,22,.5));padding:24px}
+.grid{display:grid;gap:18px}
+.g2{grid-template-columns:repeat(2,1fr)} .g3{grid-template-columns:repeat(3,1fr)} .g4{grid-template-columns:repeat(4,1fr)}
+@media (max-width:900px){.g3,.g4{grid-template-columns:repeat(2,1fr)}.hero{grid-template-columns:1fr}}
+@media (max-width:600px){.g2,.g3,.g4{grid-template-columns:1fr}}
+ul.rules{list-style:none;display:grid;gap:10px}
+ul.rules li{position:relative;padding-right:22px;color:var(--ink-dim)}
+ul.rules li::before{content:'';position:absolute;right:0;top:.55em;width:9px;height:9px;background:var(--blade-red);clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%)}
+ul.rules b{color:var(--ink)}
+.note{margin-top:18px;padding:16px 20px;border:1px dashed var(--line-2);border-radius:var(--radius);color:var(--ink-dim);font-size:.95rem}
+.note b{color:var(--gold)}
+
+/* What's new */
+.changes{counter-reset:c;list-style:none;display:grid;gap:12px}
+.changes li{counter-increment:c;display:grid;grid-template-columns:40px 1fr;gap:12px;align-items:start;color:var(--ink-dim)}
+.changes li::before{content:counter(c);font-family:var(--font-display);font-weight:900;font-size:1.4rem;color:transparent;-webkit-text-stroke:1.2px var(--blade-red);line-height:1.2}
+.changes b{color:var(--ink)}
+
+/* Logo tiles */
+.logo-tile{border:1px solid var(--line);border-radius:var(--radius-lg);overflow:hidden;background:var(--bg-1)}
+.logo-stage{height:200px;display:grid;place-items:center;padding:28px}
+.logo-stage.dark{background:var(--ninja-black)}
+.logo-stage.light{background:#fff}
+.logo-stage.check{background:repeating-conic-gradient(#1a1d24 0% 25%,#0c0e13 0% 50%) 50%/20px 20px}
+.logo-stage img{max-height:100%;width:auto}
+.logo-stage img.lockup{width:min(320px,100%);height:auto}
+.logo-stage img.mark{width:110px;height:110px}
+.logo-meta{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 18px;border-top:1px solid var(--line);flex-wrap:wrap}
+.logo-meta h4{font-family:var(--font-display);font-weight:800;font-size:1rem}
+.logo-meta span{color:var(--ink-mute);font-size:.85rem}
+.dl{display:flex;gap:8px;flex-wrap:wrap}
+.dl a{display:inline-flex;align-items:center;min-height:36px;padding:6px 12px;border:1px solid var(--line-2);border-radius:var(--radius-sm);color:var(--ink);text-decoration:none;font-size:.82rem;font-weight:700}
+.dl a:hover{border-color:var(--gold);color:var(--gold)}
+
+/* Clearspace diagram */
+.clear-stage{position:relative;display:grid;place-items:center;padding:48px;background:var(--ninja-black);border-radius:var(--radius-lg);border:1px solid var(--line)}
+.clear-box{position:relative;padding:var(--x);outline:1px dashed rgba(255,209,102,.6);background:repeating-linear-gradient(45deg,rgba(255,209,102,.06) 0 6px,transparent 6px 12px)}
+.clear-box img{display:block;width:300px;height:auto;background:var(--ninja-black)}
+.clear-x{position:absolute;top:0;right:0;width:var(--x);height:var(--x);display:grid;place-items:center;color:var(--gold);font-family:var(--font-display);font-weight:800;font-size:.85rem;border-left:1px solid rgba(255,209,102,.6);border-bottom:1px solid rgba(255,209,102,.6)}
+table{width:100%;border-collapse:collapse;font-size:.95rem}
+th,td{padding:12px 14px;border-bottom:1px solid var(--line);text-align:right;vertical-align:middle}
+th{font-family:var(--font-display);font-weight:800;color:var(--ink);font-size:.85rem;letter-spacing:.04em}
+td{color:var(--ink-dim)}
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--radius)}
+
+/* Don'ts */
+.dont{position:relative}
+.dont .logo-stage{height:150px}
+.dont figcaption{padding:12px 16px;color:var(--ink-dim);font-size:.9rem;border-top:1px solid var(--line)}
+.dont figcaption b{color:var(--blade-red)}
+.x-badge{position:absolute;top:10px;left:10px;width:26px;height:26px;border-radius:50%;background:var(--red-cta);color:#fff;display:grid;place-items:center;font-weight:900;font-size:.9rem}
+
+/* Colors */
+.swatch{border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;background:var(--bg-1);text-align:right}
+.swatch button{all:unset;display:block;width:100%;cursor:pointer}
+.swatch button:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
+.chip{height:110px;display:grid;place-items:center;font-family:var(--font-display);font-weight:900;font-size:1.3rem}
+.swatch .info{padding:12px 14px}
+.swatch h5{font-family:var(--font-display);font-weight:800;font-size:.95rem}
+.swatch code{color:var(--gold)}
+.swatch p{color:var(--ink-mute);font-size:.82rem;margin-top:4px}
+.copied{position:fixed;bottom:24px;left:50%;translate:-50% 0;padding:10px 18px;background:var(--bg-2);border:1px solid var(--gold);border-radius:999px;color:var(--gold);font-weight:700;opacity:0;pointer-events:none;transition:opacity .2s}
+.copied.on{opacity:1}
+.pair{display:inline-grid;place-items:center;min-width:92px;padding:8px 12px;border-radius:8px;font-weight:700;font-size:.9rem}
+.pass{color:var(--green);font-weight:700}
+.warn{color:var(--gold);font-weight:700}
+.fail{color:#ff6b78;font-weight:700}
+
+/* Type scale */
+.scale-row{display:grid;grid-template-columns:170px 1fr;gap:18px;align-items:baseline;padding:14px 0;border-bottom:1px solid var(--line)}
+.scale-row .t{color:var(--ink-mute);font-size:.82rem;line-height:1.5}
+.scale-row .t code{color:var(--gold)}
+.disp{font-family:var(--font-display);font-weight:900;letter-spacing:-.02em;line-height:1.1}
+@media (max-width:600px){.scale-row{grid-template-columns:1fr}}
+
+/* Pillars */
+.pillar{display:flex;gap:16px;align-items:center}
+.pillar svg{flex:none;width:56px;height:56px}
+.pillar h4{font-family:var(--font-display);font-weight:900;font-size:1.15rem}
+.pillar p{color:var(--ink-dim);font-size:.9rem}
+.pg path{stroke:rgba(255,255,255,.18);stroke-width:1.2;fill:none}
+.pg path.on{fill:url(#pgGrad);stroke:var(--gold)}
+.pg circle{fill:var(--mark-core);stroke:var(--gold);stroke-width:1}
+
+/* Motion demo */
+.motion-demo{display:flex;gap:24px;align-items:center;flex-wrap:wrap}
+.motion-demo svg{width:72px;height:72px}
+.motion-demo g{transform-origin:32px 32px;animation:spin 14s linear infinite}
+
+/* Voice */
+.voice{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.voice .card h4{font-family:var(--font-display);font-weight:800;margin-bottom:12px}
+.do h4{color:var(--green)} .dont-voice h4{color:#ff6b78}
+.voice ul{list-style:none;display:grid;gap:10px;color:var(--ink-dim)}
+.voice li{padding-right:16px;position:relative}
+.voice li::before{content:'';position:absolute;right:0;top:.6em;width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.6}
+@media (max-width:700px){.voice{grid-template-columns:1fr}}
+
+footer.bb-foot{padding:48px 0 64px;border-top:1px solid var(--line);color:var(--ink-mute);font-size:.9rem;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .hero-mark g,.motion-demo g{animation:none}
+}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="markGrad" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#ff2a3c"/><stop offset="1" stop-color="#8b0000"/></linearGradient>
+    <linearGradient id="pgGrad" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#ff2a3c"/><stop offset="1" stop-color="#8b0000"/></linearGradient>
+  </defs>
+</svg>
+
+<div class="container">
+
+  <div class="bb-top">
+    <a href="/" aria-label="NINJA Digital, חזרה לאתר"><img src="/brand/v2/assets/ninja-logo-dark.svg" alt="NINJA Digital" width="160" height="50" /></a>
+    <nav aria-label="ספרי מיתוג">
+      <a href="/">→ חזרה לאתר</a>
+      <a href="/brand/">ספר מיתוג v1 (חתימה, חשבונית, נכסים בתנועה)</a>
+      <span class="ver">v2 · דצמבר 2026</span>
+    </nav>
+  </div>
+
+  <header class="hero">
+    <div>
+      <span class="eyebrow">ספר מיתוג v2</span>
+      <h1>מערכת אחת, <em class="blade" data-text="בלי פשרות">בלי פשרות</em></h1>
+      <p>v1 נתן לנו ערכת כלים: צבעים, לוגו, חתימה וחשבונית. v2 הופך אותה למערכת: לוגו בקווים, גרסה עברית, אזור מוגן וגודל מינימלי, זוגות צבע נגישים, סקאלת טיפוגרפיה, חוקי תנועה, כיוון לתמונות, מדיניות טענות וחוקי קול. כל מה שכאן קיים גם כטוקן בקוד האתר.</p>
+    </div>
+    <svg class="hero-mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+      <g>
+        <path d="M32 4 L38 26 L60 32 L38 38 L32 60 L26 38 L4 32 L26 26 Z" fill="url(#markGrad)" stroke="#ffd166" stroke-width="1.2" stroke-linejoin="round"/>
+        <circle cx="32" cy="32" r="4" fill="#0a0a0a" stroke="#ffd166" stroke-width="1"/>
+      </g>
+    </svg>
+  </header>
+
+  <nav class="toc" aria-label="תוכן העניינים">
+    <a href="#changes">מה חדש</a>
+    <a href="#logo">לוגו</a>
+    <a href="#clearspace">אזור מוגן וגודל</a>
+    <a href="#hebrew">לוגו עברי ו-RTL</a>
+    <a href="#color">צבע ונגישות</a>
+    <a href="#type">טיפוגרפיה</a>
+    <a href="#system">השוריקן כמערכת</a>
+    <a href="#motion">תנועה</a>
+    <a href="#imagery">תמונות</a>
+    <a href="#claims">מדיניות טענות</a>
+    <a href="#voice">קול</a>
+  </nav>
+
+  <!-- ============================================================ CHANGES -->
+  <section class="bb" id="changes" aria-labelledby="h-changes">
+    <span class="eyebrow">מה השתנה מ-v1</span>
+    <h2 id="h-changes">שבעה תיקונים, <em class="blade" data-text="אפס ריסט">אפס ריסט</em></h2>
+    <p class="intro">הסימן, הצבעים, הפונטים והסלוגן נשארים. מה שהשתנה הוא הדיוק.</p>
+    <ol class="changes">
+      <li><span><b>הלוגו עבר לקווים.</b> בקבצים של v1 ה-wordmark היה טקסט חי, ובמחשב בלי Rubik הוא הוצג בפונט אחר. ב-v2 כל אות היא path, ו-SVG ו-PNG הם קבצים סטטיים.</span></li>
+      <li><span><b>Mute תוקן ל-<code>#9095a3</code>.</b> הערך הישן <code>#6a6f7c</code> נתן 4.0:1 על Ninja Black ונכשל ב-AA. החדש נותן 6.7:1.</span></li>
+      <li><span><b>Deep Red הוכרע.</b> לסימן: <code>#8b0000</code>, שנותן לשוריקן עומק. לממשק: <code>#b3001b</code>. שני טוקנים נפרדים, לא שתי גרסאות לאותו צבע.</span></li>
+      <li><span><b>בסיס CTA כהה יותר.</b> לבן על Blade Red נותן רק 3.7:1, ולכן כפתורים עם טקסט רגיל משתמשים ב-<code>#d4001f</code> (5.5:1).</span></li>
+      <li><span><b>לוגו עברי.</b> נינג׳ה דיגיטל, באותו מבנה ובאותם יחסים כמו הלוגו הלטיני.</span></li>
+      <li><span><b>חוקי תנועה.</b> רגע חתימה אחד לכל מסך, ו-reduced motion מכבה את כל השאר. בלי לואדר, בלי glitch ובלי הסתרת הסמן.</span></li>
+      <li><span><b>מדיניות טענות.</b> רק הסמכות שאפשר לאמת, בלי סכומי כסף בקייסים, ובלי שמות לקוחות.</span></li>
+    </ol>
+  </section>
+
+  <!-- ============================================================ LOGO -->
+  <section class="bb" id="logo" aria-labelledby="h-logo">
+    <span class="eyebrow">לוגו</span>
+    <h2 id="h-logo">קבצי לוגו <em class="blade" data-text="בקווים">בקווים</em></h2>
+    <p class="intro">כל הקבצים כאן הם וקטור אמיתי, בלי תלות בפונט. SVG לאתרים ולמצגות, PNG שקוף לכל השאר. הסימן תמיד מימין לטקסט, כמו בכותרת האתר.</p>
+
+    <div class="grid g2">
+      <div class="logo-tile">
+        <div class="logo-stage dark"><img class="lockup" src="/brand/v2/assets/ninja-logo-dark.svg" alt="לוגו NINJA Digital לרקע כהה" width="320" height="99" /></div>
+        <div class="logo-meta"><div><h4>לוגו מלא · רקע כהה</h4><span>אתר, סושיאל, מצגות</span></div>
+          <div class="dl"><a href="/brand/v2/assets/ninja-logo-dark.svg" download>SVG</a><a href="/brand/v2/assets/ninja-logo-dark.png" download>PNG 1200</a><a href="/brand/v2/assets/ninja-logo-dark@2x.png" download>PNG 2400</a></div></div>
+      </div>
+      <div class="logo-tile">
+        <div class="logo-stage light"><img class="lockup" src="/brand/v2/assets/ninja-logo-light.svg" alt="לוגו NINJA Digital לרקע בהיר" width="320" height="99" /></div>
+        <div class="logo-meta"><div><h4>לוגו מלא · רקע בהיר</h4><span>מסמכים, חשבוניות, הדפסה</span></div>
+          <div class="dl"><a href="/brand/v2/assets/ninja-logo-light.svg" download>SVG</a><a href="/brand/v2/assets/ninja-logo-light.png" download>PNG 1200</a><a href="/brand/v2/assets/ninja-logo-light@2x.png" download>PNG 2400</a></div></div>
+      </div>
+      <div class="logo-tile">
+        <div class="logo-stage dark"><img class="lockup" src="/brand/v2/assets/ninja-lockup-he-dark.svg" alt="לוגו נינג׳ה דיגיטל בעברית לרקע כהה" width="320" height="111" /></div>
+        <div class="logo-meta"><div><h4>לוגו עברי · רקע כהה</h4><span>חומרים בעברית, שלטים, מדיה מקומית</span></div>
+          <div class="dl"><a href="/brand/v2/assets/ninja-lockup-he-dark.svg" download>SVG</a><a href="/brand/v2/assets/ninja-lockup-he-dark.png" download>PNG 1200</a><a href="/brand/v2/assets/ninja-lockup-he-dark@2x.png" download>PNG 2400</a></div></div>
+      </div>
+      <div class="logo-tile">
+        <div class="logo-stage light"><img class="lockup" src="/brand/v2/assets/ninja-lockup-he-light.svg" alt="לוגו נינג׳ה דיגיטל בעברית לרקע בהיר" width="320" height="111" /></div>
+        <div class="logo-meta"><div><h4>לוגו עברי · רקע בהיר</h4><span>מסמכים והדפסה בעברית</span></div>
+          <div class="dl"><a href="/brand/v2/assets/ninja-lockup-he-light.svg" download>SVG</a><a href="/brand/v2/assets/ninja-lockup-he-light.png" download>PNG 1200</a><a href="/brand/v2/assets/ninja-lockup-he-light@2x.png" download>PNG 2400</a></div></div>
+      </div>
+    </div>
+
+    <h3>סימן בלבד</h3>
+    <div class="grid g4">
+      <div class="logo-tile">
+        <div class="logo-stage dark"><img class="mark" src="/brand/v2/assets/ninja-mark-dark.svg" alt="סימן השוריקן לרקע כהה" width="110" height="110" /></div>
+        <div class="logo-meta"><div><h4>כהה</h4><span>אווטאר, פאביקון</span></div>
+          <div class="dl"><a href="/brand/v2/assets/ninja-mark-dark.svg" download>SVG</a><a href="/brand/v2/assets/ninja-mark-dark-512.png" download>512</a><a href="/brand/v2/assets/ninja-mark-dark-1024.png" download>1024</a></div></div>
+      </div>
+      <div class="logo-tile">
+        <div class="logo-stage light"><img class="mark" src="/brand/v2/assets/ninja-mark-light.svg" alt="סימן השוריקן לרקע בהיר" width="110" height="110" /></div>
+        <div class="logo-meta"><div><h4>בהיר</h4><span>מסמכים, חתימה</span></div>
+          <div class="dl"><a href="/brand/v2/assets/ninja-mark-light.svg" download>SVG</a><a href="/brand/v2/assets/ninja-mark-light-512.png" download>512</a><a href="/brand/v2/assets/ninja-mark-light-1024.png" download>1024</a></div></div>
+      </div>
+      <div class="logo-tile">
+        <div class="logo-stage dark"><img class="mark" src="/brand/v2/assets/ninja-mark-mono-white.svg" alt="סימן השוריקן בצבע אחד, לבן" width="110" height="110" /></div>
+        <div class="logo-meta"><div><h4>צבע אחד · לבן</h4><span>הטבעה, ווטרמרק</span></div>
+          <div class="dl"><a href="/brand/v2/assets/ninja-mark-mono-white.svg" download>SVG</a><a href="/brand/v2/assets/ninja-mark-mono-white-1024.png" download>1024</a></div></div>
+      </div>
+      <div class="logo-tile">
+        <div class="logo-stage light"><img class="mark" src="/brand/v2/assets/ninja-mark-mono-black.svg" alt="סימן השוריקן בצבע אחד, שחור" width="110" height="110" /></div>
+        <div class="logo-meta"><div><h4>צבע אחד · שחור</h4><span>פקס, חותמת, צריבה</span></div>
+          <div class="dl"><a href="/brand/v2/assets/ninja-mark-mono-black.svg" download>SVG</a><a href="/brand/v2/assets/ninja-mark-mono-black-1024.png" download>1024</a></div></div>
+      </div>
+    </div>
+
+    <h3>מה לא עושים עם הלוגו</h3>
+    <div class="grid g4">
+      <figure class="logo-tile dont"><span class="x-badge" aria-hidden="true">✕</span>
+        <div class="logo-stage dark"><img class="lockup" src="/brand/v2/assets/ninja-logo-dark.svg" alt="" style="transform:scaleX(1.4);width:200px" /></div>
+        <figcaption><b>לא למתוח</b> ולא לכווץ. משנים גודל רק ביחס קבוע.</figcaption></figure>
+      <figure class="logo-tile dont"><span class="x-badge" aria-hidden="true">✕</span>
+        <div class="logo-stage dark"><img class="lockup" src="/brand/v2/assets/ninja-logo-dark.svg" alt="" style="filter:hue-rotate(180deg);width:200px" /></div>
+        <figcaption><b>לא לצבוע מחדש.</b> רק הגרסאות שבקבצים: כהה, בהיר או צבע אחד.</figcaption></figure>
+      <figure class="logo-tile dont"><span class="x-badge" aria-hidden="true">✕</span>
+        <div class="logo-stage dark"><img class="lockup" src="/brand/v2/assets/ninja-logo-dark.svg" alt="" style="transform:rotate(-12deg);width:200px" /></div>
+        <figcaption><b>לא לסובב את הלוגו המלא.</b> רק הסימן מסתובב, ורק על מסך.</figcaption></figure>
+      <figure class="logo-tile dont"><span class="x-badge" aria-hidden="true">✕</span>
+        <div class="logo-stage" style="background:linear-gradient(135deg,#0066ff,#ff8a00)"><img class="lockup" src="/brand/v2/assets/ninja-logo-dark.svg" alt="" style="width:200px;filter:drop-shadow(4px 4px 0 #000)" /></div>
+        <figcaption><b>לא על רקע עמוס</b> ובלי צלליות או אפקטים נוספים.</figcaption></figure>
+    </div>
+    <p class="note"><b>מותגי צד שלישי:</b> מעל הקפל, תגים של Google, Flashy או פלטפורמות אחרות מוצגים במונוכרום (לבן או זהב על זכוכית), כדי שלא יתחרו ב-Blade Red. הצבעים המקוריים שלהם מופיעים רק בתוך כרטיס שמוקדש להם.</p>
+  </section>
+
+  <!-- ============================================================ CLEARSPACE -->
+  <section class="bb" id="clearspace" aria-labelledby="h-clear">
+    <span class="eyebrow">אזור מוגן</span>
+    <h2 id="h-clear">מרחב נשימה <em class="blade" data-text="וגודל מינימלי">וגודל מינימלי</em></h2>
+    <p class="intro">היחידה היא <b>x = רבע מגובה הסימן</b>. מסביב ללוגו נשאר מרווח של x לפחות מכל כיוון, בלי טקסט, בלי קצה של תמונה ובלי לוגו אחר.</p>
+    <div class="grid g2" style="align-items:center">
+      <div class="clear-stage">
+        <div class="clear-box" style="--x:23px">
+          <span class="clear-x" aria-hidden="true">x</span>
+          <img src="/brand/v2/assets/ninja-logo-dark.svg" alt="הלוגו עם אזור מוגן בגודל x מכל צד" width="300" height="93" />
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <caption class="mono" style="caption-side:bottom;padding:10px;color:var(--ink-mute);text-align:right">x = גובה הסימן ÷ 4</caption>
+          <thead><tr><th>נכס</th><th>מינימום במסך</th><th>מינימום בדפוס</th></tr></thead>
+          <tbody>
+            <tr><td>לוגו מלא (לטיני)</td><td>רוחב 120px</td><td>רוחב 30 מ״מ</td></tr>
+            <tr><td>לוגו עברי</td><td>רוחב 110px</td><td>רוחב 28 מ״מ</td></tr>
+            <tr><td>סימן עם קו זהב</td><td>24px</td><td>8 מ״מ</td></tr>
+            <tr><td>סימן בצבע אחד / פאביקון</td><td>16px</td><td>5 מ״מ</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <p class="note">מתחת לגודל המינימלי שורת DIGITAL כבר לא קריאה. במקרה כזה משתמשים בסימן לבד, ולא מקטינים את הלוגו המלא.</p>
+  </section>
+
+  <!-- ============================================================ HEBREW / RTL -->
+  <section class="bb" id="hebrew" aria-labelledby="h-he">
+    <span class="eyebrow">עברית ו-RTL</span>
+    <h2 id="h-he">לוגו עברי <em class="blade" data-text="וכללי כיוון">וכללי כיוון</em></h2>
+    <p class="intro">הלוגו העברי בנוי מאותם חלקים: שורה ראשית ב-Rubik 900 ושורת משנה ב-Rubik 500 ב-Mute. בעברית אין אותיות רישיות, ולכן הריווח בין האותיות מתון (0.12em בשורת המשנה) ולא רחב כמו ב-DIGITAL.</p>
+    <ul class="rules">
+      <li><b>הסימן תמיד מימין.</b> גם בלוגו הלטיני וגם בעברי. זה צד תחילת הקריאה בעברית, וכך הוא מופיע בכותרת האתר.</li>
+      <li><b>הכתיב הוא „נינג׳ה”</b> עם גרש עברי (׳) ולא עם אפוסטרוף.</li>
+      <li><b>מתי איזה לוגו:</b> הלוגו הלטיני הוא ברירת המחדל, באתר, בסושיאל ומול לקוחות בארה״ב. הלוגו העברי מיועד לחומרים מודפסים ולמדיה מקומית, כשהקהל קורא רק עברית.</li>
+      <li><b>מספרים ושמות לועזיים בתוך עברית</b> מבודדים בכיוון LTR (<code>dir="ltr"</code> או <code>unicode-bidi: isolate</code>), כדי ש-×3.75 או 10.7→3.8 לא יתהפכו.</li>
+      <li><b>שמות מוצרים לא מתורגמים:</b> Google Ads, Meta, Flashy, WooCommerce, Shopify.</li>
+      <li><b>חצים מצביעים שמאלה</b> (←) בכפתורי „המשך”, כי זה כיוון ההתקדמות ב-RTL.</li>
+    </ul>
+  </section>
+
+  <!-- ============================================================ COLOR -->
+  <section class="bb" id="color" aria-labelledby="h-color">
+    <span class="eyebrow">צבע</span>
+    <h2 id="h-color">הפלטה <em class="blade" data-text="והזוגות הנגישים">והזוגות הנגישים</em></h2>
+    <p class="intro">לחיצה על צבע מעתיקה את ה-HEX. ליד כל צבע מופיע שם הטוקן שלו ב-<code>global.css</code>.</p>
+
+    <div class="grid g4">
+      <div class="swatch"><button type="button" data-copy="#08090c"><div class="chip" style="background:#08090c;color:#f5f5f7;border-bottom:1px solid var(--line)">Aa</div><div class="info"><h5>Ninja Black</h5><code>#08090c</code><p><code>--ninja-black</code> · רקע ראשי</p></div></button></div>
+      <div class="swatch"><button type="button" data-copy="#ff2a3c"><div class="chip" style="background:#ff2a3c;color:#08090c">Aa</div><div class="info"><h5>Blade Red</h5><code>#ff2a3c</code><p><code>--blade-red</code> · הדגשות, סימן, כותרות גדולות</p></div></button></div>
+      <div class="swatch"><button type="button" data-copy="#ffd166"><div class="chip" style="background:#ffd166;color:#08090c">Aa</div><div class="info"><h5>Shogun Gold</h5><code>#ffd166</code><p><code>--shogun-gold</code> · מספרים, פוקוס, היילייט</p></div></button></div>
+      <div class="swatch"><button type="button" data-copy="#d4001f"><div class="chip" style="background:linear-gradient(135deg,#d4001f,#9e0018);color:#fff">Aa</div><div class="info"><h5>CTA Red</h5><code>#d4001f → #9e0018</code><p><code>--red-cta</code> · רק לכפתורי פעולה</p></div></button></div>
+      <div class="swatch"><button type="button" data-copy="#8b0000"><div class="chip" style="background:#8b0000;color:#fff">Aa</div><div class="info"><h5>Deep Red · סימן</h5><code>#8b0000</code><p><code>--mark-deep-red</code> · סוף הגרדיאנט של השוריקן</p></div></button></div>
+      <div class="swatch"><button type="button" data-copy="#b3001b"><div class="chip" style="background:#b3001b;color:#fff">Aa</div><div class="info"><h5>Deep Red · ממשק</h5><code>#b3001b</code><p><code>--deep-red</code> · עומק בגרדיאנטים וב-hover</p></div></button></div>
+      <div class="swatch"><button type="button" data-copy="#a8acb6"><div class="chip" style="background:#a8acb6;color:#08090c">Aa</div><div class="info"><h5>Mist</h5><code>#a8acb6</code><p><code>--ink-dim</code> · טקסט משני</p></div></button></div>
+      <div class="swatch"><button type="button" data-copy="#9095a3"><div class="chip" style="background:#9095a3;color:#08090c">Aa</div><div class="info"><h5>Mute (v2)</h5><code>#9095a3</code><p><code>--ink-mute</code> · מטא, כיתובים (מחליף את #6a6f7c)</p></div></button></div>
+    </div>
+
+    <h3>זוגות נגישים</h3>
+    <p class="intro" style="margin-bottom:16px">יחסי ניגודיות לפי WCAG 2.2. טקסט רגיל צריך 4.5:1 לפחות, וטקסט גדול (24px, או 18.5px מודגש) ורכיבים גרפיים צריכים 3:1.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>דוגמה</th><th>טקסט / רקע</th><th>יחס</th><th>שימוש מותר</th></tr></thead>
+        <tbody>
+          <tr><td><span class="pair" style="background:#08090c;color:#f5f5f7;border:1px solid var(--line-2)">טקסט</span></td><td><code>#f5f5f7</code> על <code>#08090c</code></td><td>18.3:1</td><td class="pass">כל טקסט</td></tr>
+          <tr><td><span class="pair" style="background:#08090c;color:#a8acb6;border:1px solid var(--line-2)">משני</span></td><td><code>#a8acb6</code> על <code>#08090c</code></td><td>8.8:1</td><td class="pass">כל טקסט</td></tr>
+          <tr><td><span class="pair" style="background:#08090c;color:#9095a3;border:1px solid var(--line-2)">מטא</span></td><td><code>#9095a3</code> על <code>#08090c</code></td><td>6.7:1</td><td class="pass">כל טקסט (6.2:1 על כרטיס <code>#11141b</code>)</td></tr>
+          <tr><td><span class="pair" style="background:#08090c;color:#6a6f7c;border:1px solid var(--line-2)">v1</span></td><td><code>#6a6f7c</code> על <code>#08090c</code></td><td>4.0:1</td><td class="fail">הוצא משימוש</td></tr>
+          <tr><td><span class="pair" style="background:#08090c;color:#ffd166;border:1px solid var(--line-2)">זהב</span></td><td><code>#ffd166</code> על <code>#08090c</code></td><td>13.8:1</td><td class="pass">כל טקסט</td></tr>
+          <tr><td><span class="pair" style="background:#08090c;color:#ff2a3c;border:1px solid var(--line-2)">אדום</span></td><td><code>#ff2a3c</code> על <code>#08090c</code></td><td>5.4:1</td><td class="pass">טקסט והדגשות</td></tr>
+          <tr><td><span class="pair" style="background:#d4001f;color:#fff">כפתור</span></td><td><code>#ffffff</code> על <code>#d4001f</code></td><td>5.5:1</td><td class="pass">טקסט על כפתור CTA</td></tr>
+          <tr><td><span class="pair" style="background:#ff2a3c;color:#fff">אדום</span></td><td><code>#ffffff</code> על <code>#ff2a3c</code></td><td>3.7:1</td><td class="warn">רק טקסט גדול ואייקונים</td></tr>
+          <tr><td><span class="pair" style="background:#ffd166;color:#08090c">זהב</span></td><td><code>#08090c</code> על <code>#ffd166</code></td><td>13.8:1</td><td class="pass">תגיות זהב</td></tr>
+          <tr><td><span class="pair" style="background:#fff;color:#0a0a0a;border:1px solid #ddd">נייר</span></td><td><code>#0a0a0a</code> על <code>#ffffff</code></td><td>19.8:1</td><td class="pass">מסמכים</td></tr>
+          <tr><td><span class="pair" style="background:#fff;color:#5b606c;border:1px solid #ddd">משני</span></td><td><code>#5b606c</code> על <code>#ffffff</code></td><td>6.3:1</td><td class="pass">טקסט משני במסמכים</td></tr>
+          <tr><td><span class="pair" style="background:#fff;color:#a07b00;border:1px solid #ddd">זהב</span></td><td><code>#a07b00</code> על <code>#ffffff</code></td><td>3.9:1</td><td class="warn">רק גרפיקה וטקסט גדול</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note"><b>ירוק (<code>#2ee685</code>)</b> הוא צבע נתונים בלבד, לחיווי „עלה” בגרף או במדד. הוא לא צבע מותג ולא מופיע על כפתורים.</p>
+  </section>
+
+  <!-- ============================================================ TYPE -->
+  <section class="bb" id="type" aria-labelledby="h-type">
+    <span class="eyebrow">טיפוגרפיה</span>
+    <h2 id="h-type">סקאלה <em class="blade" data-text="אחת">אחת</em></h2>
+    <p class="intro"><b>Rubik</b> לכותרות, למספרים וללוגו (700–900). <b>Heebo</b> לגוף הטקסט (400–700). שני הפונטים מתארחים באתר עצמו, בלי Google Fonts. מספרים מוצגים ב-Rubik 800–900 עם ספרות ברוחב אחיד (<code>tabular-nums</code>). לא טוענים פונט שלישי.</p>
+    <div>
+      <div class="scale-row"><div class="t"><code>--fs-display</code><br/>clamp(3rem, 8vw, 7rem)</div><div class="disp" style="font-size:clamp(2.6rem,6vw,5rem)">שקטים.</div></div>
+      <div class="scale-row"><div class="t"><code>--fs-h1</code><br/>clamp(2.4rem, 5.4vw, 4.8rem)</div><div class="disp" style="font-size:clamp(2.2rem,4.6vw,4rem)">כותרת עמוד</div></div>
+      <div class="scale-row"><div class="t"><code>--fs-h2</code><br/>clamp(2rem, 4vw, 3.2rem)</div><div class="disp" style="font-size:clamp(2rem,4vw,3.2rem)">כותרת סקשן <em class="blade" data-text="עם חיתוך">עם חיתוך</em></div></div>
+      <div class="scale-row"><div class="t"><code>--fs-h3</code><br/>clamp(1.2rem, 2vw, 1.6rem)</div><div class="disp" style="font-size:clamp(1.2rem,2vw,1.6rem);font-weight:800">כותרת כרטיס</div></div>
+      <div class="scale-row"><div class="t"><code>--fs-stat</code> · 3.4rem</div><div class="disp" style="font-size:3.4rem;background:var(--grad-steel);-webkit-background-clip:text;background-clip:text;color:transparent;font-variant-numeric:tabular-nums" dir="ltr">12+</div></div>
+      <div class="scale-row"><div class="t"><code>--fs-lead</code> · 1.1rem · Heebo 400</div><div style="font-size:1.1rem;color:var(--ink-dim)">פסקת פתיחה של סקשן. משפט או שניים, שמסבירים מה הגולש יקבל.</div></div>
+      <div class="scale-row"><div class="t"><code>--fs-body</code> · 1rem · Heebo 400 · line-height 1.6</div><div>טקסט גוף. שורה של 70 תווים לכל היותר (<code>--measure</code>).</div></div>
+      <div class="scale-row"><div class="t"><code>--fs-sm</code> · 0.85rem</div><div style="font-size:.85rem;color:var(--ink-mute)">מטא, תאריכים, הגדרות של מספרים</div></div>
+      <div class="scale-row"><div class="t"><code>--fs-xs</code> · 0.78rem · 700 · 0.2em</div><div><span class="eyebrow" style="margin:0">EYEBROW</span></div></div>
+    </div>
+    <h3>חיתוך הלהב</h3>
+    <p class="intro">מילות ההדגשה בכותרת מקבלות את גרדיאנט הלהב (אדום ← זהב), והן חצויות באלכסון עדין כאילו עבר בהן להב אחד. זו טיפוגרפיה סטטית, לא אנימציה. הטקסט האמיתי נשאר ב-DOM, קורא המסך קורא אותו פעם אחת, ובמצב ניגודיות גבוהה האפקט נעלם. מחילים אותו על מילה אחת או שתיים בכותרת, לא על כל הכותרת.</p>
+  </section>
+
+  <!-- ============================================================ SYSTEM -->
+  <section class="bb" id="system" aria-labelledby="h-system">
+    <span class="eyebrow">השוריקן כמערכת</span>
+    <h2 id="h-system">ארבעה להבים, <em class="blade" data-text="ארבעה עמודי תווך">ארבעה עמודי תווך</em></h2>
+    <p class="intro">כל להב של השוריקן מייצג עמוד תווך אחד, בכיוון השעון מלמעלה. בכרטיס של עמוד תווך דולק הלהב שלו, ובכרטיס של קייס דולקים הלהבים שהקייס השתמש בהם. אותו גליף משמש כאייקון, כתג וכפילטר.</p>
+    <div class="grid g4">
+      <div class="card pillar"><svg class="pg" viewBox="0 0 64 64" aria-hidden="true"><path class="on" d="M32 4 L38 26 L32 32 L26 26 Z"/><path d="M60 32 L38 38 L32 32 L38 26 Z"/><path d="M32 60 L26 38 L32 32 L38 38 Z"/><path d="M4 32 L26 26 L32 32 L26 38 Z"/><circle cx="32" cy="32" r="3.2"/></svg><div><h4>בנייה</h4><p>אתרים, חנויות, דפי נחיתה, מערכות, עוזרי AI, מיתוג</p></div></div>
+      <div class="card pillar"><svg class="pg" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 4 L38 26 L32 32 L26 26 Z"/><path class="on" d="M60 32 L38 38 L32 32 L38 26 Z"/><path d="M32 60 L26 38 L32 32 L38 38 Z"/><path d="M4 32 L26 26 L32 32 L26 38 Z"/><circle cx="32" cy="32" r="3.2"/></svg><div><h4>פרסום</h4><p>Google Ads, Meta, קריאייטיב, צילום, מדידה</p></div></div>
+      <div class="card pillar"><svg class="pg" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 4 L38 26 L32 32 L26 26 Z"/><path d="M60 32 L38 38 L32 32 L38 26 Z"/><path class="on" d="M32 60 L26 38 L32 32 L38 38 Z"/><path d="M4 32 L26 26 L32 32 L26 38 Z"/><circle cx="32" cy="32" r="3.2"/></svg><div><h4>אורגני</h4><p>SEO, SEO מקומי, תוכן, רשתות חברתיות</p></div></div>
+      <div class="card pillar"><svg class="pg" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 4 L38 26 L32 32 L26 26 Z"/><path d="M60 32 L38 38 L32 32 L38 26 Z"/><path d="M32 60 L26 38 L32 32 L38 38 Z"/><path class="on" d="M4 32 L26 26 L32 32 L26 38 Z"/><circle cx="32" cy="32" r="3.2"/></svg><div><h4>שימור</h4><p>דיוור ו-SMS ב-Flashy, אוטומציות, מועדונים</p></div></div>
+    </div>
+    <h3>רכיבי האתר</h3>
+    <ul class="rules">
+      <li><b>Shuriken</b> בארבע גרסאות: <code>mark</code> (לוגו), <code>hero</code> (השוריקן הגדול), <code>loader</code> (המתנה) ו-<code>bullet</code> (תבליט). זה המקור היחיד לסימן בקוד.</li>
+      <li><b>Section, Eyebrow, SectionTitle</b>: הקצב של כל עמוד. כותרת עם חיתוך להב ופסקת פתיחה.</li>
+      <li><b>ProofStat</b>: מספר, תווית והגדרה של מה נספר. כל מספר מגיע מקובץ עובדות אחד.</li>
+      <li><b>CaseCard ו-PillarCard</b>: קייס אנונימי עם מספר גדול, ועמוד תווך עם השירותים שלו.</li>
+      <li><b>CTABand ו-FAQ</b>: פעולה אחת ברורה בסוף, ואקורדיון נגיש מבוסס <code>&lt;details&gt;</code>.</li>
+    </ul>
+  </section>
+
+  <!-- ============================================================ MOTION -->
+  <section class="bb" id="motion" aria-labelledby="h-motion">
+    <span class="eyebrow">תנועה</span>
+    <h2 id="h-motion">רגע חתימה <em class="blade" data-text="אחד למסך">אחד למסך</em></h2>
+    <p class="intro">התנועה מוכיחה ולא מקשטת. בכל מסך יש לכל היותר רגע אחד שמושך את העין, וכל השאר הן מעברים שקטים. „משהו מטורף” אצלנו הוא הוכחה אמיתית שזזה, לא גימיק שחוסם את התוכן.</p>
+    <div class="grid g2">
+      <div class="card">
+        <h4 style="font-family:var(--font-display);font-weight:800;margin-bottom:12px">רגעי חתימה מותרים (אחד בכל פעם)</h4>
+        <ul class="rules">
+          <li><b>השוריקן הגדול</b> מסתובב לאט מאוד (30 שניות לסיבוב) בהירו של דף הבית.</li>
+          <li><b>ספירה של מספר הוכחה</b> פעם אחת, כשהוא נכנס למסך.</li>
+          <li><b>חיתוך כותרת בלחיצה</b> (<code>data-ninja-cut</code>), על כותרת אחת לכל היותר בכל מסך.</li>
+          <li><b>משחק השוריקן</b>, רק כשהגולש בחר לשחק.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h4 style="font-family:var(--font-display);font-weight:800;margin-bottom:12px">אסור</h4>
+        <ul class="rules">
+          <li>לואדר שחוסם את העמוד, glitch על כותרות, הסתרת הסמן של המערכת.</li>
+          <li>שני אלמנטים שזזים כל הזמן באותו מסך.</li>
+          <li>אנימציה שמסתירה תוכן עד שהיא נגמרת. תוכן תמיד גלוי גם בלי JS.</li>
+          <li>מטאפורות של אלימות בתנועה, כמו דם או רסיסים.</li>
+        </ul>
+      </div>
+    </div>
+    <h3>זמנים ועקומות</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>טוקן</th><th>ערך</th><th>לשימוש ב</th></tr></thead>
+        <tbody>
+          <tr><td><code>--dur-fast</code></td><td class="mono">180ms · ease-standard</td><td>hover, צבע, פוקוס</td></tr>
+          <tr><td><code>--dur-base</code></td><td class="mono">320ms · ease-standard</td><td>הרמה של כרטיס, פתיחת FAQ</td></tr>
+          <tr><td><code>--dur-slow</code></td><td class="mono">600ms · ease-out</td><td>ברק על כפתור</td></tr>
+          <tr><td><code>--dur-cut</code></td><td class="mono">700ms · ease-blade</td><td>חיתוך כותרת</td></tr>
+          <tr><td><code>--dur-elegant</code></td><td class="mono">800ms · ease-out</td><td>כניסה של סקשן בגלילה</td></tr>
+          <tr><td><code>--dur-mark-spin</code> / <code>--dur-hero-spin</code></td><td class="mono">14s / 30s · linear</td><td>סיבוב השוריקן</td></tr>
+          <tr><td><code>--ease-standard</code> / <code>--ease-out</code> / <code>--ease-blade</code></td><td class="mono">(.4,0,.2,1) / (.16,1,.3,1) / (.55,0,.1,1)</td><td></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="note motion-demo">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><g><path d="M32 4 L38 26 L60 32 L38 38 L32 60 L26 38 L4 32 L26 26 Z" fill="url(#markGrad)" stroke="#ffd166" stroke-width="1.2"/><circle cx="32" cy="32" r="4" fill="#0a0a0a" stroke="#ffd166" stroke-width="1"/></g></svg>
+      <div><b>prefers-reduced-motion:</b> כשהמשתמש ביקש פחות תנועה, האתר עוצר את הסיבובים, הספירות, ה-tilt, הפרלקס, החלקיקים והגלילה החלקה, ואת השוריקנים והניצוצות במשחק. התוכן מופיע מיד, בלי מעבר. השוריקן כאן עוצר גם הוא.</div>
+    </div>
+  </section>
+
+  <!-- ============================================================ IMAGERY -->
+  <section class="bb" id="imagery" aria-labelledby="h-img">
+    <span class="eyebrow">תמונות</span>
+    <h2 id="h-img">הוכחה, <em class="blade" data-text="לא סטוק">לא סטוק</em></h2>
+    <p class="intro">כל תמונה צריכה להראות משהו שקרה באמת: עבודה שנבנתה, תוצאה שנמדדה או תהליך שקרה.</p>
+    <div class="grid g2">
+      <div class="card">
+        <h4 style="font-family:var(--font-display);font-weight:800;margin-bottom:12px;color:var(--green)">כן</h4>
+        <ul class="rules">
+          <li>צילומי מסך של עבודות בתוך מסגרת מכשיר כהה, אחרי הסרה של כל פרט מזהה: שם, לוגו, כתובת אתר, טלפון ומוצר ייחודי.</li>
+          <li>גרפים ומדדים שצוירו מחדש בפלטה של המותג, עם יחסים ואחוזים בלבד.</li>
+          <li>צילומי מוצר, אוכל וסטודיו מעבודות שלנו, אחרי שהלקוח אישר.</li>
+          <li>רקע כהה, אור חם וצבע אחד מודגש (אדום או זהב).</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h4 style="font-family:var(--font-display);font-weight:800;margin-bottom:12px;color:#ff6b78">לא</h4>
+        <ul class="rules">
+          <li>תמונות סטוק של לחיצות ידיים, צוותים מחייכים או „גרפים עולים” כלליים.</li>
+          <li>אנשים שנוצרו ב-AI ומוצגים כלקוחות או כצוות.</li>
+          <li>לוגואים של לקוחות, ציטוטים של לקוחות או צילומי מסך שאפשר לזהות מהם לקוח.</li>
+          <li>צילומי מסך של כלים פנימיים, דשבורדים פנימיים או קוד. מראים את התוצאה, לא את המכונה.</li>
+          <li>סכומי כסף בתוך צילום מסך, גם אם הם קטנים או מטושטשים חלקית.</li>
+        </ul>
+      </div>
+    </div>
+    <p class="note"><b>תמונות שיתוף (OG):</b> 1200×630, רקע Ninja Black, הסימן, כותרת ב-Rubik 900 ו-eyebrow בזהב. עד 200KB. בלי צילום מסך של האתר.</p>
+  </section>
+
+  <!-- ============================================================ CLAIMS -->
+  <section class="bb" id="claims" aria-labelledby="h-claims">
+    <span class="eyebrow">מדיניות טענות</span>
+    <h2 id="h-claims">מה מותר <em class="blade" data-text="להגיד עלינו">להגיד עלינו</em></h2>
+    <p class="intro">כל טענה צריכה לעמוד בבדיקה של לקוח חשדן. אם אי אפשר לגבות טענה, היא לא נכנסת: לא לאתר, לא למצגת ולא לפוסט.</p>
+    <div class="grid g2">
+      <div class="card">
+        <h4 style="font-family:var(--font-display);font-weight:800;margin-bottom:12px">הסמכות וניסיון</h4>
+        <ul class="rules">
+          <li><b>שתי הסמכות בלבד:</b> Google Partner (עם קישור לפרופיל השותף) ו-Flashy Partner.</li>
+          <li><b>Meta, Shopify ו-WooCommerce</b> מופיעים רק בניסוח של מומחיות („אנחנו בונים חנויות WooCommerce ו-Shopify”). לא Certified, לא Premier, לא Plus Expert.</li>
+          <li><b>אסור:</b> „#1 בישראל”, „Top 3”, „Premier Partner”, „מובילים בשוק” וכל סופרלטיב שאי אפשר לאמת.</li>
+          <li><b>ניסיון:</b> „12+ שנה בקידום בגוגל”. זה הניסיון של שרון, המייסד. לא כותבים שנת הקמה של הסוכנות.</li>
+          <li><b>שווקים:</b> „לקוחות בישראל ובארה״ב”.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h4 style="font-family:var(--font-display);font-weight:800;margin-bottom:12px">מספרים וקייסים</h4>
+        <ul class="rules">
+          <li><b>כל מספר מגיע מקובץ עובדות אחד</b> (<code>brand-facts.ts</code>), עם הגדרה שמוצגת לגולש. מספר שלא נמצא שם לא עולה לאתר.</li>
+          <li><b>אין סכומי כסף בקייסים:</b> לא ₪, לא $, לא תקציב, לא הוצאה ולא הכנסה. מותר להציג יחסים, אחוזים, מכפילים, מיקומים וספירות.</li>
+          <li><b>לקוחות אנונימיים:</b> מתארים לפי ענף ומקום („חברת ארובות בבוסטון”, „רשת קצביות עם 10 סניפים”). בלי שם, בלי לוגו ובלי ציטוט.</li>
+          <li><b>בלי המלצות אנונימיות</b> מסוג „רן ל׳”. אם אין ציטוט אמיתי עם אישור, אין ציטוט.</li>
+          <li><b>הכלים הפנימיים הם סוד מקצועי.</b> לא מזכירים אותם בשם ולא מראים אותם. מראים את התוצאה.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================ VOICE -->
+  <section class="bb" id="voice" aria-labelledby="h-voice">
+    <span class="eyebrow">קול</span>
+    <h2 id="h-voice">שקטים בעבודה. <em class="blade" data-text="קולניים בתוצאות.">קולניים בתוצאות.</em></h2>
+    <p class="intro">הקול של NINJA שקט, חד ובטוח בעצמו. פונים לגולשים ברבים, משפטים קצרים, פעלים פעילים, ומספר אמיתי במקום תואר.</p>
+    <div class="voice">
+      <div class="card do">
+        <h4>כן</h4>
+        <ul>
+          <li>„פי 3.75 פניות ב-12 ימים, לחברת ארובות בבוסטון.”</li>
+          <li>„בנינו. מדדנו. שיפרנו את מה שעבד.”</li>
+          <li>„ספרו לנו מה אתם מוכרים, ונראה לכם איפה הכסף בורח.”</li>
+          <li>פנייה ברבים: אתם, תראו, דברו איתנו.</li>
+          <li>מספר עם הגדרה, ותאריך כשהוא רלוונטי.</li>
+        </ul>
+      </div>
+      <div class="card dont-voice">
+        <h4>לא</h4>
+        <ul>
+          <li>„קמפיינים קטלניים”, „שפת הסכינים” ושאר מטאפורות של אלימות.</li>
+          <li>„פתרונות 360”, „פורצי דרך”, „מהפכה”.</li>
+          <li>„הסוכנות המובילה בישראל”, „#1”.</li>
+          <li>הבטחות בלי מספר („תוצאות מדהימות”), או מספר בלי הגדרה.</li>
+          <li>דחיפות מזויפת: שעון עצר, „נשארו 2 מקומות”.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <footer class="bb-foot">
+    <span>NINJA Digital · ספר מיתוג v2 · הטוקנים בקוד: <code>src/styles/global.css</code></span>
+    <span><a href="/brand/">← לספר המיתוג v1</a></span>
+  </footer>
+</div>
+
+<div class="copied" id="copied" role="status" aria-live="polite"></div>
+<script>
+  document.querySelectorAll('[data-copy]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var hex = b.getAttribute('data-copy');
+      var t = document.getElementById('copied');
+      (navigator.clipboard ? navigator.clipboard.writeText(hex) : Promise.reject()).then(function () {
+        t.textContent = 'הועתק: ' + hex;
+      }, function () { t.textContent = hex; }).then(function () {
+        t.classList.add('on'); setTimeout(function () { t.classList.remove('on'); }, 1600);
+      });
+    });
+  });
+</script>
+</body>
+</html>

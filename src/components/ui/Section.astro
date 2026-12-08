@@ -1,0 +1,72 @@
+---
+/**
+ * <Section> — the page rhythm primitive. Every marketing section is one of these.
+ *
+ *   tone   default  transparent, sits on the page background
+ *          raised   faint card surface + hairlines (alternate sections)
+ *          band     red/gold radial wash (CTA bands, signature moments)
+ *   space  md (default) | sm | lg — vertical padding, fluid between
+ *          --section-y-sm (mobile) and --section-y (desktop)
+ *   width  default (container) | narrow (reading width) | wide (edge to edge)
+ *
+ * Pass `labelledby` with the id of the SectionTitle heading so the region has
+ * an accessible name.
+ */
+interface Props {
+  id?: string;
+  tone?: 'default' | 'raised' | 'band';
+  space?: 'sm' | 'md' | 'lg';
+  width?: 'default' | 'narrow' | 'wide';
+  labelledby?: string;
+  as?: 'section' | 'div' | 'aside';
+  class?: string;
+  [key: `data-${string}`]: string | undefined;
+}
+
+const {
+  id,
+  tone = 'default',
+  space = 'md',
+  width = 'default',
+  labelledby,
+  as: Tag = 'section',
+  class: extra,
+  ...rest
+} = Astro.props;
+---
+
+<Tag
+  id={id}
+  class:list={['ui-section', `ui-section--${tone}`, `ui-section--${space}`, extra]}
+  aria-labelledby={labelledby}
+  {...rest}
+>
+  <div class:list={[width === 'wide' ? 'ui-section__wide' : 'container', { 'ui-section__narrow': width === 'narrow' }]}>
+    <slot />
+  </div>
+</Tag>
+
+<style>
+  .ui-section {
+    position: relative;
+    z-index: 2;
+    padding-block: clamp(var(--section-y-sm), 9vw, var(--section-y));
+  }
+  .ui-section--sm { padding-block: clamp(var(--space-7), 6vw, var(--space-8)); }
+  .ui-section--lg { padding-block: clamp(var(--space-9), 12vw, var(--space-10)); }
+
+  .ui-section--raised {
+    background: linear-gradient(180deg, rgba(17,20,27,0.55), rgba(12,14,19,0.35));
+    border-block: 1px solid var(--line);
+  }
+  .ui-section--band {
+    background:
+      radial-gradient(ellipse at center, rgba(255,42,60,0.18), transparent 70%),
+      linear-gradient(135deg, rgba(255,42,60,0.04), rgba(255,209,102,0.03));
+    border-block: 1px solid var(--line);
+    overflow: hidden;
+  }
+
+  .ui-section__narrow { max-width: min(800px, 92%); }
+  .ui-section__wide { width: 100%; }
+</style>

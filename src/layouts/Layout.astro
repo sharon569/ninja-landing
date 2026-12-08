@@ -1,6 +1,7 @@
 ---
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
+import Shuriken from '../components/Shuriken.astro';
 import Fonts from '../components/Fonts.astro';
 import Analytics from '../components/Analytics.astro';
 import ConsentBanner from '../components/ConsentBanner.astro';
@@ -116,18 +117,7 @@ const pageLabel = Astro.url.pathname === '/' ? 'הבית' : (title.split('|')[0]
   <header class="minimal-nav" aria-label="כותרת">
     <div class="container">
       <div class="logo minimal" aria-label="NINJA Digital">
-        <svg class="logo-mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
-          <defs>
-            <linearGradient id="lg-min" x1="0" x2="1" y1="0" y2="1">
-              <stop offset="0" stop-color="#ff2a3c"/>
-              <stop offset="1" stop-color="#8b0000"/>
-            </linearGradient>
-          </defs>
-          <g class="shuriken-rotate">
-            <path d="M32 4 L38 26 L60 32 L38 38 L32 60 L26 38 L4 32 L26 26 Z" fill="url(#lg-min)" stroke="#ffd166" stroke-width="1.2"/>
-            <circle cx="32" cy="32" r="4" fill="#0a0a0a" stroke="#ffd166" stroke-width="1"/>
-          </g>
-        </svg>
+        <Shuriken variant="mark" />
         <span class="logo-text"><b>NINJA</b><i>digital</i></span>
       </div>
     </div>

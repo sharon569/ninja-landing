@@ -1,6 +1,7 @@
 ---
 export const prerender = true;
 import Layout from '../layouts/Layout.astro';
+import Shuriken from '../components/Shuriken.astro';
 import { getCollection } from 'astro:content';
 import { facts, caseMetrics, credentials, markets, expertise } from '../data/brand-facts';
 import { caseList } from '../data/cases';
@@ -129,25 +130,7 @@ try {
     <div class="hero-visual" id="heroVisual" aria-hidden="true">
       <div class="orb"></div>
       <div class="orb orb-2"></div>
-      <svg class="hero-shuriken" viewBox="0 0 400 400" aria-hidden="true">
-        <defs>
-          <radialGradient id="rg1" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stop-color="#ff2a3c"/>
-            <stop offset="60%" stop-color="#8b0000"/>
-            <stop offset="100%" stop-color="#1a0000"/>
-          </radialGradient>
-          <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stop-color="#fff1aa"/>
-            <stop offset="50%" stop-color="#ffd166"/>
-            <stop offset="100%" stop-color="#a07b00"/>
-          </linearGradient>
-        </defs>
-        <g class="big-rotate" style="transform-origin: 200px 200px;">
-          <path d="M200 20 L222 160 L380 200 L222 240 L200 380 L178 240 L20 200 L178 160 Z" fill="url(#rg1)" stroke="url(#gold)" stroke-width="3"/>
-          <circle cx="200" cy="200" r="22" fill="#0a0a0a" stroke="url(#gold)" stroke-width="2"/>
-          <circle cx="200" cy="200" r="6" fill="url(#gold)"/>
-        </g>
-      </svg>
+      <Shuriken variant="hero" />
       <div class="metric-card m1" data-parallax="0.04">
         <span class="m-label">פניות · ארובות, בוסטון</span><span class="m-val"><bdi dir="ltr">{caseMetrics.chimneyLeads.value}</bdi></span><span class="m-trend up">▲ 12 ימים</span>
         <svg class="m-spark" viewBox="0 0 80 24" aria-hidden="true" focusable="false"><polyline points="0,18 12,16 24,14 36,8 48,10 60,4 72,6 80,2" fill="none" stroke="#2ee685" stroke-width="2"/></svg>
@@ -341,7 +324,7 @@ try {
     <div class="stats-grid">
       {statFacts.map((f) => (
         <div class="stat-card" data-reveal>
-          <svg class="stat-spark" viewBox="0 0 100 30" aria-hidden="true" focusable="false"><polyline points="0,28 14,24 28,20 42,16 56,10 70,8 84,4 100,2" fill="none" stroke="url(#gold)" stroke-width="2"/></svg>
+          <svg class="stat-spark" viewBox="0 0 100 30" aria-hidden="true" focusable="false"><polyline points="0,28 14,24 28,20 42,16 56,10 70,8 84,4 100,2" fill="none" style="stroke:var(--gold)" stroke-width="2"/></svg>
           <div class="stat-num" data-count={f.count} data-suffix={f.suffix}>{f.value}</div>
           <div class="stat-label">{f.label}</div>
         </div>

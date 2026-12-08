@@ -1,0 +1,155 @@
+---
+/**
+ * <ProofStat> — one number, one label, one honest definition.
+ *
+ *   <ProofStat fact={facts.yearsGoogle} />
+ *   <ProofStat fact={caseMetrics.chimneyLeads} size="lg" />
+ *
+ * Every number must come from src/data/brand-facts.ts. The info button opens
+ * the fact's `definition` (what exactly is counted). The internal `source`
+ * field is NEVER rendered — it is for the team only.
+ *
+ * Tooltip a11y (WCAG 1.4.13): opens on hover and keyboard focus, stays open
+ * while hovered, closes on Escape; the text is also tied to the button with
+ * aria-describedby so screen readers get it without opening anything.
+ *
+ * Count-up: only when the displayed value is exactly `${count}${suffix}`
+ * (e.g. "12+"). Values like "6,300+" or "×3.75" render as-is.
+ */
+import type { Fact } from '../../data/brand-facts';
+import { uid } from '../../lib/uid';
+
+interface Props {
+  fact: Fact;
+  size?: 'sm' | 'md' | 'lg';
+  align?: 'center' | 'start';
+  /** Hide the info button (e.g. when the definition is printed right below). */
+  plain?: boolean;
+  animate?: boolean;
+  class?: string;
+}
+
+const { fact, size = 'md', align = 'center', plain = false, animate = true, class: extra } = Astro.props;
+const tipId = uid('def');
+const canCount =
+  animate && typeof fact.count === 'number' && `${fact.count}${fact.suffix ?? ''}` === fact.value;
+---
+
+<div class:list={['proof', `proof--${size}`, `proof--${align}`, extra]}>
+  <div class="proof__value" dir="ltr">
+    {canCount ? (
+      <span data-count={fact.count} data-suffix={fact.suffix || undefined}>{fact.count}{fact.suffix && <span>{fact.suffix}</span>}</span>
+    ) : (
+      <span>{fact.value}</span>
+    )}
+  </div>
+  <div class="proof__label">
+    <span>{fact.label}</span>
+    {!plain && (
+      <span class="proof__info">
+        <button type="button" class="proof__btn" aria-describedby={tipId} aria-label={`מה נספר כאן: ${fact.label}`}>
+          <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false">
+            <circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" stroke-width="1.4" />
+            <rect x="7.25" y="7" width="1.5" height="4.5" rx="0.75" fill="currentColor" />
+            <circle cx="8" cy="4.8" r="0.95" fill="currentColor" />
+          </svg>
+        </button>
+        <span class="proof__tip" role="tooltip" id={tipId}>{fact.definition}</span>
+      </span>
+    )}
+  </div>
+</div>
+
+<script>
+  // Escape closes any open definition tooltip (WCAG 1.4.13 "dismissible").
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    document.querySelectorAll<HTMLElement>('.proof__info').forEach((el) => {
+      el.classList.add('is-dismissed');
+      const btn = el.querySelector('button');
+      btn?.addEventListener('blur', () => el.classList.remove('is-dismissed'), { once: true });
+      el.addEventListener('mouseleave', () => el.classList.remove('is-dismissed'), { once: true });
+    });
+  });
+</script>
+
+<style>
+  .proof { display: flex; flex-direction: column; gap: var(--space-2); }
+  .proof--center { align-items: center; text-align: center; }
+  .proof--start { align-items: flex-start; text-align: start; }
+
+  .proof__value {
+    font-family: var(--font-display);
+    font-weight: 900;
+    line-height: 1;
+    letter-spacing: var(--tracking-tight);
+    background: var(--grad-steel);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    font-variant-numeric: tabular-nums;
+    unicode-bidi: isolate;
+  }
+  .proof__value :global(span span) {
+    background: var(--grad-blade);
+    -webkit-background-clip: text;
+    background-clip: text;
+  }
+  .proof--sm .proof__value { font-size: var(--fs-2xl); }
+  .proof--md .proof__value { font-size: var(--fs-stat); }
+  .proof--lg .proof__value { font-size: clamp(3.4rem, 8vw, 5.5rem); }
+
+  .proof__label {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    color: var(--ink-dim);
+    font-size: var(--fs-body-sm);
+    font-weight: 500;
+    line-height: 1.4;
+  }
+  .proof--sm .proof__label { font-size: var(--fs-sm); }
+
+  .proof__info { position: relative; display: inline-flex; }
+  .proof__btn {
+    display: inline-grid;
+    place-items: center;
+    /* 24px target (WCAG 2.5.8) around a 14px glyph */
+    width: 24px; height: 24px;
+    border-radius: 50%;
+    color: var(--ink-mute);
+    transition: color var(--t-fast);
+  }
+  .proof__btn:hover, .proof__btn:focus-visible { color: var(--gold); }
+
+  .proof__tip {
+    position: absolute;
+    bottom: calc(100% + 8px);
+    /* Anchored to the button and opening toward the inline end (left in RTL),
+       so stats on the right edge of a row never push it off-screen. */
+    right: -8px;
+    width: max-content;
+    max-width: min(280px, 80vw);
+    padding: var(--space-3) var(--space-4);
+    border: 1px solid var(--line-2);
+    border-radius: var(--radius-sm);
+    background: var(--bg-2);
+    box-shadow: var(--shadow-card);
+    color: var(--ink);
+    font-size: var(--fs-sm);
+    font-weight: 400;
+    line-height: 1.5;
+    text-align: start;
+    z-index: 20;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity var(--t-fast), visibility var(--t-fast);
+  }
+  .proof__info:hover .proof__tip,
+  .proof__btn:focus-visible + .proof__tip,
+  .proof__tip:hover {
+    opacity: 1;
+    visibility: visible;
+  }
+  .proof__info.is-dismissed .proof__tip { opacity: 0; visibility: hidden; }
+</style>
