@@ -2,7 +2,6 @@
 import Layout from '../layouts/Layout.astro';
 import { getCollection } from 'astro:content';
 import CtaBand from '../components/CtaBand.astro';
-import BladeArt from '../components/BladeArt.astro';
 import { pillars, pillarOrder, servicesByPillar } from '../data/services';
 import { cases } from '../data/cases';
 import { facts, expertise, credentials } from '../data/brand-facts';
@@ -21,6 +20,7 @@ try {
 } catch (e) {
   recentPosts = [];
 }
+const pillarIcons: Record<string, string> = {"build": "<path fill=\"currentColor\" d=\"M4 6h40v6H4zm0 10h26v26H4zm30 0h10v6H34zm0 10h10v6H34zm0 10h10v6H34zM10 22h14v14H10z\"/>", "ads": "<path fill=\"currentColor\" d=\"M14 4h4v40h-4zM30 14h4v30h-4zM22 22h4v22h-4zM6 30h4v14H6z\"/>", "organic": "<path fill=\"currentColor\" d=\"M24 4a20 20 0 100 40 20 20 0 000-40zm0 4c2.7 3 4.5 7.4 4.9 12H19.1C19.5 15.4 21.3 11 24 8zm-7.6 4.6c-.7 2.3-1.2 5-1.3 7.4H8.4a16 16 0 018-7.4zM8 24h7.1c.1 2.4.6 5.1 1.3 7.4-3.6-1.4-6.6-4-8.4-7.4zm12 0h8c-.4 4.6-2.2 9-4 12-1.8-3-3.6-7.4-4-12zm12.6 7.4c.7-2.3 1.2-5 1.3-7.4H40c-1.8 3.4-4.8 6-7.4 7.4zM39.6 20h-7c-.1-2.4-.6-5.1-1.3-7.4 3.6 1.4 6.6 4 8.3 7.4z\"/>", "retention": "<path fill=\"currentColor\" d=\"M24 4a8 8 0 100 16 8 8 0 000-16zm-12 22c-4.4 0-8 3.6-8 8v6h40v-6c0-4.4-3.6-8-8-8H12zm26-12a6 6 0 100 12 6 6 0 000-12zm-30 0a6 6 0 100 12 6 6 0 000-12z\"/>"};
 ---
 
 <Layout
@@ -101,19 +101,25 @@ try {
     <div class="hero-visual" id="heroVisual">
       <div class="orb"></div>
       <div class="orb orb-2"></div>
-      <div class="hero-media" aria-hidden="true">
-        <picture>
-          <source type="image/avif" srcset="/media/redesign/hero-shuriken-loop-poster.avif" />
-          <source type="image/webp" srcset="/media/redesign/hero-shuriken-loop-poster.webp" />
-          <img src="/media/redesign/hero-shuriken-loop-poster.jpg" alt="" width="720" height="720" fetchpriority="high" decoding="async" />
-        </picture>
-        <video id="heroVideo" muted loop playsinline preload="metadata" poster="/media/redesign/hero-shuriken-loop-poster.jpg">
-          <source src="/media/redesign/hero-shuriken-loop-480.webm" type="video/webm" media="(max-width: 600px)" />
-          <source src="/media/redesign/hero-shuriken-loop-480.mp4" type="video/mp4" media="(max-width: 600px)" />
-          <source src="/media/redesign/hero-shuriken-loop.webm" type="video/webm" />
-          <source src="/media/redesign/hero-shuriken-loop.mp4" type="video/mp4" />
-        </video>
-      </div>
+      <svg class="hero-shuriken" viewBox="0 0 400 400" aria-hidden="true">
+        <defs>
+          <radialGradient id="rg1" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#ff2a3c"/>
+            <stop offset="60%" stop-color="#8b0000"/>
+            <stop offset="100%" stop-color="#1a0000"/>
+          </radialGradient>
+          <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#fff1aa"/>
+            <stop offset="50%" stop-color="#ffd166"/>
+            <stop offset="100%" stop-color="#a07b00"/>
+          </linearGradient>
+        </defs>
+        <g class="big-rotate" style="transform-origin: 200px 200px;">
+          <path d="M200 20 L222 160 L380 200 L222 240 L200 380 L178 240 L20 200 L178 160 Z" fill="url(#rg1)" stroke="url(#gold)" stroke-width="3"/>
+          <circle cx="200" cy="200" r="22" fill="#0a0a0a" stroke="url(#gold)" stroke-width="2"/>
+          <circle cx="200" cy="200" r="6" fill="url(#gold)"/>
+        </g>
+      </svg>
       <div class="metric-card m1" data-parallax="0.04">
         <span class="m-label">פניות · חברת ארובות</span><span class="m-val">×3.75</span><span class="m-trend up">▲ תוך 12 ימים</span>
         <svg class="m-spark" viewBox="0 0 80 24"><polyline points="0,18 12,16 24,14 36,8 48,10 60,4 72,6 80,2" fill="none" stroke="#2ee685" stroke-width="2"/></svg>
@@ -230,11 +236,9 @@ try {
         const p = pillars[key];
         const list = servicesByPillar(key);
         return (
-          <div class="service-card has-art" data-tilt data-reveal>
-            <a href={`/services/${pillarLead[key]}`} aria-label={`${p.title}: ${p.tagline}`} tabindex="-1">
-              <BladeArt pillar={key} loading={i < 2 ? 'eager' : 'lazy'} sizes="(max-width: 1024px) 92vw, 600px" />
-            </a>
+          <div class="service-card" data-tilt data-reveal>
             <div class="svc-body">
+              <div class="svc-icon"><svg viewBox="0 0 48 48" width="34" height="34" aria-hidden="true" set:html={pillarIcons[key]} /></div>
               <h3>{p.title} <span>· {p.en}</span></h3>
               <p><b>{p.tagline}</b> {p.description}</p>
               <div class="svc-links">
@@ -407,14 +411,6 @@ try {
 </section>
 
 </Layout>
-
-<script>
-  const v = document.getElementById('heroVideo') as HTMLVideoElement | null;
-  if (v) {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) v.remove();
-    else v.play().catch(() => {});
-  }
-</script>
 
 <style is:global>
   .link-arrow { color: var(--gold); font-weight: 700; transition: 200ms; }

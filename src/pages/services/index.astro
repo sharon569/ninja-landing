@@ -1,8 +1,8 @@
 ---
 import Layout from '../../layouts/Layout.astro';
-import BladeArt from '../../components/BladeArt.astro';
 import CtaBand from '../../components/CtaBand.astro';
 import { pillars, pillarOrder, servicesByPillar, serviceCount } from '../../data/services';
+const pillarIcons: Record<string, string> = {"build": "<path fill=\"currentColor\" d=\"M4 6h40v6H4zm0 10h26v26H4zm30 0h10v6H34zm0 10h10v6H34zm0 10h10v6H34zM10 22h14v14H10z\"/>", "ads": "<path fill=\"currentColor\" d=\"M14 4h4v40h-4zM30 14h4v30h-4zM22 22h4v22h-4zM6 30h4v14H6z\"/>", "organic": "<path fill=\"currentColor\" d=\"M24 4a20 20 0 100 40 20 20 0 000-40zm0 4c2.7 3 4.5 7.4 4.9 12H19.1C19.5 15.4 21.3 11 24 8zm-7.6 4.6c-.7 2.3-1.2 5-1.3 7.4H8.4a16 16 0 018-7.4zM8 24h7.1c.1 2.4.6 5.1 1.3 7.4-3.6-1.4-6.6-4-8.4-7.4zm12 0h8c-.4 4.6-2.2 9-4 12-1.8-3-3.6-7.4-4-12zm12.6 7.4c.7-2.3 1.2-5 1.3-7.4H40c-1.8 3.4-4.8 6-7.4 7.4zM39.6 20h-7c-.1-2.4-.6-5.1-1.3-7.4 3.6 1.4 6.6 4 8.3 7.4z\"/>", "retention": "<path fill=\"currentColor\" d=\"M24 4a8 8 0 100 16 8 8 0 000-16zm-12 22c-4.4 0-8 3.6-8 8v6h40v-6c0-4.4-3.6-8-8-8H12zm26-12a6 6 0 100 12 6 6 0 000-12zm-30 0a6 6 0 100 12 6 6 0 000-12z\"/>"};
 ---
 
 <Layout
@@ -24,7 +24,7 @@ import { pillars, pillarOrder, servicesByPillar, serviceCount } from '../../data
     <section class="services svc-pillar" style={pi === 0 ? 'padding-top:40px' : 'padding-top:20px'}>
       <div class="container">
         <div class="pillar-head" data-reveal>
-          <BladeArt pillar={key} class="pillar-head-art" loading={pi === 0 ? 'eager' : 'lazy'} sizes="(max-width: 768px) 92vw, 360px" />
+          <div class="svc-icon"><svg viewBox="0 0 48 48" width="34" height="34" aria-hidden="true" set:html={pillarIcons[key]} /></div>
           <div>
             <span class="eyebrow">{p.en}</span>
             <h2>{p.title}. <em>{p.tagline}</em></h2>
@@ -57,7 +57,7 @@ import { pillars, pillarOrder, servicesByPillar, serviceCount } from '../../data
 <style is:global>
   .services-grid .service-card { display: flex; flex-direction: column; }
   .svc-pillar .services-grid { grid-template-columns: repeat(3, 1fr); }
-  .pillar-head { display: grid; grid-template-columns: 300px 1fr; gap: 36px; align-items: center; margin-bottom: 32px; }
+  .pillar-head { display: grid; grid-template-columns: auto 1fr; gap: 36px; align-items: center; margin-bottom: 32px; }
   .pillar-head-art { aspect-ratio: 4 / 3; border-radius: var(--radius-lg); border: 1px solid var(--line); }
   .pillar-head h2 { margin: 8px 0 12px; }
   .pillar-head p { color: var(--ink-dim); font-size: 1.05rem; line-height: 1.7; }

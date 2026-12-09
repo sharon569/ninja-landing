@@ -1,6 +1,5 @@
 ---
 import Layout from '../../layouts/Layout.astro';
-import BladeArt from '../../components/BladeArt.astro';
 import CtaBand from '../../components/CtaBand.astro';
 import { cases } from '../../data/cases';
 import { services } from '../../data/services';
@@ -62,9 +61,6 @@ const ogImage = '/og-default.png';
     <span class="eyebrow" data-reveal>{caseStudy.industry}</span>
     <h1 data-reveal>{caseStudy.headline}</h1>
     <p data-reveal>{caseStudy.summary}</p>
-    <div class="page-hero-art" data-reveal>
-      <BladeArt pillar={artPillar} loading="eager" sizes="(max-width: 960px) 92vw, 920px" />
-    </div>
   </div>
 </section>
 

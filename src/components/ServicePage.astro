@@ -1,6 +1,5 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import BladeArt from './BladeArt.astro';
 import CtaBand from './CtaBand.astro';
 import type { Service } from '../data/services';
 import { cases } from '../data/cases';
@@ -56,9 +55,6 @@ const metaDescription = service.description.length > 155
     <p data-reveal>{service.description}</p>
     <div class="hero-actions" style="justify-content:center;margin-top:32px" data-reveal>
       <a href="/contact" class="btn btn-primary lg" data-magnetic data-cursor="link">קבלו אסטרטגיה חינם</a>
-    </div>
-    <div class="page-hero-art" data-reveal>
-      <BladeArt pillar={service.pillar} loading="eager" sizes="(max-width: 960px) 92vw, 920px" />
     </div>
   </div>
 </section>
