@@ -1,0 +1,36 @@
+---
+export const prerender = true;
+import Layout from '../layouts/Layout.astro';
+// Conversion page after a successful contact-form submit.
+// noindex. Tags load eagerly here so generate_lead (fired by site.js from the
+// server-confirmed lead_id in sessionStorage) is not lost if the visitor leaves fast.
+---
+
+<Layout
+  title="תודה, קיבלנו | NINJA Digital"
+  description="קיבלנו את הפנייה. נחזור אליכם בתוך יום עבודה."
+  noindex={true}
+>
+<div data-thank-you hidden></div>
+
+<section class="page-hero thank-you">
+  <div class="container">
+    <span class="eyebrow" data-reveal>הפנייה התקבלה</span>
+    <h1 data-reveal>תודה. <em>קיבלנו.</em></h1>
+    <p data-reveal>נחזור אליכם בתוך יום עבודה. רוצים לזרז? כתבו לנו ב-WhatsApp ונמשיך משם.</p>
+    <div class="ty-actions" data-reveal data-cta-location="thank-you">
+      <a href="https://wa.me/972545822451" class="btn btn-primary">המשך ב-WhatsApp</a>
+      <a href="/work" class="btn btn-ghost">בינתיים, עבודות שעשינו</a>
+    </div>
+  </div>
+</section>
+</Layout>
+
+<style>
+  .ty-actions { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; margin-top: 28px; }
+  @media (max-width: 600px) {
+    .ty-actions { flex-direction: column; }
+    .ty-actions :global(.btn) { width: 100%; justify-content: center; }
+  }
+  .thank-you { min-height: 60vh; }
+</style>

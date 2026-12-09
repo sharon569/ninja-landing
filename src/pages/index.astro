@@ -1,6 +1,16 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import { getCollection } from 'astro:content';
+import CtaBand from '../components/CtaBand.astro';
+import BladeArt from '../components/BladeArt.astro';
+import { pillars, pillarOrder, servicesByPillar } from '../data/services';
+import { cases } from '../data/cases';
+import { facts, expertise, credentials } from '../data/brand-facts';
+
+const caseList = Object.values(cases).slice(0, 4);
+const statFacts = [facts.yearsGoogle, facts.clientsServed, facts.googleAdsAccounts, facts.businessSystems];
+const stripItems = [credentials.googlePartner.name, credentials.flashyPartner.name, ...expertise];
+const pillarLead: Record<string, string> = { build: 'web-build', ads: 'google-ads', organic: 'seo', retention: 'plashi' };
 
 let recentPosts: any[] = [];
 try {
@@ -54,7 +64,7 @@ try {
   <div class="container hero-inner">
     <div class="hero-text">
       <div class="badge" data-reveal>
-        <span class="dot"></span> סוכנות הביצועים #1 בישראל · 2026
+        <span class="dot"></span> 12+ שנה בקידום בגוגל · ישראל וארה״ב
       </div>
       <div class="hero-trust-pills" data-reveal>
         <span class="trust-pill"><span class="tp-g"><span style="color:#4285F4">G</span><span style="color:#EA4335">o</span><span style="color:#FBBC04">o</span><span style="color:#4285F4">g</span><span style="color:#34A853">l</span><span style="color:#EA4335">e</span></span>&nbsp;Partner ✓</span>
@@ -67,10 +77,10 @@ try {
         </span>
       </h1>
       <p class="hero-sub" data-reveal>
-        אנחנו לא מבטיחים — אנחנו מבצעים.
-        קמפיינים ב-<strong>גוגל אדס</strong>, <strong>SEO אורגני</strong>,
-        <strong>בניית אתרים</strong> והתממשקויות API,
-        ניהול לקוחות ב-<strong>פלאשי</strong> ו-<strong>מועדוני לקוחות</strong>.
+        אנחנו לא מבטיחים, אנחנו מבצעים.
+        <strong>אתרים וחנויות</strong>, דפי נחיתה ו<strong>מערכות עסקיות</strong>,
+        קמפיינים ב-<strong>Google</strong> וב-<strong>Meta</strong>, <strong>SEO</strong>,
+        ודיוור ומועדוני לקוחות ב-<strong>פלאשי</strong>.
       </p>
       <div class="hero-actions" data-reveal>
         <a href="/contact" class="btn btn-primary" data-magnetic data-cursor="link">
@@ -80,46 +90,40 @@ try {
         <a href="#services" class="btn btn-ghost" data-cursor="link">איך זה עובד? <span class="arrow-down">↓</span></a>
       </div>
       <div class="trust" data-reveal>
-        <div class="trust-item"><b data-count="250">0</b><span>עסקים שצמחו איתנו</span></div>
+        <div class="trust-item"><b data-count="12" data-suffix="+">0</b><span>שנה בקידום בגוגל</span></div>
         <div class="trust-divider"></div>
-        <div class="trust-item"><b><span class="post">×</span>8.4</b><span>ROAS ממוצע</span></div>
+        <div class="trust-item"><b data-count="28" data-suffix="+">0</b><span>עסקים בישראל ובארה״ב</span></div>
         <div class="trust-divider"></div>
-        <div class="trust-item"><b data-count="97" data-suffix="%">0</b><span>שימור לקוחות</span></div>
+        <div class="trust-item"><b data-count="19">0</b><span>חשבונות Google Ads שניהלנו</span></div>
       </div>
     </div>
 
     <div class="hero-visual" id="heroVisual">
       <div class="orb"></div>
       <div class="orb orb-2"></div>
-      <svg class="hero-shuriken" viewBox="0 0 400 400" aria-hidden="true">
-        <defs>
-          <radialGradient id="rg1" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stop-color="#ff2a3c"/>
-            <stop offset="60%" stop-color="#8b0000"/>
-            <stop offset="100%" stop-color="#1a0000"/>
-          </radialGradient>
-          <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stop-color="#fff1aa"/>
-            <stop offset="50%" stop-color="#ffd166"/>
-            <stop offset="100%" stop-color="#a07b00"/>
-          </linearGradient>
-        </defs>
-        <g class="big-rotate" style="transform-origin: 200px 200px;">
-          <path d="M200 20 L222 160 L380 200 L222 240 L200 380 L178 240 L20 200 L178 160 Z" fill="url(#rg1)" stroke="url(#gold)" stroke-width="3"/>
-          <circle cx="200" cy="200" r="22" fill="#0a0a0a" stroke="url(#gold)" stroke-width="2"/>
-          <circle cx="200" cy="200" r="6" fill="url(#gold)"/>
-        </g>
-      </svg>
+      <div class="hero-media" aria-hidden="true">
+        <picture>
+          <source type="image/avif" srcset="/media/redesign/hero-shuriken-loop-poster.avif" />
+          <source type="image/webp" srcset="/media/redesign/hero-shuriken-loop-poster.webp" />
+          <img src="/media/redesign/hero-shuriken-loop-poster.jpg" alt="" width="720" height="720" fetchpriority="high" decoding="async" />
+        </picture>
+        <video id="heroVideo" muted loop playsinline preload="metadata" poster="/media/redesign/hero-shuriken-loop-poster.jpg">
+          <source src="/media/redesign/hero-shuriken-loop-480.webm" type="video/webm" media="(max-width: 600px)" />
+          <source src="/media/redesign/hero-shuriken-loop-480.mp4" type="video/mp4" media="(max-width: 600px)" />
+          <source src="/media/redesign/hero-shuriken-loop.webm" type="video/webm" />
+          <source src="/media/redesign/hero-shuriken-loop.mp4" type="video/mp4" />
+        </video>
+      </div>
       <div class="metric-card m1" data-parallax="0.04">
-        <span class="m-label">CTR</span><span class="m-val">12.7%</span><span class="m-trend up">▲ 184%</span>
+        <span class="m-label">פניות · חברת ארובות</span><span class="m-val">×3.75</span><span class="m-trend up">▲ תוך 12 ימים</span>
         <svg class="m-spark" viewBox="0 0 80 24"><polyline points="0,18 12,16 24,14 36,8 48,10 60,4 72,6 80,2" fill="none" stroke="#2ee685" stroke-width="2"/></svg>
       </div>
       <div class="metric-card m2" data-parallax="0.07">
-        <span class="m-label">CPA</span><span class="m-val">₪41</span><span class="m-trend up">▼ 62%</span>
+        <span class="m-label">עלות לפנייה</span><span class="m-val">-49%</span><span class="m-trend up">▼ כמעט חצי</span>
         <svg class="m-spark" viewBox="0 0 80 24"><polyline points="0,4 12,8 24,6 36,12 48,14 60,16 72,20 80,22" fill="none" stroke="#2ee685" stroke-width="2"/></svg>
       </div>
       <div class="metric-card m3" data-parallax="0.05">
-        <span class="m-label">דירוג ארגוני</span><span class="m-val">#1</span><span class="m-trend up">▲ Top 3</span>
+        <span class="m-label">מיקום בגוגל · סניף</span><span class="m-val">10.7→3.8</span><span class="m-trend up">▲ תוך 9 ימים</span>
         <svg class="m-spark" viewBox="0 0 80 24"><polyline points="0,22 12,20 24,16 36,14 48,8 60,6 72,4 80,2" fill="none" stroke="#2ee685" stroke-width="2"/></svg>
       </div>
       <div class="orbit-ring"></div>
@@ -133,20 +137,7 @@ try {
 <section class="strip" id="strip">
   <div class="container">
     <div class="strip-track">
-      <span>Google Ads Premier Partner</span><span>◆</span>
-      <span>Meta Business Pro</span><span>◆</span>
-      <span>פלאשי Certified</span><span>◆</span>
-      <span>SEO Specialist</span><span>◆</span>
-      <span>Shopify Plus Expert</span><span>◆</span>
-      <span>WooCommerce Master</span><span>◆</span>
-      <span>Klaviyo Certified</span><span>◆</span>
-      <span>Google Ads Premier Partner</span><span>◆</span>
-      <span>Meta Business Pro</span><span>◆</span>
-      <span>פלאשי Certified</span><span>◆</span>
-      <span>SEO Specialist</span><span>◆</span>
-      <span>Shopify Plus Expert</span><span>◆</span>
-      <span>WooCommerce Master</span><span>◆</span>
-      <span>Klaviyo Certified</span><span>◆</span>
+      {[...stripItems, ...stripItems].map((t) => (<Fragment><span>{t}</span><span>◆</span></Fragment>))}
     </div>
   </div>
 </section>
@@ -155,9 +146,9 @@ try {
 <section class="partners">
   <div class="container">
     <div class="section-head">
-      <span class="eyebrow" data-reveal>אישורים רשמיים</span>
+      <span class="eyebrow" data-reveal>שותפויות</span>
       <h2 data-reveal>סוכנות עם <em>חותמת רשמית.</em></h2>
-      <p data-reveal>אנחנו לא רק טוענים. גוגל ופלאשי הסמיכו אותנו רשמית. זה אומר יותר תמיכה, גישה לפיצ׳רים מוקדם, וקופונים בלעדיים — שעוברים ישירות אליכם.</p>
+      <p data-reveal>שתי שותפויות, שתיהן אמיתיות: Google Partner ו-Flashy Partner. כל השאר, כמו Meta,‏ Shopify ו-WooCommerce, זה ניסיון בשטח ולא תעודה.</p>
     </div>
 
     <div class="partners-grid">
@@ -168,16 +159,14 @@ try {
             <span style="color:#4285F4">G</span><span style="color:#EA4335">o</span><span style="color:#FBBC04">o</span><span style="color:#4285F4">g</span><span style="color:#34A853">l</span><span style="color:#EA4335">e</span>
             <strong>Partner</strong>
           </div>
-          <span class="pc-verified">✓ מאומת 2026</span>
+          <span class="pc-verified">✓ פרופיל רשמי</span>
         </div>
         <h3>Google Ads <em>Partner רשמי</em></h3>
-        <p>אנחנו ברשימת הסוכנויות המאושרות של גוגל בישראל. עומדים בתקני ביצועים, הסמכות, וניהול תקציב.</p>
+        <p>אנחנו בתוכנית השותפים של Google Ads, עם 12+ שנה של ניהול קמפיינים בגוגל לעסקים בישראל ובארה״ב.</p>
         <ul class="pc-benefits">
-          <li><b>גישה ישירה לתמיכת גוגל</b><span>פתרונות עוקפים פניות רגילות</span></li>
-          <li><b>Beta Features מוקדם</b><span>פיצ׳רים חדשים לפני המתחרים</span></li>
-          <li><b>קופונים ל-לקוחות חדשים</b><span>עד ₪2,000 קרדיט פרסום מתנה</span></li>
-          <li><b>צוות מוסמך</b><span>כל מנהל קמפיינים אצלנו עם הסמכת Google Ads</span></li>
-          <li><b>הסמכה שנתית מחודשת</b><span>אנחנו עומדים ביעדים שנה אחר שנה</span></li>
+          <li><b>ערוץ תמיכה לשותפים</b><span>מול גוגל, כשמשהו בחשבון נתקע</span></li>
+          <li><b>עדכונים ופיצ׳רים מוקדם</b><span>מכירים את השינויים לפני שהם מגיעים לכולם</span></li>
+          <li><b>19 חשבונות Google Ads</b><span>שניהלנו, מחיפוש ועד PMax</span></li>
         </ul>
         <a href="https://www.google.com/partners/agency?id=5503016301" target="_blank" rel="noopener" class="pc-link" data-cursor="link">
           צפה בפרופיל הרשמי בגוגל
@@ -193,16 +182,14 @@ try {
             <span class="fb-mark">⚡</span>
             <strong>Flashy <em>Partner</em></strong>
           </div>
-          <span class="pc-verified">✓ מאומת 2026</span>
+          <span class="pc-verified">✓ פרופיל רשמי</span>
         </div>
-        <h3>Flashy <em>Partner מוסמך</em></h3>
-        <p>פלאשי בחרה בנו כסוכנות שותפה רשמית. אנחנו בין הראשונים שמטמיעים אצל לקוחותיהם — ומקבלים על זה הטבות ייחודיות.</p>
+        <h3>Flashy <em>Partner רשמי</em></h3>
+        <p>סוכנות שותפה של Flashy לדיוור, SMS, WhatsApp ומועדוני לקוחות. מקימים, כותבים, מעצבים ומתפעלים.</p>
         <ul class="pc-benefits">
-          <li><b>ערוץ תמיכה ייעודי</b><span>שלוחה בלעדית לפרטנרים בלבד</span></li>
-          <li><b>גישה מוקדמת לפיצ׳רים</b><span>אנחנו בודקים לפני שהשוק רואה</span></li>
-          <li><b>הנחות בלעדיות ללקוחותינו</b><span>תעריפים שלא תקבלו בכניסה ישירה</span></li>
-          <li><b>הכשרה מתקדמת לצוות</b><span>שני אנשי צוות מוסמכים לפלאשי Pro</span></li>
-          <li><b>אינטגרציות API מתקדמות</b><span>אוטומציות שלא קיימות במצב Self-Service</span></li>
+          <li><b>ערוץ תמיכה לשותפים</b><span>קשר ישיר עם הצוות של פלאשי</span></li>
+          <li><b>אוטומציות מקצה לקצה</b><span>ברוכים הבאים, עגלה נטושה, רכישה חוזרת</span></li>
+          <li><b>מחובר לחנות ולמדידה</b><span>יודעים איזה קמפיין הביא איזו רכישה</span></li>
         </ul>
         <a href="https://flashy.app/" target="_blank" rel="noopener" class="pc-link" data-cursor="link">
           קרא על תוכנית הפרטנרס של פלאשי
@@ -213,7 +200,7 @@ try {
     </div>
 
     <div class="partners-bottom" data-reveal>
-      <p>פירוש המעשי: <b>תקבלו את הטבות הפרטנר דרכנו.</b> קופונים, תמיכה ישירה, פיצ׳רים מוקדם, וסטנדרט עבודה מוסמך — בלי לשלם תוספת.</p>
+      <p>פירוש המעשי: <b>כשמשהו נתקע בגוגל או בפלאשי, יש לנו למי להרים טלפון.</b> וזה עובד לטובתכם.</p>
     </div>
   </div>
 </section>
@@ -235,142 +222,32 @@ try {
   <div class="container">
     <div class="section-head">
       <span class="eyebrow" data-reveal>השירותים שלנו</span>
-      <h2 data-reveal>תשעה להבים. <em>מטרה אחת — צמיחה.</em></h2>
-      <p data-reveal>כל שירות נחתך לפי המטרות שלכם. בלי תבניות, בלי בלה־בלה.</p>
+      <h2 data-reveal>ארבעה להבים. <em>מטרה אחת: צמיחה.</em></h2>
+      <p data-reveal>בונים, מפרסמים, מדרגים ומחזירים לקוחות. כל תחום עומד לבד, וכולם עובדים טוב יותר יחד.</p>
     </div>
     <div class="services-grid">
-      <a href="/services/web-build" class="service-card featured" data-tilt data-cursor="link">
-        <div class="featured-grid">
-          <div class="featured-content">
-            <div class="svc-icon">
-              <svg viewBox="0 0 48 48" width="34" height="34"><path fill="currentColor" d="M4 6h40v6H4zm0 10h26v26H4zm30 0h10v6H34zm0 10h10v6H34zm0 10h10v6H34zM10 22h14v14H10z"/></svg>
-            </div>
-            <h3>בניית אתרים והתממשקויות <span>· Build & Connect</span></h3>
-            <p>אתרים מהירים, מומרים, מחוברים. אתרי תדמית, חנויות איקומרס ודפי נחיתה — בנויים ב-Code נקי או על Shopify/WordPress, עם API integrations לכל מערכת שצריך לחבר.</p>
-            <ul class="svc-pillars">
-              <li><b>Page Speed 95+</b><span>הקוד הכי מהיר בשוק</span></li>
-              <li><b>UX מבוסס המרה</b><span>כל פיקסל מטפס ב-CRO</span></li>
-              <li><b>API Integrations</b><span>פלאשי · CRM · ERP · מלאי</span></li>
-              <li><b>RTL Native</b><span>בנוי מהיסוד לעברית</span></li>
-            </ul>
-          </div>
-          <div class="featured-visual">
-            <div class="code-window">
-              <div class="cw-bar">
-                <span class="cw-dot"></span><span class="cw-dot"></span><span class="cw-dot"></span>
-                <span class="cw-title">api.ninja.dev</span>
+      {pillarOrder.map((key, i) => {
+        const p = pillars[key];
+        const list = servicesByPillar(key);
+        return (
+          <div class="service-card has-art" data-tilt data-reveal>
+            <a href={`/services/${pillarLead[key]}`} aria-label={`${p.title}: ${p.tagline}`} tabindex="-1">
+              <BladeArt pillar={key} loading={i < 2 ? 'eager' : 'lazy'} sizes="(max-width: 1024px) 92vw, 600px" />
+            </a>
+            <div class="svc-body">
+              <h3>{p.title} <span>· {p.en}</span></h3>
+              <p><b>{p.tagline}</b> {p.description}</p>
+              <div class="svc-links">
+                {list.map((svc) => <a href={`/services/${svc.slug}`} data-cursor="link">{svc.title}</a>)}
               </div>
-              <pre class="cw-code"><code><span class="t-c">// קבלת ליד מהאתר</span>
-<span class="t-k">const</span> lead = <span class="t-k">await</span> <span class="t-f">fetch</span>(<span class="t-s">'/api/leads'</span>);
-
-<span class="t-c">// שליחה אוטומטית לפלאשי</span>
-<span class="t-k">await</span> plashi.<span class="t-f">syncLead</span>(lead);
-
-<span class="t-c">// טריגר WhatsApp ללקוח</span>
-<span class="t-k">await</span> twilio.<span class="t-f">notify</span>(lead);
-
-<span class="t-r">→ Lead synced in 0.3s</span></code></pre>
             </div>
+            <span class="card-glow"></span>
           </div>
-        </div>
-        <span class="card-glow"></span>
-      </a>
-
-      <a href="/services/google-ads" class="service-card" data-tilt data-cursor="link">
-        <div class="svc-icon">
-          <svg viewBox="0 0 48 48" width="34" height="34"><path fill="currentColor" d="M14 4h4v40h-4zM30 14h4v30h-4zM22 22h4v22h-4zM6 30h4v14H6z"/></svg>
-        </div>
-        <h3>גוגל אדס <span>· Performance</span></h3>
-        <p>קמפיינים ממוקדי המרות עם בידינג חכם, מבני קמפיין מתקדמים (PMax, Search, YouTube) ומעקב המרות מדויק עד רמת המוצר.</p>
-        <ul>
-          <li>ניהול תקציב אגרסיבי לתשואה מקסימלית</li>
-          <li>מחקר מילים עמוק + שלילה דינמית</li>
-          <li>דוחות שבועיים בעברית פשוטה</li>
-        </ul>
-        <span class="card-glow"></span>
-      </a>
-
-      <a href="/services/seo" class="service-card" data-tilt data-cursor="link">
-        <div class="svc-icon">
-          <svg viewBox="0 0 48 48" width="34" height="34"><path fill="currentColor" d="M24 4a20 20 0 100 40 20 20 0 000-40zm0 4c2.7 3 4.5 7.4 4.9 12H19.1C19.5 15.4 21.3 11 24 8zm-7.6 4.6c-.7 2.3-1.2 5-1.3 7.4H8.4a16 16 0 018-7.4zM8 24h7.1c.1 2.4.6 5.1 1.3 7.4-3.6-1.4-6.6-4-8.4-7.4zm12 0h8c-.4 4.6-2.2 9-4 12-1.8-3-3.6-7.4-4-12zm12.6 7.4c.7-2.3 1.2-5 1.3-7.4H40c-1.8 3.4-4.8 6-7.4 7.4zM39.6 20h-7c-.1-2.4-.6-5.1-1.3-7.4 3.6 1.4 6.6 4 8.3 7.4z"/></svg>
-        </div>
-        <h3>SEO אורגני <span>· Authority</span></h3>
-        <p>מהמילה הראשונה ועד הקישור האחרון — אסטרטגיית SEO שמרימה את האתר שלכם לעמוד הראשון, ושומרת אותו שם.</p>
-        <ul>
-          <li>אופטימיזציה טכנית + Core Web Vitals</li>
-          <li>תוכן שמדורג ומוכר</li>
-          <li>בניית סמכות + קישורים נקיים</li>
-        </ul>
-        <span class="card-glow"></span>
-      </a>
-
-      <a href="/services/plashi" class="service-card" data-tilt data-cursor="link">
-        <div class="svc-icon">
-          <svg viewBox="0 0 48 48" width="34" height="34"><path fill="currentColor" d="M24 4a8 8 0 100 16 8 8 0 000-16zm-12 22c-4.4 0-8 3.6-8 8v6h40v-6c0-4.4-3.6-8-8-8H12zm26-12a6 6 0 100 12 6 6 0 000-12zm-30 0a6 6 0 100 12 6 6 0 000-12z"/></svg>
-        </div>
-        <h3>ניהול לקוחות <span>· פלאשי</span></h3>
-        <p>אנחנו מתפעלים את מערכת פלאשי שלכם מקצה לקצה — אוטומציות, סגמנטציה, מסעות לקוח, ופניה ממוקדת שמכפילה Lifetime Value.</p>
-        <ul>
-          <li>הקמת מערכת + אינטגרציות</li>
-          <li>אוטומציות SMS / WhatsApp / מייל</li>
-          <li>סגמנטציה חכמה לפי התנהגות</li>
-        </ul>
-        <span class="card-glow"></span>
-      </a>
-
-      <a href="/services/loyalty" class="service-card" data-tilt data-cursor="link">
-        <div class="svc-icon">
-          <svg viewBox="0 0 48 48" width="34" height="34"><path fill="currentColor" d="M24 2l5.5 11.6L42 15.4l-9 8.7 2.2 12.4L24 30.7l-11.2 5.8L15 24.1 6 15.4l12.5-1.8L24 2z"/></svg>
-        </div>
-        <h3>מועדוני לקוחות <span>· Loyalty</span></h3>
-        <p>בונים מועדון שמייצר חזרה. מערכת נקודות, הטבות אישיות, אירועי VIP, וטריגרים שמחזירים את הלקוח לקנות שוב — וגם להביא חבר.</p>
-        <ul>
-          <li>אסטרטגיית הטבות מבוססת דאטה</li>
-          <li>אונבורדינג חוויתי לחבר חדש</li>
-          <li>הגדלת תדירות רכישה ב-40%+</li>
-        </ul>
-        <span class="card-glow"></span>
-      </a>
+        );
+      })}
     </div>
-
-    <!-- More services tease -->
-    <div class="more-services" data-reveal>
-      <div class="ms-head">
-        <span class="ms-eyebrow">+ ועוד 4 שירותים תחת קורת גג אחת</span>
-      </div>
-      <div class="ms-grid">
-        <a href="/services/design-studio" class="ms-card" data-cursor="link">
-          <span class="ms-icon">🎨</span>
-          <div>
-            <b>סטודיו עיצוב</b>
-            <span>מיתוג, גרפיקה, אריזה</span>
-          </div>
-        </a>
-        <a href="/services/content-writing" class="ms-card" data-cursor="link">
-          <span class="ms-icon">✍️</span>
-          <div>
-            <b>כתיבת תוכן ומאמרים</b>
-            <span>מילים שמדורגות ומוכרות</span>
-          </div>
-        </a>
-        <a href="/services/social-media" class="ms-card" data-cursor="link">
-          <span class="ms-icon">📱</span>
-          <div>
-            <b>ניהול רשתות חברתיות</b>
-            <span>נוכחות יומיומית שעובדת</span>
-          </div>
-        </a>
-        <a href="/services/photography" class="ms-card" data-cursor="link">
-          <span class="ms-icon">📸</span>
-          <div>
-            <b>צילומים וימי צילום</b>
-            <span>תמונות שמוכרות, לא רק יפות</span>
-          </div>
-        </a>
-      </div>
-      <div style="text-align:center;margin-top:24px">
-        <a href="/services" class="link-arrow" data-cursor="link">לכל השירותים בפירוט ←</a>
-      </div>
+    <div style="text-align:center;margin-top:32px" data-reveal>
+      <a href="/services" class="link-arrow" data-cursor="link">לכל השירותים בפירוט ←</a>
     </div>
   </div>
 </section>
@@ -399,58 +276,19 @@ try {
       <p data-reveal><a href="/work" class="link-arrow" data-cursor="link">לכל העבודות ←</a></p>
     </div>
     <div class="bento">
-      <a href="/work/ruth-coffee" class="bento-card big" data-tilt>
-        <div class="bento-tag">איקומרס · קפה ספיישלטי · קפה רות</div>
-        <h4>מקפה ספיישלטי לאימפריה אונליין</h4>
-        <p>בנינו ל-<strong>קפה רות</strong> אתר איקומרס מאפס, השקנו קמפיינים בגוגל אדס, והקמנו מועדון לקוחות ואוטומציות בפלאשי. ארבעה שירותים תחת קורת גג אחת, וניהול שוטף שממשיך עד היום.</p>
-        <div class="bento-stats">
-          <div><b>4</b><span>שירותים</span></div>
-          <div><b>מ-0</b><span>אתר חדש</span></div>
-          <div><b>שוטף</b><span>ניהול חודשי</span></div>
-        </div>
-        <div class="bento-glow"></div>
-      </a>
-      <a href="/work/seo-services" class="bento-card" data-tilt>
-        <div class="bento-tag">SEO · שירותים</div>
-        <h4>#1 ב-12 מילות מפתח תחרותיות</h4>
-        <p>מ-עמוד 4 לעמוד 1 תוך 5 חודשים. תנועה אורגנית גדלה ×6.</p>
-        <div class="bento-stats">
-          <div><b>×6</b><span>תנועה</span></div>
-          <div><b>12</b><span>מילים #1</span></div>
-        </div>
-        <div class="bento-glow"></div>
-      </a>
-      <a href="/work/peteat" class="bento-card" data-tilt>
-        <div class="bento-tag">איקומרס · חיות מחמד · Peteat</div>
-        <h4>איקומרס שמתקשר עם הלקוח</h4>
-        <p>אוטומציות פלאשי, ניוזלטרים, ומסעות לקוח לפי סוג חיית המחמד + קמפיינים בגוגל.</p>
-        <div class="bento-stats">
-          <div><b>פלאשי</b><span>מלא</span></div>
-          <div><b>ניוזלטר</b><span>שבועי</span></div>
-        </div>
-        <div class="bento-glow"></div>
-      </a>
-      <a href="/work/b2b-website" class="bento-card" data-tilt>
-        <div class="bento-tag">בניית אתר · B2B</div>
-        <h4>אתר חדש → 5x לידים</h4>
-        <p>אתר B2B ישן ואיטי → אתר חדש מהיר עם CRO. לידים ×5.</p>
-        <div class="bento-stats">
-          <div><b>×5</b><span>לידים</span></div>
-          <div><b>1.2s</b><span>LCP</span></div>
-        </div>
-        <div class="bento-glow"></div>
-      </a>
-      <a href="/work/retail-empire" class="bento-card big" data-tilt>
-        <div class="bento-tag">חבילה משולבת · קמעונאות</div>
-        <h4>מ-5 חנויות פיזיות לאימפריה דיגיטלית</h4>
-        <p>בנינו אתר איקומרס מאפס, חיברנו אותו למערכת ה-ERP, השקנו קמפיינים וכן מועדון לקוחות שמסנכרן בין הפיזי לדיגיטלי.</p>
-        <div class="bento-stats">
-          <div><b>32%</b><span>מקוון</span></div>
-          <div><b>+₪4.2M</b><span>הכנסות שנה</span></div>
-          <div><b>180K</b><span>חברי מועדון</span></div>
-        </div>
-        <div class="bento-glow"></div>
-      </a>
+      {caseList.map((c, i) => (
+        <a href={`/work/${c.slug}`} class={`bento-card ${i === 0 || i === caseList.length - 1 ? 'big' : ''}`} data-tilt>
+          <div class="bento-tag">{c.industry}</div>
+          <h4>{c.headline}</h4>
+          <p>{c.summary}</p>
+          <div class="bento-stats">
+            {[c.bigNumber, ...c.supporting].slice(0, i === 0 || i === caseList.length - 1 ? 3 : 2).map((f) => (
+              <div><b>{f.value}</b><span>{f.label}</span></div>
+            ))}
+          </div>
+          <div class="bento-glow"></div>
+        </a>
+      ))}
     </div>
   </div>
 </section>
@@ -461,28 +299,18 @@ try {
     <div class="section-head">
       <span class="eyebrow" data-reveal>תוצאות אמת</span>
       <h2 data-reveal>המספרים <em>מדברים בשפת הסכינים.</em></h2>
+      <p data-reveal>בלי סכומים מנופחים ובלי "ממוצעים" שאי אפשר לבדוק. רק מה שאפשר לספור.</p>
     </div>
     <div class="stats-grid">
-      <div class="stat-card" data-reveal>
-        <svg class="stat-spark" viewBox="0 0 100 30"><polyline points="0,28 14,24 28,20 42,16 56,10 70,8 84,4 100,2" fill="none" stroke="url(#gold)" stroke-width="2"/></svg>
-        <div class="stat-num" data-count="250">0</div>
-        <div class="stat-label">לקוחות פעילים</div>
-      </div>
-      <div class="stat-card" data-reveal>
-        <svg class="stat-spark" viewBox="0 0 100 30"><polyline points="0,26 14,22 28,18 42,14 56,16 70,10 84,6 100,4" fill="none" stroke="url(#gold)" stroke-width="2"/></svg>
-        <div class="stat-num" data-count="48" data-suffix="M₪">0</div>
-        <div class="stat-label">תקציב מנוהל בשנה</div>
-      </div>
-      <div class="stat-card" data-reveal>
-        <svg class="stat-spark" viewBox="0 0 100 30"><polyline points="0,28 14,26 28,22 42,18 56,14 70,8 84,5 100,2" fill="none" stroke="url(#gold)" stroke-width="2"/></svg>
-        <div class="stat-num" data-count="840" data-suffix="%">0</div>
-        <div class="stat-label">ROAS ממוצע</div>
-      </div>
-      <div class="stat-card" data-reveal>
-        <svg class="stat-spark" viewBox="0 0 100 30"><polyline points="0,28 14,22 28,20 42,14 56,12 70,8 84,5 100,3" fill="none" stroke="url(#gold)" stroke-width="2"/></svg>
-        <div class="stat-num" data-count="12" data-suffix="K+">0</div>
-        <div class="stat-label">לידים בחודש</div>
-      </div>
+      {statFacts.map((f) => (
+        <div class="stat-card" data-reveal>
+          <svg class="stat-spark" viewBox="0 0 100 30"><polyline points="0,28 14,24 28,20 42,16 56,10 70,8 84,4 100,2" fill="none" stroke="url(#gold)" stroke-width="2"/></svg>
+          {f.count !== undefined
+            ? <div class="stat-num" data-count={f.count} data-suffix={f.suffix ?? ''}>0</div>
+            : <div class="stat-num">{f.value}</div>}
+          <div class="stat-label">{f.label}</div>
+        </div>
+      ))}
     </div>
   </div>
 </section>
@@ -493,11 +321,11 @@ try {
     <div class="why-text">
       <span class="eyebrow" data-reveal>למה NINJA?</span>
       <h2 data-reveal>שקטים. מדויקים. <em>קטלניים.</em></h2>
-      <p class="lead" data-reveal>סוכנויות מדברות. אנחנו מביאים מספרים. לכל לקוח אצלנו צוות ייעודי, דשבורד שקוף 24/7, וגישה ישירה למנהל הקמפיינים.</p>
+      <p class="lead" data-reveal>סוכנויות מדברות. אנחנו מביאים מספרים. אתם מדברים ישירות עם מי שמנהל את העבודה, לא עם מוקד.</p>
       <div class="why-grid">
         <div class="why-item" data-reveal><div class="why-num">01</div><h4>שקיפות מוחלטת</h4><p>רואים כל שקל, כל קליק, כל המרה. בלי מסכים, בלי דוחות מצוחצחים.</p></div>
         <div class="why-item" data-reveal><div class="why-num">02</div><h4>נתונים = החלטות</h4><p>אין החלטה בלי דאטה. בודקים, מודדים, ומשתפרים כל שבוע.</p></div>
-        <div class="why-item" data-reveal><div class="why-num">03</div><h4>ביצוע מהיר</h4><p>קמפיין באוויר תוך 72 שעות מאישור. בלי תירוצים.</p></div>
+        <div class="why-item" data-reveal><div class="why-num">03</div><h4>ביצוע מהיר</h4><p>מעדיפים לבדוק בשטח מאשר לכתוב עוד מצגת. בלי תירוצים.</p></div>
         <div class="why-item" data-reveal><div class="why-num">04</div><h4>שותף, לא ספק</h4><p>ההצלחה שלכם = ההצלחה שלנו. אנחנו ב-WhatsApp שלכם, לא במייל.</p></div>
       </div>
     </div>
@@ -527,46 +355,11 @@ try {
 </section>
 )}
 
-<!-- TESTIMONIALS -->
-<section class="testimonials">
-  <div class="container">
-    <div class="section-head">
-      <span class="eyebrow" data-reveal>לקוחות מספרים</span>
-      <h2 data-reveal>אנחנו לא צריכים להגיד — <em>הם אומרים בשבילנו.</em></h2>
-    </div>
-    <div class="testi-grid">
-      <blockquote class="testi" data-tilt>
-        <div class="stars">★★★★★</div>
-        <p>"תוך חודשיים החלפנו את כל מודל הקידום שלנו. ה-ROAS עלה פי 4. הצוות מקצועי, נגיש, ובאמת איתנו 24/7."</p>
-        <footer><div class="t-avatar" style="background:linear-gradient(135deg,#ff2a3c,#8b0000)">ר</div><div><b>רן ל׳</b><span>בעלי רשת מסעדות</span></div></footer>
-      </blockquote>
-      <blockquote class="testi" data-tilt>
-        <div class="stars">★★★★★</div>
-        <p>"מועדון הלקוחות שהקימו לנו הפך לערוץ ההכנסה השני בחשיבותו. לקוחות חוזרים יותר, קונים יותר, ומדברים עלינו."</p>
-        <footer><div class="t-avatar" style="background:linear-gradient(135deg,#ffd166,#a07b00)">ש</div><div><b>שירה כ׳</b><span>מנכ״לית מותג קוסמטיקה</span></div></footer>
-      </blockquote>
-      <blockquote class="testi" data-tilt>
-        <div class="stars">★★★★★</div>
-        <p>"עברנו 4 סוכנויות לפני שהגענו ל-NINJA. סוף-סוף מישהו שמדבר במספרים, לא בסיסמאות. רואים תוצאה כל שבוע."</p>
-        <footer><div class="t-avatar" style="background:linear-gradient(135deg,#8b0000,#ff2a3c)">א</div><div><b>אורי מ׳</b><span>בעל חנות איקומרס</span></div></footer>
-      </blockquote>
-      <blockquote class="testi" data-tilt>
-        <div class="stars">★★★★★</div>
-        <p>"בנו לנו אתר חדש עם התממשקויות לכל המערכות שלנו. תוך חודש המכירות זינקו ב-180%. שירות מטורף, צוות מטורף."</p>
-        <footer><div class="t-avatar" style="background:linear-gradient(135deg,#a07b00,#ffd166)">ד</div><div><b>דנה ב׳</b><span>מנכ"לית רשת קמעונאית</span></div></footer>
-      </blockquote>
-    </div>
-  </div>
-</section>
-
-<!-- CTA BAND -->
-<section class="cta-band">
-  <div class="container cta-inner">
-    <h2 data-reveal>מוכנים <em>להפיל את המתחרים בשקט?</em></h2>
-    <p data-reveal>פגישת אסטרטגיה אישית — חינם, ללא התחייבות. נקבל גישה לדאטה שלכם, ונחזור עם תוכנית.</p>
-    <a href="/contact" class="btn btn-primary lg" data-magnetic data-cursor="link">לתיאום פגישה — עכשיו</a>
-  </div>
-</section>
+<CtaBand
+  title="מוכנים <em>להפיל את המתחרים בשקט?</em>"
+  text="פגישת אסטרטגיה אישית, בלי התחייבות. נסתכל על הנתונים שלכם ונחזור עם תוכנית."
+  button="לתיאום פגישה, עכשיו"
+/>
 
 <!-- SHURIKEN TARGET GAME -->
 <section class="shuriken-game" id="game">
@@ -574,7 +367,7 @@ try {
     <div class="section-head">
       <span class="eyebrow" data-reveal>דיוק במשחק</span>
       <h2 data-reveal>הוכיחו שיש לכם <em>יד יציבה.</em></h2>
-      <p data-reveal>זרקו שורקנים על המטרות הנעות. כל פגיעה = KPI שאנחנו מעלים אצל לקוחות אמיתיים. 5 פגיעות = ניצחון.</p>
+      <p data-reveal>זרקו שוריקנים על המטרות הנעות. כל מטרה היא תוצאה אמיתית מקייס שלנו. 5 פגיעות = ניצחון.</p>
     </div>
 
     <div class="game-frame" data-reveal>
@@ -591,20 +384,20 @@ try {
 
         <div class="game-hint" id="gameHint">לחצו / הקישו על המטרה כדי לזרוק שורקן</div>
 
-        <div class="target" data-kpi="ROAS" data-value="×8.4" data-cursor="link" tabindex="0">
-          <span class="t-label">ROAS</span><span class="t-value">×8.4</span>
+        <div class="target" data-kpi="LEADS" data-value="×3.75" data-cursor="link" tabindex="0">
+          <span class="t-label">פניות</span><span class="t-value">×3.75</span>
         </div>
-        <div class="target" data-kpi="CTR" data-value="12.7%" data-cursor="link" tabindex="0">
-          <span class="t-label">CTR</span><span class="t-value">12.7%</span>
+        <div class="target" data-kpi="CPL" data-value="-49%" data-cursor="link" tabindex="0">
+          <span class="t-label">עלות לפנייה</span><span class="t-value">-49%</span>
         </div>
-        <div class="target" data-kpi="CPA" data-value="₪41" data-cursor="link" tabindex="0">
-          <span class="t-label">CPA</span><span class="t-value">₪41</span>
+        <div class="target" data-kpi="ORDERS" data-value="×7" data-cursor="link" tabindex="0">
+          <span class="t-label">הזמנות BF</span><span class="t-value">×7</span>
         </div>
-        <div class="target" data-kpi="LEADS" data-value="+184%" data-cursor="link" tabindex="0">
-          <span class="t-label">לידים</span><span class="t-value">+184%</span>
+        <div class="target" data-kpi="AI" data-value="30/30" data-cursor="link" tabindex="0">
+          <span class="t-label">עוזר AI</span><span class="t-value">30/30</span>
         </div>
-        <div class="target" data-kpi="SEO" data-value="#1" data-cursor="link" tabindex="0">
-          <span class="t-label">דירוג</span><span class="t-value">#1</span>
+        <div class="target" data-kpi="SEO" data-value="3.8" data-cursor="link" tabindex="0">
+          <span class="t-label">מיקום</span><span class="t-value">3.8</span>
         </div>
       </div>
     </div>
@@ -614,6 +407,14 @@ try {
 </section>
 
 </Layout>
+
+<script>
+  const v = document.getElementById('heroVideo') as HTMLVideoElement | null;
+  if (v) {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) v.remove();
+    else v.play().catch(() => {});
+  }
+</script>
 
 <style is:global>
   .link-arrow { color: var(--gold); font-weight: 700; transition: 200ms; }

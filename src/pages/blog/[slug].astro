@@ -1,6 +1,8 @@
 ---
 import Layout from '../../layouts/Layout.astro';
 import { getCollection, render } from 'astro:content';
+import BladeArt from '../../components/BladeArt.astro';
+import { artFor } from '../../lib/blog-art';
 
 export const prerender = true;
 
@@ -69,6 +71,7 @@ const related = allPosts.filter(p => p.id !== post.id && p.data.category === pos
 
     <h1>{post.data.title}</h1>
     <p class="post-lead">{post.data.description}</p>
+    <BladeArt pillar={artFor(post.data.category)} class="post-art" loading="eager" sizes="(max-width: 800px) 92vw, 760px" />
 
     <div class="post-body">
       <Content />
@@ -99,6 +102,10 @@ const related = allPosts.filter(p => p.id !== post.id && p.data.category === pos
 </article>
 
 </Layout>
+
+<style is:global>
+  .post-art { aspect-ratio: 16 / 9; border-radius: var(--radius-lg); border: 1px solid var(--line); margin: 8px 0 36px; }
+</style>
 
 <style is:global>
   .post { padding: 140px 0 80px; position: relative; z-index: 2; }

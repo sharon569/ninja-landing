@@ -83,10 +83,20 @@ import Layout from '../layouts/Layout.astro';
         <label for="topic">מעוניינים ב—</label>
         <select id="topic" name="topic">
           <option>גוגל אדס</option>
+          <option>Meta Ads וקריאייטיב</option>
           <option>SEO אורגני</option>
           <option>בניית אתר / התממשקויות</option>
+          <option>חנות אונליין (WooCommerce / Shopify)</option>
+          <option>דפי נחיתה</option>
+          <option>מערכת עסקית בהתאמה אישית</option>
+          <option>עוזר AI לחנות</option>
           <option>פלאשי / ניהול לקוחות</option>
           <option>מועדון לקוחות</option>
+          <option>מדידה ו-Tracking</option>
+          <option>מיתוג ועיצוב</option>
+          <option>צילום ווידאו</option>
+          <option>כתיבת תוכן</option>
+          <option>ניהול רשתות חברתיות</option>
           <option>חבילה משולבת</option>
         </select>
       </div>
@@ -96,8 +106,14 @@ import Layout from '../layouts/Layout.astro';
       </div>
       <button type="submit" class="btn btn-primary lg full" data-magnetic data-cursor="link">שלחו — נחזור אליכם תוך 24 שעות</button>
       <div class="form-status" id="formStatus" role="status" aria-live="polite"></div>
+      <p class="form-privacy">הפרטים ישמשו רק כדי לחזור אליכם בנוגע לפנייה. פרטים ב<a href="/privacy">מדיניות הפרטיות</a>.</p>
     </form>
   </div>
 </section>
 
 </Layout>
+
+<style>
+  .form-privacy { font-size: 0.82rem; color: var(--ink-mute); margin-top: 12px; }
+  .form-privacy a { color: var(--gold); }
+</style>

@@ -1,0 +1,49 @@
+---
+// The classic CTA band, with the realistic shuriken loop (Higgsfield) behind the text.
+// Video is decorative; reduced-motion users get the still poster.
+interface Props {
+  title?: string;
+  text?: string;
+  button?: string;
+  href?: string;
+}
+const {
+  title = 'מוכנים <em>להתחיל?</em>',
+  text = 'פגישת אסטרטגיה אישית, בלי התחייבות. נסתכל על הנתונים שלכם ונחזור עם תוכנית.',
+  button = 'לתיאום פגישה',
+  href = '/contact',
+} = Astro.props;
+const M = '/media/redesign/cta-shuriken-loop';
+---
+<section class="cta-band cta-band--video">
+  <div class="cta-media" aria-hidden="true">
+    <picture>
+      <source type="image/avif" srcset={`${M}-poster.avif`} />
+      <source type="image/webp" srcset={`${M}-poster.webp`} />
+      <img src={`${M}-poster.jpg`} alt="" width="1280" height="720" loading="lazy" decoding="async" />
+    </picture>
+    <video class="cta-video" muted loop playsinline preload="none" poster={`${M}-poster.jpg`} data-autoplay-visible>
+      <source src={`${M}.webm`} type="video/webm" />
+      <source src={`${M}.mp4`} type="video/mp4" />
+    </video>
+    <span class="cta-shade"></span>
+  </div>
+  <div class="container cta-inner">
+    <h2 data-reveal set:html={title} />
+    <p data-reveal>{text}</p>
+    <a href={href} class="btn btn-primary lg" data-magnetic data-cursor="link">{button}</a>
+  </div>
+</section>
+
+<script>
+  // Play the loop only while on screen, and never under reduced motion.
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.querySelectorAll<HTMLVideoElement>('video[data-autoplay-visible]').forEach((v) => {
+    if (reduce) { v.remove(); return; }
+    const io = new IntersectionObserver(([e]) => {
+      if (e.isIntersecting) v.play().catch(() => {});
+      else v.pause();
+    }, { threshold: 0.15 });
+    io.observe(v);
+  });
+</script>

@@ -25,20 +25,27 @@ Schema הוא **קוד JSON שאתם מטמיע בדפים** שמסביר לגו
 ## ההבדל בקליקים
 
 תוצאה רגילה:
-```
-[כותרת]
-[קישור]
-[תיאור...]
-```
+<figure class="post-serp">
+<div class="post-serp__card">
+<span class="post-serp__title">כותרת</span>
+<span class="post-serp__url">קישור</span>
+<span class="post-serp__desc">תיאור...</span>
+</div>
+<figcaption>תוצאה רגילה, בלי Schema.</figcaption>
+</figure>
 
 Rich Result:
-```
-[כותרת]                          [תמונה]
-[★★★★☆ 4.7 (127)] [₪450] [במלאי]
-[משלוח חינם · החזרה חינם · 24h]
-[קישור]
-[תיאור...]
-```
+<figure class="post-serp">
+<div class="post-serp__card post-serp__card--rich">
+<span class="post-serp__img" aria-hidden="true"></span>
+<span class="post-serp__title">כותרת</span>
+<span class="post-serp__stars"><span aria-hidden="true">★★★★☆</span> 4.7 (127) · מחיר · במלאי</span>
+<span class="post-serp__chips">משלוח חינם · החזרה חינם · 24h</span>
+<span class="post-serp__url">קישור</span>
+<span class="post-serp__desc">תיאור...</span>
+</div>
+<figcaption>אותה תוצאה עם Product Schema: דירוג, מחיר, מלאי ומשלוח.</figcaption>
+</figure>
 
 **ה-CTR גדל ב-30-50%**. זה בלי לעשות שום דבר אחר ב-SEO.
 

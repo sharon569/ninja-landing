@@ -25,15 +25,15 @@ readTime: 7
 
 הדרך המודרנית של 2026:
 
-```
-        [Pillar Page]
-           ↑↑↑↑↑
-    מקושר מכל הסאב-פוסטים
-       /     |     \
-   [פוסט 1] [פוסט 2] [פוסט 3]
-   מקושרים  מקושרים  מקושרים
-   ביניהם   ביניהם   ביניהם
-```
+<figure class="post-tree">
+<div class="post-tree__top"><span>Pillar Page</span><small>מקושר מכל הסאב-פוסטים</small></div>
+<ul>
+<li><span>פוסט 1</span><small>מקושרים ביניהם</small></li>
+<li><span>פוסט 2</span><small>מקושרים ביניהם</small></li>
+<li><span>פוסט 3</span><small>מקושרים ביניהם</small></li>
+</ul>
+<figcaption>מבנה Topic Cluster: עמוד מרכזי אחד, ופוסטים שמקושרים אליו וביניהם.</figcaption>
+</figure>
 
 **Pillar Page** = דף מקיף על נושא רחב (לדוגמה "המדריך המלא ל-SEO").
 **Sub-posts** = פוסטים ספציפיים על תת-נושאים (Core Web Vitals, Schema, Local SEO).
@@ -81,17 +81,15 @@ readTime: 7
 
 ### 6. מסלול היררכי
 
-```
-דף בית
-   ↓
-   ┌──────────┬──────────┐
-   ↓          ↓          ↓
-[קטגוריה 1] [קטגוריה 2] [קטגוריה 3]
-   ↓
-   ┌──────┬──────┐
-   ↓      ↓      ↓
- [מוצר] [מוצר] [מוצר]
-```
+<figure class="post-tree">
+<div class="post-tree__top"><span>דף בית</span></div>
+<ul>
+<li><span>קטגוריה 1</span></li>
+<li><span>קטגוריה 2</span></li>
+<li><span>קטגוריה 3</span></li>
+</ul>
+<figcaption>ומתחת לכל קטגוריה: עמודי המוצרים שלה. כל מוצר במרחק של עד שלוש לחיצות מדף הבית.</figcaption>
+</figure>
 
 כל מוצר מקושר חזרה לקטגוריה (Breadcrumb). כל קטגוריה מקושרת חזרה לבית. זה מבנה שגוגל אוהב.
 

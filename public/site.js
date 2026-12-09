@@ -314,6 +314,14 @@ document.querySelectorAll('.faq-item').forEach(item => {
 
 // ---------- FORM HANDLING ----------
 const form = document.getElementById('leadForm');
+const formStartedAt = Date.now();
+function leadData() {
+  const fd = new FormData(form);
+  fd.set('_elapsed', String(Date.now() - formStartedAt));
+  fd.set('page', location.pathname);
+  if (window.NinjaAttribution && window.NinjaAttribution.attach) window.NinjaAttribution.attach(fd);
+  return fd;
+}
 const status = document.getElementById('formStatus');
 
 if (form) form.addEventListener('submit', async (e) => {
@@ -331,7 +339,7 @@ if (form) form.addEventListener('submit', async (e) => {
   }
 
   const phoneClean = phone.replace(/[\s\-]/g, '');
-  if (!/^0\d{8,9}$/.test(phoneClean)) {
+  if (!/^(0\d{8,9}|\+?\d{9,15})$/.test(phoneClean.replace(/[()\.]/g, ''))) {
     status.classList.add('err');
     status.textContent = 'טלפון לא תקין (לדוגמה: 050-0000000)';
     return;
@@ -346,7 +354,7 @@ if (form) form.addEventListener('submit', async (e) => {
     const res = await fetch(form.action, {
       method: 'POST',
       headers: { 'Accept': 'application/json' },
-      body: new FormData(form)
+      body: leadData()
     });
     const data = await res.json().catch(() => ({}));
     if (res.ok && (data.success === 'true' || data.success === true)) {

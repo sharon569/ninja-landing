@@ -1,10 +1,13 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { facts } from '../data/brand-facts';
+const aboutFacts = [facts.yearsGoogle, facts.clientsServed, facts.googleAdsAccounts, facts.businessSystems];
 ---
 
 <Layout
   title="אודות NINJA Digital — סוכנות שיווק ביצועים | NINJA"
-  description="מי אנחנו ב-NINJA Digital. השיטה, הצוות והערכים שמאחורי קמפייני גוגל אדס, אתרים, SEO ופלאשי שאנחנו מריצים ללקוחות איקומרס וB2B בישראל."
+  description="NINJA Digital היא סוכנות שיווק דיגיטלי בהובלת שרון, המייסד, עם 12+ שנה בקידום בגוגל וצוות מומחים. Google Partner ו-Flashy Partner, לקוחות בישראל ובארה״ב."
 >
 
 <section class="page-hero">
@@ -23,16 +26,13 @@ import Layout from '../layouts/Layout.astro';
     </div>
     <div style="max-width:800px;margin:0 auto;font-size:1.1rem;line-height:1.9;color:var(--ink-dim)">
       <p data-reveal style="margin-bottom:20px">
-        התחלנו בתור מנהלי קמפיינים ב-2 סוכנויות גדולות בישראל. ראינו מקרוב איך עובדת התעשייה — סלייד-דקים יפים, הבטחות ענקיות, ותוצאות בינוניות. לקוחות משלמים אלפי שקלים בחודש בלי לדעת מה באמת מייצר תוצאות.
+        שרון, המייסד, מנהל קמפיינים ומקדם עסקים בגוגל כבר 12+ שנה. לאורך הדרך הוא ראה את אותה תמונה שוב ושוב: עסק שמשלם לספק אחד על הקמפיינים, לשני על האתר ולשלישי על הדיוור. כל ספק מדווח על הצלחה משלו, והמכירות לא זזות.
       </p>
       <p data-reveal style="margin-bottom:20px">
-        החלטנו לבנות משהו אחר. סוכנות שמודדת את עצמה <strong style="color:var(--ink)">רק</strong> במספרים שהלקוחות רואים בחשבון הבנק. סוכנות ששקופה לחלוטין — דשבורד חי 24/7, גישה ישירה לצוות, ותקשורת בעברית פשוטה.
-      </p>
-      <p data-reveal style="margin-bottom:20px">
-        מאז 2020 הקמנו 250+ קמפיינים, ניהלנו תקציבים בסך 48M₪+, וייצרנו ROAS ממוצע של ×8.4. אנחנו לא הסוכנות הכי גדולה — אנחנו הסוכנות הכי <strong style="color:var(--ink)">תוצאתית</strong>.
+        NINJA Digital נבנתה כדי לסגור את הפער הזה. צוות אחד שאחראי על כל הצינור: האתר או החנות, הפרסום בגוגל וב-Meta, ה-SEO, הדיוור והמועדון, והמדידה שמחברת ביניהם. שרון מוביל את הכיוון של כל לקוח, וצוות מומחים מבצע.
       </p>
       <p data-reveal>
-        בעלי NINJA: שרון. מנהל קמפיינים מאז 2017, בעבר אצל סוכנות מובילה. נתפס מבטו לפרטים שאחרים מפספסים. סלוגן: "אם זה לא נמדד, זה לא קורה".
+        אנחנו עובדים עם עסקי שירות שצריכים שיחות, עם חנויות אונליין שצריכות מכירות, ועם חברות B2B שצריכות מערכות שחוסכות עבודה ידנית. לקוחות בישראל ובארה״ב. סלוגן: <strong style="color:var(--ink)">"אם זה לא נמדד, זה לא קורה."</strong>
       </p>
     </div>
   </div>
@@ -45,22 +45,12 @@ import Layout from '../layouts/Layout.astro';
       <h2 data-reveal>מה שעשינו <em>עד עכשיו.</em></h2>
     </div>
     <div class="stats-grid">
-      <div class="stat-card" data-reveal>
-        <div class="stat-num" data-count="250">0</div>
-        <div class="stat-label">לקוחות פעילים</div>
-      </div>
-      <div class="stat-card" data-reveal>
-        <div class="stat-num" data-count="48" data-suffix="M₪">0</div>
-        <div class="stat-label">תקציב מנוהל בשנה</div>
-      </div>
-      <div class="stat-card" data-reveal>
-        <div class="stat-num" data-count="840" data-suffix="%">0</div>
-        <div class="stat-label">ROAS ממוצע</div>
-      </div>
-      <div class="stat-card" data-reveal>
-        <div class="stat-num" data-count="6">0</div>
-        <div class="stat-label">שנים בעסק</div>
-      </div>
+      {aboutFacts.map((f) => (
+        <div class="stat-card" data-reveal>
+          <div class="stat-num" data-count={f.count} data-suffix={f.suffix ?? ''}>0</div>
+          <div class="stat-label">{f.label}</div>
+        </div>
+      ))}
     </div>
   </div>
 </section>
@@ -74,17 +64,17 @@ import Layout from '../layouts/Layout.astro';
         <div class="why-item" data-reveal>
           <div class="why-num">01</div>
           <h4>שקיפות מוחלטת</h4>
-          <p>אם לא נוח לנו להראות לכם את הדוח — לא מגיע לנו לקבל מכם כסף.</p>
+          <p>אם לא נוח לנו להראות לכם את הדוח, לא מגיע לנו לקבל מכם כסף.</p>
         </div>
         <div class="why-item" data-reveal>
           <div class="why-num">02</div>
           <h4>נתונים, לא תחושות</h4>
-          <p>אנחנו לא חושבים שמשהו עובד. אנחנו יודעים. או שלא — ובודקים.</p>
+          <p>אנחנו לא חושבים שמשהו עובד. אנחנו יודעים. ואם לא, בודקים.</p>
         </div>
         <div class="why-item" data-reveal>
           <div class="why-num">03</div>
           <h4>ביצוע מהיר</h4>
-          <p>אם יש משהו לעשות — עושים אותו עכשיו. לא בשבוע הבא.</p>
+          <p>אם יש משהו לעשות, עושים אותו עכשיו. לא בשבוע הבא.</p>
         </div>
         <div class="why-item" data-reveal>
           <div class="why-num">04</div>
@@ -96,12 +86,6 @@ import Layout from '../layouts/Layout.astro';
   </div>
 </section>
 
-<section class="cta-band">
-  <div class="container cta-inner">
-    <h2 data-reveal>נראה שאנחנו מתאימים?</h2>
-    <p data-reveal>בואו נדבר על העסק שלכם — חינם, ללא התחייבות.</p>
-    <a href="/contact" class="btn btn-primary lg" data-magnetic data-cursor="link">לתיאום פגישה</a>
-  </div>
-</section>
+<CtaBand title="נראה <em>שאנחנו מתאימים?</em>" text="בואו נדבר על העסק שלכם, בלי התחייבות." />
 
 </Layout>

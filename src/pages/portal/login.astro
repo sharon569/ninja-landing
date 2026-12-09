@@ -1,6 +1,7 @@
 ---
 import PortalLayout from '../../layouts/PortalLayout.astro';
 import { createSupabaseServerClient } from '../../lib/supabase';
+import { safeNext } from '../../lib/safe-redirect';
 
 // If already signed in, skip the login screen
 const supabase = createSupabaseServerClient({ cookies: Astro.cookies, request: Astro.request });
@@ -14,7 +15,7 @@ if (user) {
   return Astro.redirect(adminRow ? '/portal/admin' : '/portal/dashboard');
 }
 
-const next = Astro.url.searchParams.get('next') ?? '/portal/dashboard';
+const next = safeNext(Astro.url.searchParams.get('next'));
 const urlError = Astro.url.searchParams.get('error');
 const errorMessages: Record<string, string> = {
   no_client_assigned: 'התחברת בהצלחה, אבל המייל שלך עדיין לא מקושר ללקוח. צור קשר עם sharon@samp.ninja.',
@@ -135,7 +136,8 @@ const errorText = urlError ? (errorMessages[urlError] ?? urlError) : null;
 
       if (error) throw error;
       // Auth cookie set — full reload so server sees the session
-      window.location.href = nextInput.value || '/portal/dashboard';
+      const target = nextInput.value || '/portal/dashboard';
+      window.location.href = target.startsWith('/portal') && !target.startsWith('//') ? target : '/portal/dashboard';
     } catch (err: any) {
       const msg = err.message ?? 'שגיאה';
       // Friendlier Hebrew for the most common errors

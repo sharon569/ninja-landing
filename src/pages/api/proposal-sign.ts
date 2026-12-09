@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { generateProposalPDF, type ProposalSummary } from '../../lib/proposal-pdf';
+import { generateProposalPDF, isSafeSignature, type ProposalSummary } from '../../lib/proposal-pdf';
 
 export const prerender = false;
 
@@ -32,6 +32,27 @@ export const POST: APIRoute = async ({ request }) => {
       status: 400,
       headers: { 'Content-Type': 'application/json' },
     });
+  }
+
+  const bad = (error: string) =>
+    new Response(JSON.stringify({ ok: false, error }), { status: 400, headers: { 'Content-Type': 'application/json' } });
+
+  // Validation: slug format, a real canvas signature, bounded field sizes.
+  if (typeof payload?.proposal !== 'string' || !/^[a-z0-9-]{1,80}$/.test(payload.proposal)) return bad('Invalid proposal');
+  if (!isSafeSignature(payload.signature)) return bad('Invalid signature');
+  for (const f of ['name', 'email', 'phone', 'title', 'signedAt', 'confirm_scope', 'confirm_price', 'confirm_terms'] as const) {
+    const v = payload[f];
+    if (v !== undefined && (typeof v !== 'string' || v.length > 200)) return bad(`Invalid ${f}`);
+  }
+  if (payload.summary !== undefined && JSON.stringify(payload.summary).length > 20_000) return bad('Summary too large');
+  if (payload.interest !== undefined && (!Array.isArray(payload.interest) || payload.interest.length > 30)) return bad('Invalid interest');
+  if (payload.modules !== undefined && (!Array.isArray(payload.modules) || payload.modules.length > 30)) return bad('Invalid modules');
+  // Strip CR/LF so nothing can be smuggled into the email subject.
+  const oneLine = (v?: string) => (typeof v === 'string' ? v.replace(/[\r\n]+/g, ' ') : v);
+  payload.name = oneLine(payload.name);
+  if (payload.summary) {
+    payload.summary.project = oneLine(payload.summary.project);
+    if (payload.summary.total) payload.summary.total.amount = oneLine(payload.summary.total.amount);
   }
 
   const ip = request.headers.get('x-forwarded-for')?.split(',')[0].trim() ?? 'unknown';

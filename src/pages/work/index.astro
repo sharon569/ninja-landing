@@ -1,20 +1,21 @@
 ---
 import Layout from '../../layouts/Layout.astro';
 import { cases } from '../../data/cases';
+import CtaBand from '../../components/CtaBand.astro';
 
 const list = Object.values(cases);
 ---
 
 <Layout
-  title="עבודות וקייסים — תוצאות אמיתיות של NINJA Digital"
-  description="קייסים אמיתיים ולקוחות אמיתיים: איקומרס, איקומרס לחיות, מסעדות, B2B ועוד. תוצאות, מספרים, ROAS — בלי לייפות. כל קייס עם הסיפור המלא, האסטרטגיה והמדדים."
+  title="עבודות וקייסים: תוצאות אמיתיות | NINJA Digital"
+  description="קייסים אמיתיים מישראל ומארה״ב: דפי נחיתה, Google Ads, חנויות אונליין, SEO מקומי, עוזרי AI ומערכות עסקיות. יחסים ואחוזים שאפשר לבדוק, בלי סכומים ובלי לייפות."
 >
 
 <section class="page-hero">
   <div class="container">
     <span class="eyebrow" data-reveal>עבודות</span>
     <h1 data-reveal>תוצאות. <em>בלי לייפות.</em></h1>
-    <p data-reveal>קייסים אמיתיים. מספרים אמיתיים. לחצו על כל אחד לסיפור המלא.</p>
+    <p data-reveal>קייסים אמיתיים, מספרים אמיתיים. שמות הלקוחות נשארים אצלנו, התוצאות כאן. לחצו על כל אחד לסיפור המלא.</p>
   </div>
 </section>
 
@@ -22,13 +23,13 @@ const list = Object.values(cases);
   <div class="container">
     <div class="bento">
       {list.map((c, i) => (
-        <a href={`/work/${c.slug}`} class={`bento-card ${i === 0 || i === list.length - 1 ? 'big' : ''}`} data-tilt data-cursor="link">
+        <a href={`/work/${c.slug}`} class={`bento-card ${i === 0 ? 'big' : ''}`} data-tilt data-cursor="link">
           <div class="bento-tag">{c.industry}</div>
           <h4>{c.headline}</h4>
           <p>{c.summary}</p>
           <div class="bento-stats">
-            {c.results.slice(0, 3).map(r => (
-              <div><b>{r.metric}</b><span>{r.label}</span></div>
+            {[c.bigNumber, ...c.supporting].slice(0, 3).map((r) => (
+              <div><b>{r.value}</b><span>{r.label}</span></div>
             ))}
           </div>
           <div class="bento-glow"></div>
@@ -38,12 +39,6 @@ const list = Object.values(cases);
   </div>
 </section>
 
-<section class="cta-band">
-  <div class="container cta-inner">
-    <h2 data-reveal>מוכנים <em>להיות הקייס הבא?</em></h2>
-    <p data-reveal>פגישת אסטרטגיה אישית — חינם, ללא התחייבות.</p>
-    <a href="/contact" class="btn btn-primary lg" data-magnetic data-cursor="link">לתיאום פגישה</a>
-  </div>
-</section>
+<CtaBand title="מוכנים <em>להיות הקייס הבא?</em>" />
 
 </Layout>

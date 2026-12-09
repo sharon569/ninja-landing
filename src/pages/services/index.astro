@@ -1,54 +1,69 @@
 ---
 import Layout from '../../layouts/Layout.astro';
-import { services } from '../../data/services';
-
-const list = Object.values(services);
+import BladeArt from '../../components/BladeArt.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import { pillars, pillarOrder, servicesByPillar, serviceCount } from '../../data/services';
 ---
 
 <Layout
-  title="השירותים שלנו — גוגל אדס, SEO, אתרים, פלאשי | NINJA Digital"
-  description="מערך שירותים מלא של סוכנות ביצועים: ניהול קמפיינים בגוגל אדס, אופטימיזציה אורגנית (SEO), בניית אתרי איקומרס וB2B, אוטומציות פלאשי, מועדוני לקוחות וכתיבת תוכן."
+  title="השירותים שלנו: אתרים, Google ו-Meta, SEO, פלאשי | NINJA Digital"
+  description="אתרים וחנויות, דפי נחיתה, מערכות עסקיות ועוזרי AI, קמפיינים בגוגל ובמטא, מדידה, SEO ותוכן, ודיוור ומועדוני לקוחות בפלאשי. סוכנות ביצועים לעסקים בישראל ובארה״ב."
 >
 
 <section class="page-hero">
   <div class="container">
     <span class="eyebrow" data-reveal>השירותים שלנו</span>
-    <h1 data-reveal>חמישה להבים. <em>מטרה אחת — צמיחה.</em></h1>
-    <p data-reveal>כל שירות נחתך לפי המטרות שלך. בלי תבניות, בלי בלה־בלה.</p>
+    <h1 data-reveal>ארבעה להבים. <em>מטרה אחת: צמיחה.</em></h1>
+    <p data-reveal>{serviceCount} שירותים בארבעה תחומים. כל שירות נחתך לפי המטרות שלכם. בלי תבניות, בלי בלה־בלה.</p>
   </div>
 </section>
 
-<section class="services" style="padding-top:40px">
-  <div class="container">
-    <div class="services-grid">
-      {list.map((svc, i) => (
-        <a href={`/services/${svc.slug}`} class={`service-card ${i === 0 ? 'featured' : ''}`} data-tilt data-cursor="link">
-          {i === 0 && <div class="featured-tag">חדש · Featured</div>}
-          <div class="svc-icon" style="font-size:34px;display:grid;place-items:center">
-            {svc.cardIcon}
+{pillarOrder.map((key, pi) => {
+  const p = pillars[key];
+  return (
+    <section class="services svc-pillar" style={pi === 0 ? 'padding-top:40px' : 'padding-top:20px'}>
+      <div class="container">
+        <div class="pillar-head" data-reveal>
+          <BladeArt pillar={key} class="pillar-head-art" loading={pi === 0 ? 'eager' : 'lazy'} sizes="(max-width: 768px) 92vw, 360px" />
+          <div>
+            <span class="eyebrow">{p.en}</span>
+            <h2>{p.title}. <em>{p.tagline}</em></h2>
+            <p>{p.description}</p>
           </div>
-          <h3>{svc.title} <span>· {svc.subtitle}</span></h3>
-          <p>{svc.description}</p>
-          <div style="margin-top:18px;color:var(--gold);font-weight:700;font-size:0.95rem">למידע מלא ←</div>
-          <span class="card-glow"></span>
-        </a>
-      ))}
-    </div>
-  </div>
-</section>
+        </div>
+        <div class="services-grid">
+          {servicesByPillar(key).map((svc) => (
+            <a href={`/services/${svc.slug}`} class="service-card" data-tilt data-cursor="link">
+              <div class="svc-icon" style="font-size:34px;display:grid;place-items:center">{svc.cardIcon}</div>
+              <h3>{svc.title} <span>· {svc.subtitle}</span></h3>
+              <p>{svc.cardDesc}</p>
+              <div style="margin-top:auto;color:var(--gold);font-weight:700;font-size:0.95rem">למידע מלא ←</div>
+              <span class="card-glow"></span>
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+})}
 
-<section class="cta-band">
-  <div class="container cta-inner">
-    <h2 data-reveal>לא בטוח מה מתאים לך?</h2>
-    <p data-reveal>בפגישת אסטרטגיה (חינם) נמפה את הצרכים ונמליץ לך על המסלול הנכון.</p>
-    <a href="/contact" class="btn btn-primary lg" data-magnetic data-cursor="link">לתיאום פגישה</a>
-  </div>
-</section>
+<CtaBand
+  title="לא בטוחים <em>מה מתאים לכם?</em>"
+  text="בפגישת אסטרטגיה (בלי התחייבות) נמפה את הצרכים ונמליץ על המסלול הנכון."
+/>
 
 </Layout>
 
 <style is:global>
   .services-grid .service-card { display: flex; flex-direction: column; }
-  .services-grid .service-card.featured { padding: 36px; }
-  .services-grid .service-card.featured > .svc-icon { margin-bottom: 24px; }
+  .svc-pillar .services-grid { grid-template-columns: repeat(3, 1fr); }
+  .pillar-head { display: grid; grid-template-columns: 300px 1fr; gap: 36px; align-items: center; margin-bottom: 32px; }
+  .pillar-head-art { aspect-ratio: 4 / 3; border-radius: var(--radius-lg); border: 1px solid var(--line); }
+  .pillar-head h2 { margin: 8px 0 12px; }
+  .pillar-head p { color: var(--ink-dim); font-size: 1.05rem; line-height: 1.7; }
+  @media (max-width: 1024px) { .svc-pillar .services-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 768px) {
+    .pillar-head { grid-template-columns: 1fr; gap: 20px; }
+    .svc-pillar .services-grid { grid-template-columns: 1fr; }
+  }
 </style>
