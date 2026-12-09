@@ -1214,7 +1214,7 @@ section h2 em {
 /* ---------- RESPONSIVE ---------- */
 @media (max-width: 1024px) {
   .hero-inner { grid-template-columns: 1fr; gap: 60px; }
-  .hero-visual { max-width: 460px; margin: 0 auto; aspect-ratio: 1; }
+  .hero-visual { width: 100%; max-width: 460px; margin: 0 auto; aspect-ratio: 1; }
   .services-grid { grid-template-columns: 1fr; }
   .service-card.featured { grid-column: 1; }
   .featured-grid { grid-template-columns: 1fr; }
@@ -3357,3 +3357,13 @@ html.skip-loader .loader { display: none !important; }
   .thrown-shuriken { animation-duration: 200ms !important; }
   .arena-kanji { display: none; }
 }
+
+.service-card .svc-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.svc-links a {
+  font-size: 0.85rem; font-weight: 600; color: var(--ink-dim);
+  padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px; transition: var(--t-base);
+}
+.svc-links a:hover { color: var(--ink); border-color: var(--red); }
+
+/* Numeric values (×3.75, -49%, 10.7→3.8, 12+) always read left-to-right */
+.m-val, .stat-num, .bento-stats b, .t-value, .trust-item b { direction: ltr; unicode-bidi: isolate; }

@@ -1,0 +1,23 @@
+---
+// The classic CTA band.
+interface Props {
+  title?: string;
+  text?: string;
+  button?: string;
+  href?: string;
+}
+const {
+  title = 'מוכנים <em>להתחיל?</em>',
+  text = 'פגישת אסטרטגיה אישית, בלי התחייבות. נסתכל על הנתונים שלכם ונחזור עם תוכנית.',
+  button = 'לתיאום פגישה',
+  href = '/contact',
+} = Astro.props;
+---
+<section class="cta-band">
+  <div class="container cta-inner">
+    <h2 data-reveal set:html={title} />
+    <p data-reveal>{text}</p>
+    <a href={href} class="btn btn-primary lg" data-magnetic data-cursor="link">{button}</a>
+  </div>
+</section>
+

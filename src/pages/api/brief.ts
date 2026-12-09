@@ -1,65 +1,80 @@
 import type { APIRoute } from 'astro';
 import { validateContact, buildAnswers, normalizePhone } from '../../lib/brief-validation';
-import { createSupabaseServiceClient } from '../../lib/supabase';
 import { sendEmail } from '../../lib/resend';
+import { isTooFast, parseAttribution, rateLimited } from '../../lib/lead-safety';
 
 export const prerender = false;
 
 const ADMIN_EMAIL = 'sharon@samp.ninja';
 
+// Same safety pattern as /api/lead: size bound, honeypot, time-to-submit, rate limit,
+// bounded answers. The brief row is the source of truth, but if Supabase is unavailable
+// the full brief still goes out by email so nothing is lost. Returns { ok, lead_id }.
 export const POST: APIRoute = async ({ request }) => {
+  const len = Number(request.headers.get('content-length') ?? '0');
+  if (len > 256 * 1024) return json({ ok: false, success: false, error: 'too_large' }, 413);
+
   let form: FormData;
   try {
     form = await request.formData();
   } catch {
-    return json({ success: false, error: 'invalid_form' }, 400);
+    return json({ ok: false, success: false, error: 'invalid_form' }, 400);
   }
 
-  // honeypot
-  if ((form.get('_honey') ?? '').toString().trim()) return json({ success: true });
+  const ip = request.headers.get('x-forwarded-for')?.split(',')[0].trim() ?? 'unknown';
+
+  // honeypot + time-to-submit (a 9-step brief cannot be filled in under 2.5s)
+  if ((form.get('_honey') ?? '').toString().trim() || isTooFast(form.get('_elapsed'))) {
+    return json({ ok: true, success: true, lead_id: null });
+  }
+  if (rateLimited(`brief:${ip}`, 5)) {
+    return json({ ok: false, success: false, error: 'rate_limited' }, 429);
+  }
 
   const contact = {
-    business_name: (form.get('business_name') ?? '').toString().trim(),
-    contact_name: (form.get('contact_name') ?? '').toString().trim(),
-    phone: (form.get('phone') ?? '').toString().trim(),
-    email: (form.get('email') ?? '').toString().trim(),
+    business_name: (form.get('business_name') ?? '').toString().trim().slice(0, 120),
+    contact_name: (form.get('contact_name') ?? '').toString().trim().slice(0, 80),
+    phone: (form.get('phone') ?? '').toString().trim().slice(0, 20),
+    email: (form.get('email') ?? '').toString().trim().slice(0, 254),
   };
 
   const v = validateContact(contact);
-  if (!v.ok) return json({ success: false, error: v.error }, 400);
+  if (!v.ok) return json({ ok: false, success: false, error: v.error }, 400);
 
   const answers = buildAnswers(form);
-  const ip = request.headers.get('x-forwarded-for')?.split(',')[0].trim() ?? 'unknown';
+  const attribution = parseAttribution(form.get('attribution'));
+  const id = crypto.randomUUID();
 
-  // persist
-  const supabase = createSupabaseServiceClient();
-  const { data, error } = await supabase
-    .from('intake_briefs')
-    .insert({
+  // persist (best effort: never lose the email path)
+  let saved = false;
+  try {
+    const { createSupabaseServiceClient } = await import('../../lib/supabase');
+    const supabase = createSupabaseServiceClient();
+    const { error } = await supabase.from('intake_briefs').insert({
+      id,
       business_name: contact.business_name,
       contact_name: contact.contact_name,
       phone: normalizePhone(contact.phone),
       email: contact.email || null,
-      answers,
+      answers: { ...answers, _attribution: attribution },
       ip,
-    })
-    .select('id')
-    .single();
-
-  if (error) {
-    console.error('[brief] insert failed', error.message);
-    return json({ success: false, error: 'save_failed' }, 502);
+    });
+    if (error) console.error('[brief] insert failed', error.message);
+    else saved = true;
+  } catch (err) {
+    console.error('[brief] supabase unavailable', (err as Error).message);
   }
 
-  // notify admin (non-fatal)
-  await sendEmail({
+  const mail = await sendEmail({
     to: [ADMIN_EMAIL],
     reply_to: contact.email || undefined,
-    subject: `אפיון חדש: ${contact.business_name}`,
-    html: renderAdmin(contact, answers, data!.id),
-  });
+    subject: `אפיון חדש: ${contact.business_name}${saved ? '' : ' (לא נשמר ב-DB)'}`,
+    html: renderAdmin(contact, answers, id),
+  }).catch(() => ({ ok: false }));
 
-  return json({ success: true });
+  if (!saved && !mail.ok) return json({ ok: false, success: false, error: 'save_failed' }, 502);
+
+  return json({ ok: true, success: true, lead_id: id });
 };
 
 function renderAdmin(

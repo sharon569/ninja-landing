@@ -1,17 +1,8 @@
 ---
 import Layout from '../layouts/Layout.astro';
-
-interface Service {
-  title: string;
-  subtitle: string;
-  tagline: string;
-  description: string;
-  features: { title: string; desc: string }[];
-  results: { metric: string; label: string }[];
-  process: { num: string; title: string; desc: string }[];
-  pricing: string;
-  faq: { q: string; a: string }[];
-}
+import CtaBand from './CtaBand.astro';
+import type { Service } from '../data/services';
+import { cases } from '../data/cases';
 
 interface Props {
   service: Service;
@@ -19,6 +10,7 @@ interface Props {
 }
 
 const { service, pageTitle } = Astro.props;
+const proofs = (service.proof ?? []).map((p) => ({ ...p, c: p.caseSlug ? cases[p.caseSlug] : undefined }));
 const metaDescription = service.description.length > 155
   ? service.description.slice(0, 152) + '...'
   : service.description;
@@ -67,6 +59,25 @@ const metaDescription = service.description.length > 155
   </div>
 </section>
 
+{service.forWho?.length > 0 && (
+<section class="why for-who">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow" data-reveal>למי זה מתאים</span>
+      <h2 data-reveal>אם זה נשמע <em>כמו העסק שלכם.</em></h2>
+    </div>
+    <div class="why-grid">
+      {service.forWho.map((t, i) => (
+        <div class="why-item" data-reveal>
+          <div class="why-num">{String(i + 1).padStart(2, '0')}</div>
+          <p>{t}</p>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+)}
+
 <section class="why">
   <div class="container">
     <div class="section-head">
@@ -85,22 +96,29 @@ const metaDescription = service.description.length > 155
   </div>
 </section>
 
+{proofs.length > 0 && (
 <section class="results">
   <div class="container">
     <div class="section-head">
       <span class="eyebrow" data-reveal>תוצאות אמת</span>
       <h2 data-reveal>מה שעשינו ללקוחות. <em>בשטח.</em></h2>
     </div>
-    <div class="stats-grid">
-      {service.results.map((r) => (
-        <div class="stat-card" data-reveal>
-          <div class="stat-num">{r.metric}</div>
-          <div class="stat-label">{r.label}</div>
-        </div>
+    <div class="stats-grid proof-grid">
+      {proofs.map((p) => (
+        p.c ? (
+          <a href={`/work/${p.c.slug}`} class="stat-card" data-reveal data-cursor="link">
+            <div class="stat-num">{p.c.bigNumber.value}</div>
+            <div class="stat-label">{p.c.bigNumber.label}</div>
+            <p class="proof-text">{p.text}</p>
+          </a>
+        ) : (
+          <div class="stat-card" data-reveal><p class="proof-text">{p.text}</p></div>
+        )
       ))}
     </div>
   </div>
 </section>
+)}
 
 <section class="process">
   <div class="container">
@@ -140,12 +158,14 @@ const metaDescription = service.description.length > 155
   </div>
 </section>
 
-<section class="cta-band">
-  <div class="container cta-inner">
-    <h2 data-reveal>מוכנים <em>להתחיל?</em></h2>
-    <p data-reveal>פגישת אסטרטגיה אישית — חינם, ללא התחייבות.</p>
-    <a href="/contact" class="btn btn-primary lg" data-magnetic data-cursor="link">לתיאום פגישה — עכשיו</a>
-  </div>
-</section>
+<CtaBand />
 
 </Layout>
+
+<style>
+  .proof-text { color: var(--ink-dim); font-size: 0.92rem; line-height: 1.6; margin-top: 12px; }
+  a.stat-card { display: block; color: inherit; }
+  .proof-grid { display: flex; flex-wrap: wrap; justify-content: center; }
+  .proof-grid > * { flex: 0 1 300px; }
+  .for-who .why-item p { color: var(--ink); }
+</style>

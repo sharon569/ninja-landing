@@ -2,7 +2,29 @@
 // Runs on every request before the page renders.
 
 import { defineMiddleware } from 'astro:middleware';
+import type { APIContext, MiddlewareNext } from 'astro';
 import { createSupabaseServerClient } from './lib/supabase';
+
+// Security headers for SSR responses. Static (prerendered) pages get the same set from
+// vercel.json. Values are portal/proposal-safe: same-origin framing stays allowed.
+const SECURITY_HEADERS: Record<string, string> = {
+  'X-Content-Type-Options': 'nosniff',
+  'Referrer-Policy': 'strict-origin-when-cross-origin',
+  'X-Frame-Options': 'SAMEORIGIN',
+  'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()',
+  'Strict-Transport-Security': 'max-age=31536000',
+};
+
+function withSecurityHeaders(res: Response): Response {
+  try {
+    for (const [k, v] of Object.entries(SECURITY_HEADERS)) {
+      if (!res.headers.has(k)) res.headers.set(k, v);
+    }
+  } catch {
+    /* immutable headers (rare) — vercel.json still applies at the edge */
+  }
+  return res;
+}
 
 const PUBLIC_PORTAL_ROUTES = new Set([
   '/portal/login',
@@ -11,6 +33,10 @@ const PUBLIC_PORTAL_ROUTES = new Set([
 ]);
 
 export const onRequest = defineMiddleware(async (context, next) => {
+  return withSecurityHeaders(await gate(context, next));
+});
+
+async function gate(context: APIContext, next: MiddlewareNext): Promise<Response> {
   const url = new URL(context.request.url);
   const path = url.pathname;
 
@@ -56,4 +82,4 @@ export const onRequest = defineMiddleware(async (context, next) => {
   }
 
   return next();
-});
+}
