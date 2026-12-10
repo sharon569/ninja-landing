@@ -1,0 +1,893 @@
+---
+import Layout from '../../layouts/Layout.astro';
+
+/* ---------------------------------------------------------------------------
+ * הצעה ל-CameraCity (קאמרה סיטי בע״מ). מחירים לפני מע״מ, נקבעו מול שרון:
+ * ניהול Google 2,000–2,500 ₪ (לכן שני מסלולים לבחירה), Flashy 2,500 ₪ כולל עד 4 ניוזלטרים.
+ * האתר על קונימבו — אופטימיזציית מוצרים נעשית רק דרך Merchant Center.
+ * לא להשתמש ב-class/id עם "ads" — חוסמי פרסומות מסתירים אותם.
+ * ------------------------------------------------------------------------- */
+const VAT = 0.18;
+const fmt = (n: number) => n.toLocaleString('he-IL');
+
+const PLANS = [
+  {
+    id: 'core', name: 'Google Ads · Focus', price: 2000,
+    line: 'לתפוס את מי שכבר מחפש לקנות.',
+    points: ['אופטימיזציית מוצרים ב-Merchant Center', 'Shopping ו-Performance Max', 'קמפיין הגנה על השם CameraCity', 'מדידת רכישות עם ערך הזמנה', 'דוח חודשי ושיחת עבודה'],
+  },
+  {
+    id: 'pro', name: 'Google Ads · Full Frame', price: 2500,
+    line: 'כל מה שב-Focus, ובנוסף לייצר ביקוש חדש.',
+    points: ['כל מה שנכלל ב-Focus', 'חיפוש לפי מותג ודגם', 'YouTube ו-Demand Gen', 'רימרקטינג דינמי למוצרים שנצפו', 'תוכנית השקות ועונות: דגם חדש, נובמבר, חגים'],
+  },
+];
+const FLASHY = {
+  id: 'flashy', name: 'Flashy · אוטומציות ודיוור', price: 2500,
+  line: 'לגרום לכל מי שקנה מצלמה לבנות סביבה מערכת.',
+  points: ['עד 4 ניוזלטרים בחודש: רעיון, קופי, עיצוב ושליחה', 'בנייה וניהול של אוטומציות', 'סגמנטים לפי מערכת, מותג ותחום צילום', 'פופאפים והגדלת רשימת התפוצה', 'דוח הכנסות חודשי מדיוור'],
+};
+
+const kpis = [
+  { k: 'מצלמות ללא מראה', v: '267', d: 'תוצאות בקטגוריה אחת' },
+  { k: 'פריטי יד שנייה', v: '96', d: 'מלאי שמתחדש כל הזמן' },
+  { k: 'משלוח חינם', v: '500 ₪', d: 'סף שאפשר לבנות עליו סל' },
+  { k: 'תשלומים', v: 'עד 36', d: 'מתוכם 6 ללא ריבית' },
+  { k: 'שפות באתר', v: '3', d: 'עברית, אנגלית ורוסית' },
+];
+
+const findings = [
+  { n: 'F/1', title: 'מצלמה היא לא מכירה. היא תחילת מערכת.', body: 'מי שקנה גוף של Sony יקנה עדשות E-Mount, סוללה, כרטיס, פילטר ותיק. השאלה היחידה היא אצל מי. ברגע הרכישה אתם יודעים בדיוק איזה ציוד יתאים לו בשנים הבאות, וזה מידע ששווה יותר מכל קליק.' },
+  { n: 'F/2', title: 'Flashy עוד לא פועלת באתר', body: 'בקוד האתר זיהינו Google Tag Manager, GA4 ופיקסל של Meta, אבל לא את Flashy. בטופס ההרשמה, לעומת זאת, הלקוחות כבר מתבקשים לאשר מבצעים במייל וב-SMS. ההסכמה נאספת, והמנוע שמנצל אותה חסר.' },
+  { n: 'F/4', title: 'יד שנייה: 96 סיבות לפתוח מייל', body: 'ציוד שנבדק במעבדה, חצי שנה אחריות וטרייד-אין באותו מעמד. המלאי מוגבל באמת, ולא צריך להמציא דחיפות. זה חומר הגלם הטוב ביותר שיש לדיוור, והוא מתחדש לבד.' },
+  { n: 'F/5.6', title: 'יש לכם קהילה, לא רק לקוחות', body: 'צלם השנה, צלם החודש, בלוג, הדרכות ומפגשים. הרבה חנויות מדוורות רק מבצעים, כי אין להן מה לספר. לכם יש צלמים, תמונות וסיפורים, והם יכולים להפוך לניוזלטר שמחכים לו.' },
+  { n: 'F/8', title: 'היתרון שאתר לא יכול להעתיק', body: 'חנות בפתח תקווה, חניה חינם, אפשרות להחזיק את המצלמה ביד ולהתייעץ. בעגלה של 10,000 ₪ הלקוח לא מחכה לקופון של 5%. הוא צריך מישהו שיגיד לו שהוא בוחר נכון.' },
+  { n: 'F/11', title: 'המוצרים יכולים לדבר טוב יותר עם גוגל', body: 'במוצר שבדקנו הברקוד הבינלאומי מופיע באתר כ"מק״ט משני", ובתיאור המובנה נשארו שאריות קוד. נבדוק איך זה מגיע לגוגל. ברקוד תקין עוזר לה לזהות בדיוק איזה דגם אתם מוכרים.' },
+];
+
+/* ============================ MERCHANT ============================ */
+const merchant = [
+  { t: 'כותרות שנכתבות כמו שמחפשים', b: 'מותג, דגם, סוג חיבור ומפרט, בסדר שבו צלמים מקלידים. השינוי נעשה בגוגל בלבד, והכותרת באתר לא משתנה.' },
+  { t: 'ברקודים, מותג ודגם', b: 'השלמת GTIN, MPN ומותג במוצרים שבהם הם חסרים או נמצאים בשדה הלא נכון.' },
+  { t: 'תוויות שמנהלות את התקציב', b: 'יבואן רשמי, רווחיות, השקה חדשה, עונתי, אביזר משלים. לפי התוויות מחלקים תקציב ויעדים.' },
+  { t: 'יד שנייה מסומנת כיד שנייה', b: 'הגדרת מצב המוצר בפיד, כדי שפריט משומש לא יתחרה בחדש ולא יסתבך עם המדיניות של גוגל.' },
+  { t: 'קיבוץ גרסאות וכפילויות', b: 'צבעים, קומבואים וגרסאות של אותו מוצר מאורגנים כך שלא יתחרו זה בזה על אותו חיפוש.' },
+  { t: 'ניטור פסילות', b: 'מוצרים שנפסלו, פערי מחיר ומלאי בין הפיד לאתר והגדרות משלוח. נבדק באופן שוטף.' },
+];
+
+const campaigns = [
+  { type: 'הגנה על השם', target: '"קאמרה סיטי", "camera city"', why: 'מי שמחפש אתכם בשם לא צריך לפגוש קודם את המתחרה.', plan: 'Focus' },
+  { type: 'Shopping · מערכות ודגמים', target: 'Sony, Canon, Nikon, Fujifilm', why: 'המוצר, התמונה והמחיר בדיוק ברגע ההשוואה. שליטה לפי מותג ורווחיות.', plan: 'Focus' },
+  { type: 'Performance Max · קטלוג', target: 'עדשות, תאורה, סאונד, תיקים', why: 'הקטלוג הרחב בכל שטחי גוגל, מפוצל לפי התוויות שבנינו ב-Merchant.', plan: 'Focus' },
+  { type: 'המותגים שלכם', target: 'Tenba, Shimoda', why: 'מותגים שאתם מייבאים. כאן לא מתחרים על שקל, אלא בונים את הביקוש.', plan: 'Full Frame' },
+  { type: 'חיפוש · דגם מדויק', target: '"Sony A7 V מחיר", "עדשה לניקון Z"', why: 'כוונת קנייה גבוהה. מודעה שמדברת על הדגם, התשלומים והחנות.', plan: 'Full Frame' },
+  { type: 'YouTube ו-Demand Gen', target: 'צופי סקירות, יוצרי תוכן ופודקאסטים', why: 'לפני שקונים ציוד רואים סקירות. כדאי להיות שם.', plan: 'Full Frame' },
+  { type: 'רימרקטינג דינמי', target: 'מי שצפה במוצר ולא קנה', why: 'על מצלמה חושבים זמן רב. נשארים מול העיניים עד ההחלטה.', plan: 'Full Frame' },
+];
+
+/* ============================ AUTOMATIONS ============================ */
+// ready: אירועי הבסיס שקונימבו שולחת ל-Flashy (צפייה, עגלה, רכישה, הרשמה). check: תלוי בנתון שייבדק בהקמה.
+const flows = [
+  { code: '01', cat: 'מערכת', name: 'הגוף הגיע. עכשיו העין.', trig: 'רכישת גוף מצלמה', steps: 'יום 10 · יום 30 · יום 60', body: 'מסע לפי המערכת שהלקוח קנה. מי שקנה Sony יראה רק E-Mount, ומי שקנה Nikon רק Z. קודם עדשת יום-יום, אחר כך פורטרט, ואז העדשה שתשנה לו את הסגנון.', sub: 'יש לך A7 V. הנה מה שהוא עוד לא ראה', st: 'ready' },
+  { code: '02', cat: 'סל', name: 'הצילום הראשון לא מחכה', trig: 'רכישת מצלמה', steps: 'אחרי שעה, מייל אחד', body: 'כרטיס, סוללה שנייה ומגן מסך שמתאימים לדגם. "נצרף להזמנה, או שיחכה לך באיסוף". מוכר את מה שכולם נזכרים בו כשהמצלמה כבר ביד.', sub: 'יש לך כרטיס לפני שהשליח מגיע?', st: 'ready' },
+  { code: '03', cat: 'החלטה', name: 'הקרב על הפריים', trig: 'צפייה ב-2 גופים ומעלה', steps: 'אחרי 24 שעות', body: 'במקום "שכחת משהו", מייל שעושה את ההשוואה בשבילו: מי עדיף לווידאו, מי לספורט ומי לכיס. בסוף כפתור אחד: לבוא להחזיק את שניהם ביד.', sub: 'A7 V או R6 III? בוא נסגור את זה', st: 'check' },
+  { code: '04', cat: 'עגלה', name: 'עגלה של עשרת אלפים', trig: 'נטישת עגלה מעל 4,000 ₪', steps: 'שעתיים · יום · 3 ימים', body: 'בלי קופון. ההודעה הראשונה מציעה ייעוץ, השנייה מציגה את התשלומים, והשלישית מזמינה לחנות עם חניה חינם. עגלות קטנות מקבלות מסלול אחר, קצר וישיר.', sub: 'מתלבט? דבר עם מי שמצלם', st: 'ready' },
+  { code: '05', cat: 'סל', name: 'חסר לך פילטר', trig: 'עגלה בין 380 ל-499 ₪', steps: 'אחרי 40 דקות', body: 'מראה ללקוח כמה חסר למשלוח חינם, ומציע שלושה אביזרים קטנים שסוגרים את הפער. המשלוח משלם על האביזר.', sub: 'עוד קצת, והמשלוח עלינו', st: 'ready' },
+  { code: '06', cat: 'יד שנייה', name: 'יד ראשונה לדעת', trig: 'עניין בקטגוריית יד שנייה', steps: 'כשעולה מלאי חדש', body: 'רשימה סגורה לציידי מציאות. נרשמים לפי מערכת, ורואים את הפריטים החדשים לפני הניוזלטר הכללי. מי שמהיר, קונה.', sub: 'עלתה עדשת GM אחת. רק אחת', st: 'check' },
+  { code: '07', cat: 'שדרוג', name: 'המצלמה שלך שווה כסף', trig: '24 חודשים מרכישת גוף', steps: 'מייל · תזכורת אחרי שבועיים', body: 'הדור הבא יצא, והמצלמה הישנה עוד שווה. מזמין להערכת טרייד-אין, ומחזיר אליכם גם קונה לחדש וגם מלאי ליד שנייה. מעגל אחד, שתי עסקאות.', sub: 'כמה שווה היום המצלמה שלך?', st: 'check' },
+  { code: '08', cat: 'נאמנות', name: 'יום הולדת למצלמה', trig: 'שנה מיום הרכישה', steps: 'מייל אחד', body: 'לא יום ההולדת של הלקוח, של המצלמה. ברכה עם שם הדגם, הזמנה לביקור במעבדה וטיפ למתקדמים. מייל שבא לצלם מסך ולשלוח לחבר.', sub: 'ה-Z6 III שלך בת שנה 🎂', st: 'check' },
+  { code: '09', cat: 'מתכלים', name: 'נגמר הפילם', trig: 'רכישת מצלמת פיתוח מיידי', steps: 'כל 45 יום', body: 'מצלמה מיידית חיה על פילם. תזכורת קלילה עם קישור לפילם שמתאים לדגם, בקצב שנכייל לפי הרכישות בפועל. רכישה חוזרת כמעט בלי מאמץ.', sub: 'כמה תמונות נשארו לך?', st: 'ready' },
+  { code: '10', cat: 'שירות', name: 'האחריות שלא נשכחת', trig: 'רכישת אחריות Mack', steps: 'יום 1 · תזכורת בשבוע השני', body: 'מדריך הרישום שכבר קיים באתר מגיע ללקוח בזמן הנכון, בצעדים פשוטים. פחות שאלות לשירות, יותר לקוחות שמרגישים שדואגים להם.', sub: 'שתי דקות, והאחריות שלך רשומה', st: 'ready' },
+  { code: '11', cat: 'קהילה', name: 'מצלם השנה ללקוח השנה', trig: 'הרשמה בטופס התחרות הבאה', steps: 'סדרה של 4 מיילים', body: 'התחרות רצה באינסטגרם, והמשתתפים נשארים שם. טופס קצר יזמין אותם לרשימה: טיפ שבועי, הצבעה לצלם החודש, הזמנה לגמר, והטבה לכל מי שהשתתף ולא זכה.', sub: 'לא זכית. אבל ראינו את התמונה', st: 'check' },
+  { code: '12', cat: 'שפה', name: 'Добро пожаловать', trig: 'הרשמה מטופס ברוסית', steps: 'סדרת ברוכים הבאים', body: 'האתר כבר פונה לקהל דובר רוסית. סדרת פתיחה בשפה שלו, עם כל מה שצריך לדעת על החנות, היא דרך פשוטה להרגיש לו כמו בית.', sub: 'Добро пожаловать в CameraCity', st: 'check' },
+];
+const baseFlows = ['ברוכים הבאים', 'עגלה נטושה', 'נטישת גלישה', 'אחרי רכישה ובקשת ביקורת', 'החזרת לקוחות רדומים', 'לקוחות VIP'];
+
+const issues = [
+  { n: '1', name: 'הכרזה', rub: 'New in Frame', body: 'דגם אחד או עדשה אחת. מה יצא, למי זה מתאים, ולמי עדיף לחסוך את הכסף.', sub: 'יצאה. ויש לנו דעה עליה' },
+  { n: '2', name: 'שיעור', rub: 'One Minute Master', body: 'טכניקה אחת בדקת קריאה: צילום אוכל, פורטרט בחורף, סאונד נקי. הציוד מופיע כפתרון, לא כפרסומת.', sub: 'למה האוכל שלך נראה אפור בתמונות' },
+  { n: '3', name: 'תערוכה', rub: 'צלם החודש', body: 'תמונה גדולה של צלם מהקהילה, הסיפור שמאחוריה, והציוד שבתיק שלו. כל פריט מוביל למוצר.', sub: 'איך צולם הפריים הזה' },
+  { n: '4', name: 'מציאה', rub: 'Second Hand First', body: 'שישה פריטי יד שנייה שעלו החודש, עם מצב אמיתי ואחריות. נגמר כשנגמר.', sub: '6 פריטים. 6 אנשים ישמחו היום' },
+];
+
+const phases = [
+  { n: 'שבועות 1–2', title: 'פוקוס', when: 'תשתית', items: ['<strong>גוגל:</strong> בדיקת החשבון, מדידת רכישות עם ערך ואבחון של Merchant Center.', '<strong>Flashy:</strong> חיבור לקונימבו, אימות הדומיין השולח, ייבוא הלקוחות שאישרו דיוור וחיבור הקטלוג.', '<strong>עיצוב:</strong> תבנית ניוזלטר ממותגת, שעליה נבנים כל הדיוורים.'] },
+  { n: 'שבועות 3–4', title: 'חשיפה', when: 'עלייה לאוויר', items: ['<strong>גוגל:</strong> הקמפיינים הראשונים עולים על פיד שכבר סודר.', '<strong>Flashy:</strong> ברוכים הבאים, עגלה נטושה ו"הגוף הגיע. עכשיו העין".', '<strong>ניוזלטרים:</strong> לוח חודשי ראשון, לאישורכם.'] },
+  { n: 'חודשים 2–3', title: 'עומק שדה', when: 'הרחבה', items: ['<strong>גוגל:</strong> חלוקת תקציב לפי רווחיות. במסלול Full Frame נפתחים גם YouTube, חיפוש לפי דגם ורימרקטינג.', '<strong>Flashy:</strong> אוטומציה חדשה או משודרגת בכל חודש, לפי סדר שנקבע יחד.'] },
+  { n: 'חודש 4 והלאה', title: 'חידוד', when: 'שוטף', items: ['<strong>בדיקות A/B</strong> לכותרות, לתזמונים ולהצעות.', '<strong>לוח השקות ועונות</strong> אחד, לגוגל ולדיוור יחד.'] },
+];
+
+const decisions = [
+  { title: 'גישה לגוגל', body: 'Google Ads, Merchant Center, GA4 ו-Tag Manager. החשבונות נשארים בבעלותכם.' },
+  { title: 'גישה לקונימבו', body: 'ממשק הניהול, להטמעת הקוד של Flashy ולקישור קובץ המוצרים. לא ניגע בעיצוב האתר.' },
+  { title: 'חשבון Flashy ודומיין', body: 'חשבון Flashy פעיל והרשאת DNS לאימות השולח. את החבילה נבחר יחד, כי עדכון קטלוג יומי וקופונים אישיים תלויים בה.' },
+  { title: 'איש קשר אחד', body: 'מי שמאשר ניוזלטרים ומעדכן אותנו על השקות, מלאי ומבצעים.' },
+];
+---
+<Layout
+  title="הצעת מחיר · Google Ads + Flashy · CameraCity — NINJA Digital"
+  description="הצעת מחיר ל-CameraCity: ניהול Google Ads, אופטימיזציית Merchant Center, אוטומציות ודיוור ב-Flashy."
+  noindex={true}
+  hideFloatWA={true}
+  hideNav={true}
+>
+
+<section class="proposal-hero">
+  <div class="container">
+    <div class="finder">
+      <i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i>
+      <div class="hud top" dir="ltr" aria-hidden="true"><span class="rec">REC</span><span>CAMERACITY × NINJA</span><span class="hud-x">4K · 24/7</span></div>
+      <div class="finder-body">
+        <span class="eyebrow">הצעת מחיר · NINJA Digital</span>
+        <h1>הם באו בשביל מצלמה.<br /><em>אנחנו נגרום להם להישאר.</em></h1>
+        <p class="lede">
+          <strong>Google Ads מביא את הצלם ברגע שהוא בוחר ציוד. Flashy מחזיר אותו לעדשה, לתאורה, לתיק ולשדרוג הבא.</strong>
+          שני שירותים שנבנו סביב הדרך שבה צלמים באמת קונים: מתלבטים הרבה, משווים הכול, ואז בונים מערכת במשך שנים.
+        </p>
+      </div>
+      <div class="hud bottom" dir="ltr" aria-hidden="true"><span>1/2500</span><span>F4.0</span><span>ISO 500</span><span class="hud-x">AF-C ● LOCKED</span></div>
+    </div>
+    <div class="meta">
+      <div><span>לקוח</span><strong>קאמרה סיטי בע״מ</strong></div>
+      <div><span>אתר</span><strong>cameracity.co.il</strong></div>
+      <div><span>פלטפורמה</span><strong>קונימבו</strong></div>
+      <div><span>תאריך</span><strong>10.12.2026</strong></div>
+      <div><span>תוקף</span><strong>30 יום</strong></div>
+    </div>
+  </div>
+</section>
+
+<section class="state">
+  <div class="container">
+    <span class="eyebrow">צילום מצב</span>
+    <h2>מה ראינו דרך העדשה.</h2>
+    <p class="lede">עברנו על האתר, על קטגוריות ועל עמודי מוצר. לחשבונות עצמם עוד אין לנו גישה, ולכן כאן יש רק מה שראינו בעיניים.</p>
+    <div class="kpis">
+      {kpis.map((k) => (<div class="kpi"><div class="k">{k.k}</div><div class="v">{k.v}</div><div class="d flat">{k.d}</div></div>))}
+    </div>
+    <p class="src">מקור: cameracity.co.il · דצמבר 2026</p>
+    <div class="finds">
+      {findings.map((f) => (<div class="find"><div class="fn" dir="ltr">{f.n}</div><div><h3>{f.title}</h3><p>{f.body}</p></div></div>))}
+    </div>
+  </div>
+</section>
+
+<!-- ============================ GOOGLE ============================ -->
+<div class="module-block mod-performance" data-section="performance">
+  <div class="container">
+    <div class="module-head">
+      <span class="mb-tag">שירות 1</span>
+      <h2>Google Ads ו-Merchant Center</h2>
+      <p>להיות שם ברגע שצלם מקליד את שם הדגם. {fmt(2000)} או {fmt(2500)} ₪ לחודש + מע״מ, לפי המסלול.</p>
+      <span class="mb-off">השירות לא נכלל בבחירה הנוכחית</span>
+    </div>
+  </div>
+
+  <section>
+    <div class="container">
+      <span class="eyebrow">חדר החושך</span>
+      <h2>האתר בקונימבו. את האופטימיזציה נעשה ב-Merchant.</h2>
+      <p class="lede">
+        קונימבו היא מערכת סגורה, ואין טעם להבטיח לכם שינויים בקוד. <strong>גוגל מציגה את המוצרים לפי הפיד</strong>,
+        ואותו אפשר לשפר ב-Merchant Center, בכללים ובקובץ נתונים משלים. האתר נשאר כמו שהוא, והמוצרים נראים לגוגל אחרת.
+      </p>
+      <div class="develop">
+        <div class="neg"><small>הכותרת באתר</small><b>עדשה Viltrox AF 135mm f/1.8 LAB FE (Sony E)</b></div>
+        <span class="arrow" aria-hidden="true">←</span>
+        <div class="pos"><small>כותרת לדוגמה בגוגל</small><b>Viltrox AF 135mm f/1.8 LAB FE – עדשת פורטרט פול-פריים לסוני E-Mount</b></div>
+      </div>
+      <div class="inc-grid">
+        {merchant.map((m) => (<div class="inc-card"><h3>{m.t}</h3><p>{m.b}</p></div>))}
+      </div>
+      <p class="src">לא נכלל: שינויי קוד ועיצוב בקונימבו, שיפור מהירות האתר וקידום אורגני.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="container">
+      <span class="eyebrow">מפת הקמפיינים</span>
+      <h2>שבעה קמפיינים, לכל אחד תפקיד.</h2>
+      <div class="tscroll">
+        <table>
+          <thead><tr><th>קמפיין</th><th>על מה הוא רץ</th><th>למה</th><th class="num">ממסלול</th></tr></thead>
+          <tbody>
+            {campaigns.map((c) => (<tr><td class="kw">{c.type}</td><td class="miss">{c.target}</td><td class="miss">{c.why}</td><td class="num accent">{c.plan}</td></tr>))}
+          </tbody>
+        </table>
+      </div>
+      <p class="src">תקציב המדיה נקבע יחד ומשולם ישירות לגוגל. אין עליו עמלה, והחשבון בבעלותכם.</p>
+    </div>
+  </section>
+</div>
+
+<!-- ============================ FLASHY ============================ -->
+<div class="module-block mod-flashy" data-section="flashy">
+  <div class="container">
+    <div class="module-head">
+      <span class="mb-tag">שירות 2</span>
+      <h2>Flashy: אוטומציות ודיוור</h2>
+      <p>דיוור שצלמים מחכים לו. {fmt(2500)} ₪ לחודש + מע״מ, כולל עד 4 ניוזלטרים מעוצבים בחודש.</p>
+      <span class="mb-off">השירות לא נכלל בבחירה הנוכחית</span>
+    </div>
+  </div>
+
+  <section>
+    <div class="container">
+      <span class="eyebrow">גיליון המגעים</span>
+      <h2>12 אוטומציות שנכתבו במיוחד ל-CameraCity.</h2>
+      <p class="lede">
+        כל חנות שולחת "שכחת משהו בעגלה". <strong>אלה מסעות של חנות צילום</strong>, שיודעים איזו מצלמה יש ללקוח ביד.
+        הם דוגמאות למה שאפשר לבנות: את הסדר נקבע יחד, ובכל חודש נוסיף או נשדרג אוטומציה.
+      </p>
+      <div class="sheet">
+        {flows.map((f) => (
+          <article class="frame">
+            <div class="sprockets" aria-hidden="true"></div>
+            <div class="frame-in">
+              <header><span class="fno" dir="ltr">▸ {f.code}A</span><span class="fcat">{f.cat}</span></header>
+              <h3><bdi>{f.name}</bdi></h3>
+              <dl><div><dt>מתי</dt><dd>{f.trig}</dd></div><div><dt>קצב</dt><dd>{f.steps}</dd></div></dl>
+              <p>{f.body}</p>
+              <div class="subj"><small>שורת נושא</small><bdi dir="rtl">{f.sub}</bdi></div>
+              <span class={`st ${f.st}`}>{f.st === 'ready' ? 'מבוסס על נתוני החנות' : 'תלוי בבדיקה בהקמה'}</span>
+            </div>
+            <div class="sprockets" aria-hidden="true"></div>
+          </article>
+        ))}
+      </div>
+      <div class="basics"><strong>ומתחת לכול, הבסיס:</strong>{baseFlows.map((b) => <span>{b}</span>)}</div>
+      <p class="src">לפי Flashy, קונימבו מעבירה אליה צפיות, עגלות, רכישות והרשמות, אך לא סטטוס הזמנה. לכן המסעות נשענים על מועד הרכישה ולא על מועד המסירה. הודעות נשלחות רק למי שאישר דיוור.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="container">
+      <span class="eyebrow">איך זה נראה</span>
+      <h2>שלוש הודעות. אף אחת לא נשמעת כמו פרסומת.</h2>
+      <div class="mocks">
+        <div class="mock mail">
+          <div class="m-bar"><b>CameraCity</b><span>הגוף הגיע. עכשיו העין.</span></div>
+          <div class="m-hero" aria-hidden="true"><i></i></div>
+          <h4>עבר חודש עם ה-A7 V.</h4>
+          <p>כבר למדת אותה. עכשיו תראה מה היא עושה עם 135 מ״מ פתוחה ל-1.8, כשהרקע פשוט נעלם.</p>
+          <span class="m-btn">לראות את העדשה</span>
+          <small>אפשר גם לבוא לנסות על הגוף שלך. החניה עלינו.</small>
+        </div>
+        <div class="mock mail dark">
+          <div class="m-bar"><b>CameraCity</b><span>הקרב על הפריים</span></div>
+          <div class="vs" dir="ltr"><div><b>A7 V</b><small>Sony</small></div><em>VS</em><div><b>R6 III</b><small>Canon</small></div></div>
+          <h4>שבוע שאתה עובר ביניהן.</h4>
+          <p>שלוש שאלות קצרות ונדע: יש לך כבר עדשות? כמה מזה וידאו? ומה הכי נוח ביד?</p>
+          <span class="m-btn">להשוות ב-30 שניות</span>
+          <small>או להחזיק את שתיהן: מוטה גור 9, פתח תקווה.</small>
+        </div>
+        <div class="phone">
+          <div class="ph-top">CameraCity</div>
+          <div class="bub">היי דניאל, העגלה שלך עדיין שמורה. זו החלטה גדולה, ולא ממהרים איתה 📷</div>
+          <div class="bub">אפשר לפרוס לעד 36 תשלומים, או להתייעץ עם הצוות: <bdi dir="ltr">03-9011900</bdi></div>
+          <div class="ph-note">SMS · עגלה מעל 4,000 ₪</div>
+        </div>
+      </div>
+      <p class="src">הדמיות להמחשה. הניסוח והעיצוב הסופיים יאושרו על ידכם.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="container">
+      <span class="eyebrow">הניוזלטר</span>
+      <h2>עד ארבעה גיליונות בחודש. כמו מגזין, לא כמו פלאייר.</h2>
+      <p class="lede">מדורים קבועים, כדי שהקוראים ידעו למה לחכות. הרעיון, הקופי, העיצוב, הבנייה והשליחה עלינו. אתם רק מאשרים.</p>
+      <div class="issues">
+        {issues.map((i) => (
+          <div class="issue"><div class="cover"><span><bdi>{i.rub}</bdi></span><b>{i.n}</b></div><h3>{i.name}</h3><p>{i.body}</p><div class="subj"><small>שורת נושא</small><bdi dir="rtl">{i.sub}</bdi></div></div>
+        ))}
+      </div>
+    </div>
+  </section>
+</div>
+
+<section>
+  <div class="container">
+    <span class="eyebrow">שתי עדשות, תמונה אחת</span>
+    <h2>למה זה עובד ביחד.</h2>
+    <div class="syn-grid">
+      <div class="syn-card"><h3>גוגל משלם פעם אחת, Flashy מרוויח שוב</h3><p>הקליק הביא קונה של מצלמה. הדיוור מחזיר אותו לעדשה, לתאורה ולתיק, בלי לשלם על קליק נוסף.</p></div>
+      <div class="syn-card"><h3>מבדילים בין חדש לקיים</h3><p>רשימות הלקוחות עוזרות לגוגל להבחין בין לקוח חדש ללקוח קיים, בכפוף להסכמות ולתנאים של גוגל.</p></div>
+      <div class="syn-card"><h3>יום השקה אחד</h3><p>דגם חדש נוחת? קמפיין בגוגל, ניוזלטר, ומייל אישי למי שמחזיק את הדור הקודם. הכול באותו בוקר.</p></div>
+      <div class="syn-card"><h3>דוח אחד</h3><p>הכנסה מגוגל, מאוטומציות ומניוזלטרים, במקום אחד. בלי מספרים שנועדו רק להרשים.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="plan">
+  <div class="container">
+    <span class="eyebrow">לוח צילומים</span>
+    <h2>מה קורה, ומתי.</h2>
+    {phases.map((p) => (<article class="phase"><header><span class="pn">{p.n}</span><h3>{p.title}</h3><span class="when">{p.when}</span></header><ul>{p.items.map((i) => <li set:html={i} />)}</ul></article>))}
+    <div class="dec-grid">{decisions.map((d) => (<div class="dec-card"><span class="dec-mod">מה נצטרך מכם</span><h3>{d.title}</h3><p>{d.body}</p></div>))}</div>
+  </div>
+</section>
+
+<section class="price" id="price">
+  <div class="container">
+    <span class="eyebrow">הלחיצה</span>
+    <h2>בחרו את ההגדרות. המחיר מתעדכן.</h2>
+    <fieldset class="pick">
+      <legend>Google Ads: מסלול אחד</legend>
+      <div class="pick-grid">
+        {PLANS.map((p) => (
+          <label class="mod-card mod-performance" data-card={p.id}>
+            <input class="mod-toggle" type="radio" name="gplan" value={p.id} checked={p.id === 'pro'} />
+            <span class="mod-name">{p.name}</span><span class="mod-line">{p.line}</span>
+            <ul class="mod-points">{p.points.map((x) => <li>{x}</li>)}</ul>
+            <span class="mod-price"><strong>{fmt(p.price)} ₪</strong><small>לחודש + מע״מ</small></span>
+            <span class="mod-state" data-on="נבחר" data-off="לחצו לבחירה"></span>
+          </label>
+        ))}
+        <label class="mod-card slim" data-card="none">
+          <input class="mod-toggle" type="radio" name="gplan" value="none" />
+          <span class="mod-line">בלי Google Ads כרגע</span><span class="mod-state" data-on="נבחר" data-off="לחצו לבחירה"></span>
+        </label>
+      </div>
+    </fieldset>
+    <fieldset class="pick">
+      <legend>Flashy</legend>
+      <label class="mod-card mod-flashy" data-card="flashy">
+        <input class="mod-toggle" type="checkbox" id="pick-flashy" checked />
+        <span class="mod-name">{FLASHY.name}</span><span class="mod-line">{FLASHY.line}</span>
+        <ul class="mod-points two">{FLASHY.points.map((x) => <li>{x}</li>)}</ul>
+        <span class="mod-price"><strong>{fmt(FLASHY.price)} ₪</strong><small>לחודש + מע״מ</small></span>
+        <span class="mod-state" data-on="נכלל בהצעה" data-off="לא נכלל. לחצו להוספה"></span>
+      </label>
+    </fieldset>
+
+    <div class="price-card" aria-live="polite">
+      <div class="price-row"><span>נבחר</span><strong class="wrap" data-names></strong></div>
+      <div class="price-row sub"><span>סה״כ לחודש לפני מע״מ</span><strong class="plain"><span data-net>5,000</span> ₪</strong></div>
+      <div class="price-row sub"><span>מע״מ (18%)</span><strong class="plain"><span data-vat>900</span> ₪</strong></div>
+      <div class="price-row sub"><span>דמי הקמה</span><strong>ללא</strong></div>
+      <div class="price-row sub timeline"><span>התחייבות</span><strong>ללא, חודש לחודש</strong></div>
+      <div class="price-row total"><span>סה״כ לחודש, כולל מע״מ</span><strong><span data-gross>5,900</span> ₪</strong></div>
+      <p class="price-empty" data-empty hidden>לא נבחר שירות. בחרו לפחות אחד כדי לאשר.</p>
+      <p class="price-note">
+        חיוב חודשי בכרטיס אשראי, בתחילת כל חודש עבודה. אפשר לסיים בהודעה של 30 יום מראש, לכל שירות בנפרד.
+        <strong>לא כלול:</strong> תקציב המדיה לגוגל, מנוי Flashy ועלות הודעות SMS (משולמים ישירות לספקים), צילום והפקה, ושינויים באתר קונימבו.
+      </p>
+    </div>
+  </div>
+</section>
+
+<section class="sign">
+  <div class="container">
+    <span class="eyebrow">אישור</span>
+    <h2>הפריים מוכן. נשאר ללחוץ.</h2>
+    <p class="lede">אתם מאשרים: <strong data-names></strong>.</p>
+    <form id="proposal-sign" class="sign-card">
+      <div class="field-row">
+        <div class="field"><label for="name">שם מלא</label><input id="name" name="name" type="text" required maxlength="200" autocomplete="name" /></div>
+        <div class="field"><label for="email">אימייל</label><input id="email" name="email" type="email" required maxlength="200" autocomplete="email" dir="ltr" /></div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label for="phone">טלפון</label><input id="phone" name="phone" type="tel" maxlength="200" autocomplete="tel" dir="ltr" /></div>
+        <div class="field"><label for="title">תפקיד</label><input id="title" name="title" type="text" maxlength="200" placeholder="לדוגמה: מנכ״ל" /></div>
+      </div>
+      <fieldset class="confirms">
+        <label class="check"><input type="checkbox" name="confirm_scope" required /><span>הריני לאשר את היקף העבודה עבור: <strong data-names></strong>.</span></label>
+        <label class="check"><input type="checkbox" name="confirm_price" required /><span>הריני לאשר דמי ניהול של <strong><span data-net>5,000</span> ₪ לחודש + מע״מ</strong> (<span data-gross>5,900</span> ₪ כולל מע״מ). ידוע לי שתשלומים לגוגל ול-Flashy אינם כלולים.</span></label>
+        <label class="check"><input type="checkbox" name="confirm_terms" required /><span>הריני לאשר את תנאי ההתקשרות ולהתחייב לספק את הרשאות הגישה הנדרשות.</span></label>
+      </fieldset>
+      <div class="signature-block">
+        <label for="signature">חתימה דיגיטלית</label>
+        <p class="hint">ציירו את החתימה בתוך הריבוע.</p>
+        <div class="sig-wrap"><canvas id="signature" aria-label="אזור חתימה"></canvas><span class="sig-line" aria-hidden="true"></span><span class="sig-x" aria-hidden="true">×</span></div>
+        <div class="sig-actions"><button type="button" id="sig-clear" class="btn-ghost">ניקוי החתימה</button></div>
+      </div>
+      <div class="sign-actions">
+        <button type="submit" class="btn-primary" id="sign-submit">אישור ושליחה <span aria-hidden="true">←</span></button>
+        <p class="legal">בלחיצה על האישור, הריני לקבל את תנאי ההצעה עבור השירותים שנבחרו ולהסמיך את NINJA Digital להתחיל בעבודה.</p>
+      </div>
+    </form>
+    <div id="sign-success" class="sign-success" hidden><h3>נתפס. תודה!</h3><p>שרון יחזור אליכם תוך יום עסקים אחד לתיאום ההתחלה.</p></div>
+  </div>
+</section>
+
+<script is:inline define:vars={{ PLANS, FLASHY, VAT }}>
+(() => {
+  const nf = (n) => Math.round(n).toLocaleString('he-IL');
+  const all = (s) => document.querySelectorAll(s);
+  const chosenList = () => {
+    const g = document.querySelector('input[name="gplan"]:checked')?.value;
+    const out = PLANS.filter((p) => p.id === g);
+    if (document.getElementById('pick-flashy').checked) out.push(FLASHY);
+    return out;
+  };
+  function render() {
+    const c = chosenList();
+    const ids = c.map((x) => x.id);
+    const net = c.reduce((s, x) => s + x.price, 0);
+    const hasG = ids.includes('core') || ids.includes('pro');
+    all('[data-card]').forEach((el) => {
+      const id = el.dataset.card;
+      el.classList.toggle('is-on', id === 'none' ? !hasG : ids.includes(id));
+    });
+    document.querySelector('[data-section="performance"]').classList.toggle('is-off', !hasG);
+    document.querySelector('[data-section="flashy"]').classList.toggle('is-off', !ids.includes('flashy'));
+    all('[data-net]').forEach((el) => { el.textContent = nf(net); });
+    all('[data-vat]').forEach((el) => { el.textContent = nf(net * VAT); });
+    all('[data-gross]').forEach((el) => { el.textContent = nf(net * (1 + VAT)); });
+    all('[data-names]').forEach((el) => { el.textContent = c.map((x) => x.name).join(' + ') || 'לא נבחר שירות'; });
+    document.querySelector('[data-empty]').hidden = c.length > 0;
+    document.getElementById('sign-submit').disabled = !c.length;
+  }
+  all('.pick input').forEach((el) => el.addEventListener('change', render));
+  render();
+
+  // ---------- חתימה ----------
+  const form = document.getElementById('proposal-sign');
+  const success = document.getElementById('sign-success');
+  const canvas = document.getElementById('signature');
+  const ctx = canvas?.getContext('2d');
+  let drawing = false;
+  let hasInk = false;
+
+  if (canvas && ctx) {
+    const dpr = Math.max(1, window.devicePixelRatio || 1);
+    function setupCanvas() {
+      const rect = canvas.getBoundingClientRect();
+      canvas.width = Math.round(rect.width * dpr);
+      canvas.height = Math.round(rect.height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.lineWidth = 2.2;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.strokeStyle = '#1a1a1a';
+    }
+    setupCanvas();
+    let resizeTimer;
+    window.addEventListener('resize', () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => {
+        const data = canvas.toDataURL();
+        setupCanvas();
+        const img = new Image();
+        img.onload = () => ctx.drawImage(img, 0, 0, canvas.width / dpr, canvas.height / dpr);
+        img.src = data;
+      }, 150);
+    });
+
+    function pos(e) {
+      const r = canvas.getBoundingClientRect();
+      return { x: e.clientX - r.left, y: e.clientY - r.top };
+    }
+    function onDown(e) {
+      drawing = true;
+      canvas.setPointerCapture?.(e.pointerId);
+      const { x, y } = pos(e);
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      e.preventDefault();
+    }
+    function onMove(e) {
+      if (!drawing) return;
+      const { x, y } = pos(e);
+      ctx.lineTo(x, y);
+      ctx.stroke();
+      hasInk = true;
+      e.preventDefault();
+    }
+    function onUp(e) {
+      if (!drawing) return;
+      drawing = false;
+      canvas.releasePointerCapture?.(e.pointerId);
+    }
+    canvas.addEventListener('pointerdown', onDown);
+    canvas.addEventListener('pointermove', onMove);
+    canvas.addEventListener('pointerup', onUp);
+    canvas.addEventListener('pointercancel', onUp);
+    canvas.addEventListener('pointerleave', onUp);
+
+    document.getElementById('sig-clear')?.addEventListener('click', () => {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      hasInk = false;
+    });
+  }
+
+  form?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const c = chosenList();
+    if (!c.length) return;
+    if (!hasInk) { alert('נדרשת חתימה לפני האישור.'); return; }
+    const data = Object.fromEntries(new FormData(form).entries());
+    const net = c.reduce((s, x) => s + x.price, 0);
+    const names = c.map((x) => x.name).join(' + ');
+    const hasG = c.some((x) => x.id !== 'flashy');
+    const hasF = c.some((x) => x.id === 'flashy');
+    const extras = ['צילום והפקה, ושינויי קוד או עיצוב באתר קונימבו'];
+    if (hasG) extras.push('תקציב מדיה לגוגל, משולם ישירות לגוגל');
+    if (hasF) extras.push('מנוי Flashy והודעות SMS, משולמים ישירות ל-Flashy');
+    const summary = {
+      title: 'Google Ads + Flashy ל-CameraCity', client: 'קאמרה סיטי בע״מ', project: names,
+      lede: 'השירותים שנבחרו ואושרו על ידי החותם.',
+      items: c.map((x) => ({ label: x.name, detail: x.points.join(' · '), amount: `${nf(x.price)} ₪ / חודש` })),
+      totals: [{ label: 'סה״כ חודשי לפני מע״מ', amount: `${nf(net)} ₪` }, { label: `מע״מ (${Math.round(VAT * 100)}%)`, amount: `${nf(net * VAT)} ₪` }],
+      total: { label: 'סה״כ חודשי כולל מע״מ', amount: `${nf(net * (1 + VAT))} ₪` },
+      extras,
+      terms: 'חיוב חודשי בכרטיס אשראי בתחילת כל חודש עבודה. ללא דמי הקמה וללא תקופת התחייבות. ניתן לסיום בהודעה של 30 יום מראש משני הצדדים, לכל שירות בנפרד.',
+      confirms: [`אישור היקף העבודה: ${names}`, `אישור דמי ניהול: ${nf(net)} ₪ לחודש + מע״מ`, 'אישור תנאי ההתקשרות ומתן הרשאות הגישה'],
+    };
+    if (!hasG || !hasF) summary.title = `${names} ל-CameraCity`;
+    const btn = document.getElementById('sign-submit');
+    btn.disabled = true;
+    try {
+      const res = await fetch('/api/proposal-sign', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ proposal: 'cameracity', ...data, signature: canvas.toDataURL('image/png'), modules: c.map((x) => x.id), summary, signedAt: new Date().toISOString() }),
+      });
+      if (res.ok) {
+        form.style.display = 'none';
+        success.removeAttribute('hidden');
+        success.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
+      alert('משהו השתבש. נסו שוב או כתבו לנו במייל.');
+    } catch { alert('משהו השתבש בחיבור. נסו שוב.'); }
+    btn.disabled = false;
+  });
+})();
+</script>
+
+<style>
+/* ---------- HERO ---------- */
+.proposal-hero { padding: 120px 0 70px; position: relative; z-index: 2; }
+.proposal-hero h1 { font-size: clamp(2.4rem, 5.5vw, 4.4rem); font-weight: 800; letter-spacing: -0.02em; margin-top: 12px; line-height: 1.08; }
+.proposal-hero h1 em { font-style: normal; color: var(--gold, #ffd166); }
+.lede { color: rgba(255,255,255,0.78); max-width: 760px; margin-top: 18px; font-size: 1.05rem; line-height: 1.7; }
+.lede strong { color: #fff; font-weight: 700; }
+.meta { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; margin-top: 48px; padding: 22px 26px; border: 1px solid rgba(255,255,255,0.08); border-radius: 18px; background: rgba(255,255,255,0.02); }
+@media (min-width: 860px) { .meta { grid-template-columns: repeat(5, 1fr); } }
+.meta > div { display: flex; flex-direction: column; gap: 4px; }
+.meta span { font-size: 0.72rem; letter-spacing: 0.18em; text-transform: uppercase; color: rgba(255,255,255,0.45); }
+.meta strong { font-size: 1.02rem; color: #fff; }
+
+section { padding: 60px 0; }
+.eyebrow { font-size: 0.78rem; letter-spacing: 0.22em; text-transform: uppercase; color: rgba(255,255,255,0.55); display: inline-block; }
+section h2 { font-size: clamp(1.9rem, 4vw, 2.8rem); font-weight: 800; letter-spacing: -0.02em; margin-top: 12px; }
+
+/* ---------- KPI STRIP ---------- */
+.kpis { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin-top: 34px; }
+@media (min-width: 900px) { .kpis { grid-template-columns: repeat(5, 1fr); } }
+.kpi { padding: 22px 18px; border: 1px solid rgba(255,255,255,0.08); border-radius: 14px; background: rgba(255,255,255,0.02); }
+.kpi .k { font-size: 0.7rem; letter-spacing: 0.14em; text-transform: uppercase; color: rgba(255,255,255,0.45); }
+.kpi .v { font-size: 1.7rem; font-weight: 800; color: #fff; line-height: 1.2; margin-top: 8px; font-variant-numeric: tabular-nums; }
+.kpi .d { font-size: 0.8rem; margin-top: 4px; }
+.kpi .d.up { color: rgb(74, 222, 128); }
+.kpi .d.flat { color: rgba(255,255,255,0.5); }
+.src { margin-top: 16px; font-size: 0.8rem; color: rgba(255,255,255,0.42); }
+
+/* ---------- FINDINGS ---------- */
+.finds { display: grid; gap: 14px; margin-top: 34px; }
+@media (min-width: 900px) { .finds { grid-template-columns: 1fr 1fr; } }
+.find { display: grid; grid-template-columns: auto 1fr; gap: 0 18px; align-items: start; padding: 24px 26px; border: 1px solid rgba(255,255,255,0.08); border-radius: 16px; background: rgba(255,255,255,0.02); }
+.find .fn { font-family: 'Rubik', sans-serif; font-size: 1.1rem; font-weight: 700; color: var(--gold, #ffd166); padding-top: 3px; min-width: 2.2em; }
+.find h3 { font-size: 1.2rem; font-weight: 700; line-height: 1.35; }
+.find p { margin-top: 8px; color: rgba(255,255,255,0.72); line-height: 1.65; font-size: 0.95rem; }
+
+/* ---------- CALLOUT ---------- */
+.callout { margin-top: 26px; padding: 22px 26px; border: 1px solid rgba(255,209,102,0.22); border-inline-start: 3px solid var(--gold, #ffd166); border-radius: 0 16px 16px 0; background: rgba(255,209,102,0.05); }
+.callout h4 { font-size: 1.05rem; font-weight: 700; margin-bottom: 8px; color: #fff; }
+.callout p { color: rgba(255,255,255,0.78); line-height: 1.7; font-size: 0.97rem; }
+.callout strong { color: var(--gold, #ffd166); }
+
+/* ---------- MODULE PICKER ---------- */
+.mod-performance { --mc: 255, 209, 102; }
+.mod-flashy { --mc: 255, 122, 182; }
+.mod-grid { display: grid; grid-template-columns: 1fr; gap: 18px; margin-top: 34px; }
+@media (min-width: 900px) { .mod-grid { grid-template-columns: 1fr 1fr; } }
+.mod-card { position: relative; display: flex; flex-direction: column; gap: 10px; padding: 30px 28px 26px; border: 1.5px solid rgba(255,255,255,0.1); border-radius: 22px; background: rgba(255,255,255,0.02); cursor: pointer; transition: border-color 0.2s, background 0.2s, transform 0.2s, opacity 0.2s; opacity: 0.6; }
+.mod-card:hover { transform: translateY(-2px); opacity: 0.85; }
+.mod-card.is-on { opacity: 1; border-color: rgba(var(--mc), 0.55); background: linear-gradient(180deg, rgba(var(--mc), 0.1), rgba(255,255,255,0.015)); }
+.mod-toggle { position: absolute; opacity: 0; pointer-events: none; }
+.mod-card:focus-within { outline: 2px solid rgba(var(--mc), 0.8); outline-offset: 3px; }
+.mod-check { position: absolute; top: 24px; inset-inline-end: 24px; width: 32px; height: 32px; border-radius: 10px; border: 1.5px solid rgba(255,255,255,0.25); display: grid; place-items: center; color: transparent; transition: all 0.2s; }
+.mod-check svg { width: 18px; height: 18px; }
+.mod-card.is-on .mod-check { background: rgb(var(--mc)); border-color: rgb(var(--mc)); color: #0a0a0a; }
+.mod-tag { align-self: flex-start; font-family: 'Rubik', sans-serif; font-size: 0.68rem; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: rgb(var(--mc)); border: 1px solid rgba(var(--mc), 0.4); border-radius: 999px; padding: 4px 13px; }
+.mod-name { font-size: 1.55rem; font-weight: 800; letter-spacing: -0.01em; line-height: 1.25; color: #fff; padding-inline-end: 44px; }
+.mod-line { color: rgb(var(--mc)); font-weight: 600; font-size: 0.98rem; }
+.mod-points { list-style: none; margin: 6px 0 0; padding: 14px 0 0; border-top: 1px solid rgba(255,255,255,0.08); display: grid; gap: 8px; }
+.mod-points li { position: relative; padding-inline-start: 20px; color: rgba(255,255,255,0.75); font-size: 0.93rem; line-height: 1.55; }
+.mod-points li::before { content: ''; position: absolute; inset-inline-start: 0; top: 8px; width: 7px; height: 7px; border-radius: 50%; background: rgba(var(--mc), 0.7); }
+.mod-price { display: flex; align-items: baseline; gap: 10px; margin-top: 12px; padding-top: 16px; border-top: 1px solid rgba(255,255,255,0.08); }
+.mod-price strong { font-family: 'Rubik', sans-serif; font-size: 2.1rem; font-weight: 800; color: #fff; font-variant-numeric: tabular-nums; }
+.mod-price small { color: rgba(255,255,255,0.55); font-size: 0.88rem; }
+.mod-state::after { content: attr(data-off); font-size: 0.8rem; letter-spacing: 0.08em; color: rgba(255,255,255,0.5); }
+.mod-card.is-on .mod-state::after { content: '✓ ' attr(data-on); color: rgb(var(--mc)); font-weight: 700; }
+
+.live-total { display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap; margin-top: 18px; padding: 18px 26px; border: 1px solid rgba(255,255,255,0.12); border-radius: 16px; background: rgba(255,255,255,0.03); }
+.live-total > span { color: rgba(255,255,255,0.7); font-size: 0.95rem; }
+.live-total strong { font-family: 'Rubik', sans-serif; font-size: 1.7rem; color: var(--gold, #ffd166); font-variant-numeric: tabular-nums; }
+.live-total small { font-size: 0.85rem; color: rgba(255,255,255,0.55); font-weight: 500; }
+
+/* ---------- MODULE BLOCKS ---------- */
+.module-block { position: relative; padding-top: 40px; transition: opacity 0.3s, filter 0.3s; }
+.module-head { position: relative; padding: 34px 32px; border-radius: 24px; border: 1px solid rgba(var(--mc), 0.35); background: linear-gradient(135deg, rgba(var(--mc), 0.16), rgba(var(--mc), 0.03) 60%, transparent); }
+.mb-tag { font-family: 'Rubik', sans-serif; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: rgb(var(--mc)); }
+.module-head h2 { font-size: clamp(2rem, 4.5vw, 3.2rem); font-weight: 800; letter-spacing: -0.02em; margin-top: 8px; line-height: 1.1; }
+.module-head p { color: rgba(255,255,255,0.75); margin-top: 10px; font-size: 1rem; line-height: 1.6; }
+.mb-off { display: none; margin-top: 14px; font-size: 0.82rem; letter-spacing: 0.06em; color: rgba(255,255,255,0.6); border: 1px dashed rgba(255,255,255,0.3); border-radius: 999px; padding: 5px 14px; }
+.module-block.is-off { opacity: 0.38; filter: grayscale(0.8); }
+.module-block.is-off .mb-off { display: inline-block; }
+
+/* ---------- ENGINES ---------- */
+.eng-grid { display: grid; grid-template-columns: 1fr; gap: 18px; margin-top: 34px; }
+@media (min-width: 900px) { .eng-grid { grid-template-columns: repeat(3, 1fr); } }
+.eng-card { padding: 28px 26px; border: 1px solid rgba(var(--mc), 0.22); border-radius: 18px; background: linear-gradient(180deg, rgba(var(--mc), 0.07), rgba(255,255,255,0.015)); }
+.eng-tag { display: inline-block; font-family: 'Rubik', sans-serif; font-size: 0.68rem; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: rgb(var(--mc)); border: 1px solid rgba(var(--mc), 0.35); border-radius: 999px; padding: 4px 13px; margin-bottom: 16px; }
+.eng-card h3 { font-size: 1.45rem; font-weight: 800; letter-spacing: -0.01em; line-height: 1.25; }
+.eng-line { color: rgb(var(--mc)); font-size: 0.97rem; font-weight: 600; line-height: 1.5; margin-top: 8px; }
+.eng-card > p:last-child { color: rgba(255,255,255,0.72); line-height: 1.68; font-size: 0.93rem; margin-top: 12px; padding-top: 14px; border-top: 1px solid rgba(255,255,255,0.08); }
+
+/* ---------- TABLES ---------- */
+.tscroll { overflow-x: auto; margin-top: 30px; border: 1px solid rgba(255,255,255,0.08); border-radius: 16px; background: rgba(255,255,255,0.02); }
+table { border-collapse: collapse; width: 100%; min-width: 640px; font-size: 0.92rem; }
+th { text-align: start; font-size: 0.68rem; letter-spacing: 0.14em; text-transform: uppercase; color: rgba(255,255,255,0.45); font-weight: 600; padding: 14px 18px; border-bottom: 1px solid rgba(255,255,255,0.12); white-space: nowrap; }
+td { padding: 13px 18px; border-bottom: 1px solid rgba(255,255,255,0.06); vertical-align: top; color: rgba(255,255,255,0.8); line-height: 1.55; }
+tbody tr:last-child td { border-bottom: none; }
+tbody tr:hover { background: rgba(255,255,255,0.025); }
+td.kw { font-weight: 700; color: #fff; }
+td.num, th.num { font-variant-numeric: tabular-nums; white-space: nowrap; text-align: start; }
+td.num.accent { color: var(--gold, #ffd166); font-weight: 700; }
+.module-block td.num.accent { color: rgb(var(--mc)); }
+td.miss { color: rgba(255,255,255,0.65); font-size: 0.88rem; }
+tr.is-off { opacity: 0.35; }
+
+/* ---------- PHASES ---------- */
+.phase { margin-top: 18px; border: 1px solid rgba(255,255,255,0.08); border-radius: 18px; background: rgba(255,255,255,0.02); overflow: hidden; }
+.phase > header { display: flex; align-items: baseline; gap: 16px; padding: 18px 26px; border-bottom: 1px solid rgba(255,255,255,0.08); background: rgba(255,255,255,0.02); flex-wrap: wrap; }
+.phase .pn { font-family: 'Rubik', sans-serif; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.08em; color: rgb(var(--mc, 255,209,102)); border: 1px solid rgba(var(--mc, 255,209,102), 0.35); border-radius: 999px; padding: 4px 12px; white-space: nowrap; }
+.phase h3 { font-size: 1.3rem; font-weight: 700; letter-spacing: -0.01em; }
+.phase .when { margin-inline-start: auto; font-size: 0.78rem; letter-spacing: 0.12em; text-transform: uppercase; color: rgba(255,255,255,0.42); }
+.phase ul { list-style: none; padding: 20px 26px; display: grid; gap: 13px; margin: 0; }
+.phase li { position: relative; padding-inline-start: 22px; color: rgba(255,255,255,0.75); line-height: 1.68; font-size: 0.96rem; }
+.phase li::before { content: ''; position: absolute; inset-inline-start: 0; top: 10px; width: 8px; height: 8px; border-radius: 50%; background: rgba(var(--mc, 255,209,102), 0.65); }
+.phase li :global(strong) { color: #fff; font-weight: 700; }
+
+/* ---------- MONTHLY INCLUDES ---------- */
+.inc-grid { display: grid; grid-template-columns: 1fr; gap: 18px; margin-top: 34px; }
+@media (min-width: 700px) { .inc-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 1000px) { .inc-grid { grid-template-columns: repeat(3, 1fr); } }
+.inc-card { padding: 28px 26px; border: 1px solid rgba(255,255,255,0.08); border-radius: 18px; background: rgba(255,255,255,0.02); }
+.inc-icon { width: 46px; height: 46px; border-radius: 13px; display: grid; place-items: center; color: rgb(var(--mc)); background: rgba(var(--mc), 0.1); border: 1px solid rgba(var(--mc), 0.22); margin-bottom: 16px; }
+.inc-icon svg { width: 23px; height: 23px; }
+.inc-card h3 { font-size: 1.15rem; font-weight: 700; margin-bottom: 8px; line-height: 1.35; }
+.inc-card p { color: rgba(255,255,255,0.7); line-height: 1.65; font-size: 0.94rem; }
+
+/* ---------- SYNERGY ---------- */
+.synergy { transition: opacity 0.3s; }
+.synergy.is-off { opacity: 0.45; }
+.syn-grid { display: grid; grid-template-columns: 1fr; gap: 16px; margin-top: 30px; }
+@media (min-width: 800px) { .syn-grid { grid-template-columns: repeat(2, 1fr); } }
+.syn-card { padding: 26px; border-radius: 18px; border: 1px solid rgba(255,255,255,0.1); background: linear-gradient(135deg, rgba(255,209,102,0.08), rgba(255,122,182,0.08)); }
+.syn-card h3 { font-size: 1.15rem; font-weight: 700; margin-bottom: 8px; color: #fff; }
+.syn-card p { color: rgba(255,255,255,0.72); line-height: 1.65; font-size: 0.94rem; }
+
+/* ---------- DECISIONS ---------- */
+.dec-grid { display: grid; grid-template-columns: 1fr; gap: 16px; margin-top: 34px; }
+@media (min-width: 900px) { .dec-grid { grid-template-columns: repeat(2, 1fr); } }
+.dec-card { padding: 26px; border: 1px solid rgba(120,180,255,0.18); border-radius: 18px; background: linear-gradient(180deg, rgba(120,180,255,0.05), rgba(255,255,255,0.01)); transition: opacity 0.2s; }
+.dec-card.is-off { opacity: 0.35; }
+.dec-mod { font-size: 0.68rem; letter-spacing: 0.16em; text-transform: uppercase; color: rgba(255,255,255,0.45); }
+.dec-card h3 { font-size: 1.1rem; font-weight: 700; margin: 6px 0 10px; color: rgb(170, 200, 255); line-height: 1.35; }
+.dec-card p { color: rgba(255,255,255,0.72); line-height: 1.65; font-size: 0.92rem; }
+
+/* ---------- EXTRAS ---------- */
+.media-sec { padding-top: 10px; }
+.extras { padding: 28px 32px; border: 1px solid rgba(255,255,255,0.1); border-radius: 22px; background: rgba(255,255,255,0.02); }
+.extras-head { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 14px; }
+.extras-tag { font-family: 'Rubik', sans-serif; font-size: 0.68rem; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: rgb(170, 200, 255); border: 1px solid rgba(120,180,255,0.32); border-radius: 999px; padding: 4px 13px; white-space: nowrap; }
+.extras-head h3 { font-size: 1.3rem; font-weight: 700; letter-spacing: -0.01em; }
+.extras > p { color: rgba(255,255,255,0.72); line-height: 1.7; font-size: 0.96rem; }
+.extras > p strong { color: #fff; }
+.extras-list { list-style: none; padding: 18px 0 0; margin: 18px 0 0; display: grid; gap: 12px; border-top: 1px solid rgba(255,255,255,0.07); }
+.extras-list li { position: relative; padding-inline-start: 22px; color: rgba(255,255,255,0.72); line-height: 1.65; font-size: 0.93rem; }
+.extras-list li::before { content: ''; position: absolute; inset-inline-start: 0; top: 9px; width: 7px; height: 7px; border-radius: 50%; background: rgba(120,180,255,0.6); }
+.extras-list strong { color: #fff; font-weight: 700; }
+
+/* ---------- PRICE ---------- */
+.price h2 { margin-bottom: 28px; }
+.price-card { border: 1px solid rgba(255,255,255,0.12); border-radius: 22px; padding: 30px 36px; background: linear-gradient(180deg, rgba(255,209,102,0.08), rgba(255,255,255,0.02)); }
+.price-row { display: flex; justify-content: space-between; align-items: center; padding: 14px 0; border-top: 1px solid rgba(255,255,255,0.06); gap: 14px; transition: opacity 0.2s; }
+.price-row:first-of-type { border-top: none; }
+.price-row span { line-height: 1.55; }
+.price-row strong { font-weight: 700; color: #fff; font-size: 1.05rem; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.price-row.is-off { opacity: 0.4; }
+.price-row.is-off strong { text-decoration: line-through; }
+.pr-toggle { display: flex; align-items: center; gap: 12px; cursor: pointer; font-weight: 600; }
+.pr-toggle input { width: 20px; height: 20px; accent-color: var(--gold, #ffd166); cursor: pointer; flex-shrink: 0; }
+.price-row.sub { color: rgba(255,255,255,0.7); }
+.price-row.sub strong { color: rgb(74, 222, 128); font-size: 0.95rem; }
+.price-row.sub strong.plain { color: #fff; }
+.price-row.timeline strong { color: var(--gold, #ffd166); }
+.price-row.total { border-top: 1px solid rgba(255,209,102,0.4); padding-top: 22px; margin-top: 12px; }
+.price-row.total strong { font-size: 2rem; color: var(--gold, #ffd166); }
+.price-note { color: rgba(255,255,255,0.55); font-size: 0.85rem; margin-top: 16px; line-height: 1.7; }
+.price-note strong { color: rgba(255,255,255,0.8); }
+.price-empty { margin-top: 14px; padding: 12px 16px; border: 1px dashed rgba(255,42,60,0.5); border-radius: 10px; background: rgba(255,42,60,0.08); color: #ff9aa4; font-size: 0.9rem; }
+
+/* ---------- SIGN ---------- */
+.sign-card { margin-top: 32px; padding: 32px; border: 1px solid rgba(255,255,255,0.12); border-radius: 22px; background: rgba(255,255,255,0.03); display: grid; gap: 20px; }
+.field-row { display: grid; grid-template-columns: 1fr; gap: 16px; }
+@media (min-width: 768px) { .field-row { grid-template-columns: 1fr 1fr; } }
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field label { font-size: 0.78rem; letter-spacing: 0.16em; text-transform: uppercase; color: rgba(255,255,255,0.55); }
+.field input { height: 48px; padding: 0 14px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.12); border-radius: 10px; color: #fff; font-size: 1rem; transition: border-color 0.2s; }
+.field input:focus { outline: none; border-color: var(--gold, #ffd166); }
+.confirms { display: grid; gap: 8px; padding: 14px 16px; border: 1px solid rgba(255,255,255,0.08); border-radius: 14px; background: rgba(0,0,0,0.2); }
+.check { display: grid; grid-template-columns: 22px 1fr; gap: 12px; align-items: start; cursor: pointer; padding: 10px 8px; border-radius: 10px; transition: background 0.15s; }
+.check:hover { background: rgba(255,255,255,0.04); }
+.check input[type=checkbox] { width: 18px; height: 18px; margin: 2px 0 0; accent-color: var(--gold, #ffd166); cursor: pointer; flex-shrink: 0; }
+.check span { line-height: 1.55; color: rgba(255,255,255,0.88); font-size: 0.95rem; }
+.check strong { color: #fff; }
+
+.signature-block { display: grid; gap: 10px; padding: 18px 20px; border: 1px solid rgba(255,255,255,0.12); border-radius: 14px; background: rgba(0,0,0,0.25); }
+.signature-block label { font-size: 0.78rem; letter-spacing: 0.16em; text-transform: uppercase; color: rgba(255,255,255,0.65); }
+.signature-block .hint { font-size: 0.85rem; color: rgba(255,255,255,0.55); margin: 0; }
+.sig-wrap { position: relative; width: 100%; }
+canvas#signature { display: block; width: 100%; height: 200px; background: #ffffff; border-radius: 10px; border: 1px solid rgba(255,255,255,0.16); cursor: crosshair; touch-action: none; }
+.sig-line { position: absolute; inset-inline: 24px; bottom: 38px; height: 1px; background: rgba(0,0,0,0.18); pointer-events: none; }
+.sig-x { position: absolute; inset-inline-start: 24px; bottom: 26px; font-size: 0.85rem; color: rgba(0,0,0,0.45); letter-spacing: 0.05em; pointer-events: none; font-family: 'Rubik', sans-serif; }
+.sig-actions { display: flex; justify-content: flex-end; }
+.btn-ghost { background: transparent; border: 1px solid rgba(255,255,255,0.18); color: rgba(255,255,255,0.7); padding: 8px 16px; border-radius: 8px; font-size: 0.85rem; cursor: pointer; transition: border-color 0.2s; }
+.btn-ghost:hover { border-color: rgba(255,255,255,0.4); color: #fff; }
+
+.sign-actions { margin-top: 12px; display: flex; flex-direction: column; gap: 14px; align-items: stretch; }
+.btn-primary { height: 56px; background: linear-gradient(135deg, var(--gold, #ffd166), #d4a534); color: #0a0a0a; border: none; font-size: 1.05rem; font-weight: 700; border-radius: 12px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 10px; transition: transform 0.2s, box-shadow 0.2s, opacity 0.2s; }
+.btn-primary:hover { transform: translateY(-1px); box-shadow: 0 14px 30px -10px rgba(255,209,102,0.3); }
+.btn-primary:disabled { opacity: 0.4; cursor: not-allowed; transform: none; box-shadow: none; }
+.legal { color: rgba(255,255,255,0.5); font-size: 0.82rem; text-align: center; }
+
+.sign-success { margin-top: 32px; padding: 36px; border: 1px solid rgba(74,222,128,0.3); background: rgba(74,222,128,0.06); border-radius: 22px; text-align: center; }
+.sign-success h3 { font-size: 1.8rem; font-weight: 700; color: rgb(134, 239, 172); margin-bottom: 10px; }
+.sign-success p { color: rgba(255,255,255,0.85); line-height: 1.6; }
+
+@media (max-width: 720px) {
+  .proposal-hero { padding: 36px 0 50px; }
+  .proposal-hero h1 { font-size: 2.1rem; line-height: 1.15; }
+  .proposal-hero .lede { font-size: 0.98rem; }
+  .meta { gap: 12px; padding: 16px; margin-top: 24px; }
+  .meta strong { font-size: 0.92rem; }
+  section { padding: 44px 0; }
+  .mod-card { padding: 24px 20px 22px; }
+  .mod-name { font-size: 1.3rem; }
+  .module-head { padding: 26px 20px; }
+  .extras { padding: 22px 20px; }
+  .price-card { padding: 22px 20px; }
+  .price-row { flex-direction: column; align-items: flex-start; gap: 6px; }
+  .sign-card { padding: 22px 18px; }
+
+  /* טבלאות → כרטיסים במובייל, בלי גלילה לצדדים */
+  .tscroll { overflow: visible; border: none; background: none; }
+  .tscroll table { min-width: 0; }
+  .tscroll thead { display: none; }
+  .tscroll table, .tscroll tbody, .tscroll tr, .tscroll td { display: block; width: 100%; }
+  .tscroll tr { padding: 16px 18px; margin-bottom: 12px; border: 1px solid rgba(255,255,255,0.08); border-radius: 14px; background: rgba(255,255,255,0.02); }
+  .tscroll tbody tr:hover { background: rgba(255,255,255,0.02); }
+  .tscroll td { padding: 3px 0; border: none; }
+  .tscroll td.kw { font-size: 1.02rem; padding-bottom: 6px; }
+  .tscroll td.num { display: inline-block; width: auto; margin-top: 8px; padding: 3px 12px; border: 1px solid currentColor; border-radius: 999px; font-size: 0.78rem; }
+}
+
+/* ---------- CAMERACITY ---------- */
+.mod-performance { --mc: 106, 168, 255; }
+.mod-flashy { --mc: 255, 150, 84; }
+.proposal-hero { padding-top: 70px; }
+.finder { position: relative; padding: 24px 30px; background: radial-gradient(90% 120% at 75% 20%, rgba(106,168,255,0.16), transparent 60%), radial-gradient(70% 90% at 10% 100%, rgba(255,150,84,0.12), transparent 60%); }
+.finder-body { padding: 56px 12px; }
+.finder .c { position: absolute; width: 44px; height: 44px; border: 0 solid rgba(255,255,255,0.75); }
+.finder .c.tl { top: 0; left: 0; border-width: 2px 0 0 2px; }
+.finder .c.tr { top: 0; right: 0; border-width: 2px 2px 0 0; }
+.finder .c.bl { bottom: 0; left: 0; border-width: 0 0 2px 2px; }
+.finder .c.br { bottom: 0; right: 0; border-width: 0 2px 2px 0; }
+.hud { display: flex; justify-content: space-between; gap: 14px; font-family: ui-monospace, Consolas, monospace; font-size: 0.8rem; letter-spacing: 0.08em; color: rgba(255,255,255,0.7); padding-inline: 20px; }
+.hud.bottom span:last-child { color: rgb(74,222,128); }
+.rec::before { content: '●'; color: #ff2a3c; margin-right: 6px; animation: blink 1.6s steps(2) infinite; }
+@keyframes blink { 50% { opacity: 0.15; } }
+@media (prefers-reduced-motion: reduce) { .rec::before { animation: none; } }
+
+.develop { display: grid; gap: 16px; align-items: center; margin-top: 30px; }
+@media (min-width: 800px) { .develop { grid-template-columns: 1fr auto 1fr; } }
+.develop > div { padding: 22px 24px; border-radius: 14px; }
+.develop small { display: block; font-size: 0.8rem; margin-bottom: 8px; opacity: 0.8; }
+.develop b { line-height: 1.5; }
+.neg { background: #3a2016; color: #ffbd94; }
+.pos { background: #f5f2ea; color: #14161b; }
+.arrow { font-size: 1.6rem; color: rgb(var(--mc)); text-align: center; }
+
+.sheet { display: grid; gap: 18px; margin-top: 34px; }
+@media (min-width: 720px) { .sheet { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 1080px) { .sheet { grid-template-columns: repeat(3, 1fr); } }
+.frame { display: flex; flex-direction: column; background: #000; border-radius: 6px; overflow: hidden; }
+.sprockets { height: 22px; background: repeating-linear-gradient(90deg, transparent 0 9px, rgba(255,255,255,0.2) 9px 21px, transparent 21px 30px) center / 100% 9px no-repeat; }
+.frame-in { flex: 1; display: flex; flex-direction: column; margin: 0 10px; padding: 20px 18px; background: linear-gradient(170deg, rgba(255,150,84,0.15), rgba(255,255,255,0.04) 55%); border-radius: 4px; }
+.frame header { display: flex; justify-content: space-between; font-size: 0.8rem; color: rgb(var(--mc)); }
+.fno { font-family: ui-monospace, Consolas, monospace; }
+.frame h3 { font-size: 1.3rem; font-weight: 800; line-height: 1.3; margin: 10px 0 12px; }
+.frame dl { display: grid; gap: 4px; margin: 0 0 12px; font-size: 0.87rem; }
+.frame dl div { display: flex; gap: 8px; }
+.frame dt { color: rgba(255,255,255,0.6); min-width: 38px; }
+.frame dd { margin: 0; color: #fff; }
+.frame p { color: rgba(255,255,255,0.78); line-height: 1.65; font-size: 0.93rem; margin-bottom: 16px; }
+.subj { margin-top: auto; padding: 10px 14px; border-radius: 10px; background: rgba(255,255,255,0.08); font-weight: 600; font-size: 0.93rem; color: #fff; }
+.subj small { display: block; font-weight: 400; font-size: 0.75rem; color: rgba(255,255,255,0.65); }
+.st { margin-top: 12px; font-size: 0.78rem; }
+.st.ready { color: rgb(134,239,172); }
+.st.check { color: rgba(255,255,255,0.65); display: block; padding: 0; }
+.st::before { content: '● '; }
+.st.check::before { content: '○ '; }
+.basics { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 26px; }
+.basics span { padding: 6px 14px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.2); font-size: 0.88rem; }
+
+.mocks { display: grid; gap: 24px; margin-top: 34px; align-items: start; }
+@media (min-width: 960px) { .mocks { grid-template-columns: 1fr 1fr 0.85fr; } }
+.mock { background: #fff; color: #16181d; border-radius: 14px; overflow: hidden; padding-bottom: 24px; text-align: center; }
+.mock.dark { background: #12203f; color: #fff; }
+.m-bar { display: flex; justify-content: space-between; gap: 10px; padding: 14px 18px; font-size: 0.85rem; border-bottom: 1px solid rgba(128,128,128,0.25); }
+.m-bar b { color: #1f4aa8; }
+.dark .m-bar b { color: #8fb8ff; }
+.m-hero { height: 190px; display: grid; place-items: center; background: linear-gradient(135deg, #1c2a52, #c2632c); overflow: hidden; }
+.m-hero i { width: 150px; height: 150px; border-radius: 50%; background: radial-gradient(circle at 36% 32%, #cfe1ff 0 4%, transparent 5%), radial-gradient(circle, #0a0f22 0 22%, #31509c 23% 34%, #0b1020 35% 48%, #3d3f4a 49% 54%, #0d0d11 55% 70%); box-shadow: 0 20px 50px rgba(0,0,0,0.5); }
+.vs { height: 190px; display: flex; align-items: center; justify-content: center; gap: 22px; background: linear-gradient(110deg, #27448c 50%, #8a2430 50%); }
+.vs b { display: block; font-size: 1.7rem; }
+.vs em { font-style: normal; font-weight: 800; background: #fff; color: #111; border-radius: 50%; width: 44px; height: 44px; display: grid; place-items: center; font-size: 0.85rem; }
+.mock h4 { font-size: 1.35rem; font-weight: 800; margin: 22px 20px 8px; }
+.mock p { margin: 0 22px; line-height: 1.65; font-size: 0.95rem; }
+.m-btn { display: inline-block; margin: 18px 0 14px; background: #1f4aa8; color: #fff; padding: 11px 24px; border-radius: 8px; font-weight: 700; }
+.dark .m-btn { background: #ff9654; color: #16181d; }
+.mock > small { display: block; margin: 0 20px; opacity: 0.75; }
+.phone { border: 8px solid #23252c; border-radius: 34px; background: #0d0e12; padding: 20px 16px; min-height: 400px; max-width: 320px; width: 100%; margin-inline: auto; display: flex; flex-direction: column; gap: 12px; }
+.ph-top { text-align: center; font-weight: 700; padding-bottom: 12px; border-bottom: 1px solid rgba(255,255,255,0.12); }
+.bub { background: #2a2d36; border-radius: 18px 18px 4px 18px; padding: 12px 16px; line-height: 1.6; font-size: 0.93rem; max-width: 92%; }
+.ph-note { margin-top: auto; text-align: center; font-size: 0.78rem; color: rgba(255,255,255,0.65); }
+
+.issues { display: grid; gap: 20px; margin-top: 34px; }
+@media (min-width: 640px) { .issues { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 1080px) { .issues { grid-template-columns: repeat(4, 1fr); } }
+.issue { display: flex; flex-direction: column; }
+.cover { aspect-ratio: 4 / 3; border-radius: 10px; padding: 18px; display: flex; flex-direction: column; justify-content: space-between; color: #111; background: #ff9654; }
+.issue:nth-child(2) .cover { background: #8fb8ff; }
+.issue:nth-child(3) .cover { background: #f5f2ea; }
+.issue:nth-child(4) .cover { background: #9fe0b5; }
+.cover span { font-weight: 700; }
+.cover b { font-family: 'Rubik', sans-serif; font-size: 5rem; line-height: 0.85; font-weight: 900; }
+.issue h3 { font-size: 1.25rem; margin: 16px 0 6px; font-weight: 800; }
+.issue p { color: rgba(255,255,255,0.78); line-height: 1.65; font-size: 0.94rem; margin-bottom: 14px; }
+
+.pick { border: 0; padding: 0; margin: 0 0 24px; min-width: 0; }
+.pick legend { font-weight: 700; font-size: 1.1rem; margin-bottom: 12px; padding: 0; }
+.pick-grid { display: grid; gap: 16px; }
+@media (min-width: 800px) {
+  .pick-grid { grid-template-columns: 1fr 1fr; }
+  .slim { grid-column: 1 / -1; }
+  .mod-points.two { grid-template-columns: 1fr 1fr; }
+}
+.mod-card.slim { --mc: 200, 200, 210; padding: 14px 24px; flex-direction: row; justify-content: space-between; }
+.mod-name { padding-inline-end: 0; }
+.price-row strong.wrap { white-space: normal; text-align: end; }
+.plan .dec-grid { margin-top: 40px; }
+@media (max-width: 720px) {
+  .finder { padding: 18px 14px; }
+  .finder-body { padding: 34px 6px; }
+  .finder .c { width: 22px; height: 22px; }
+  .hud { font-size: 0.68rem; padding-inline: 14px; }
+  .hud .hud-x { display: none; }
+  .price-row strong.wrap { text-align: start; }
+  .issue .cover { aspect-ratio: 2 / 1; }
+}
+</style>
+
+<style is:global>
+/* site.js מצפה לניווט שהוסתר בעמוד הזה — לכן כופים נראות. */
+[data-reveal] { opacity: 1 !important; transform: none !important; }
+html, body { overflow-x: clip; }
+</style>
+</Layout>
