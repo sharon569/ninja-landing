@@ -3,7 +3,7 @@ import Layout from '../../layouts/Layout.astro';
 
 /* ---------------------------------------------------------------------------
  * הצעה ל-CameraCity (קאמרה סיטי בע״מ). מחירים לפני מע״מ, נקבעו מול שרון:
- * ניהול Google 2,000–2,500 ₪ (לכן שני מסלולים לבחירה), Flashy 2,500 ₪ כולל עד 4 ניוזלטרים.
+ * ניהול Google 2,400 או 3,000 ₪ (שני מסלולים לבחירה), Flashy 3,000 ₪ כולל עד 4 ניוזלטרים.
  * האתר על קונימבו — אופטימיזציית מוצרים נעשית רק דרך Merchant Center.
  * לא להשתמש ב-class/id עם "ads" — חוסמי פרסומות מסתירים אותם.
  * ------------------------------------------------------------------------- */
@@ -12,18 +12,18 @@ const fmt = (n: number) => n.toLocaleString('he-IL');
 
 const PLANS = [
   {
-    id: 'core', name: 'Google Ads · Focus', price: 2000,
+    id: 'core', name: 'Google Ads · Focus', price: 2400,
     line: 'לתפוס את מי שכבר מחפש לקנות.',
     points: ['אופטימיזציית מוצרים ב-Merchant Center', 'Shopping ו-Performance Max', 'קמפיין הגנה על השם CameraCity', 'מדידת רכישות עם ערך הזמנה', 'דוח חודשי ושיחת עבודה'],
   },
   {
-    id: 'pro', name: 'Google Ads · Full Frame', price: 2500,
+    id: 'pro', name: 'Google Ads · Full Frame', price: 3000,
     line: 'כל מה שב-Focus, ובנוסף לייצר ביקוש חדש.',
     points: ['כל מה שנכלל ב-Focus', 'חיפוש לפי מותג ודגם', 'YouTube ו-Demand Gen', 'רימרקטינג דינמי למוצרים שנצפו', 'תוכנית השקות ועונות: דגם חדש, נובמבר, חגים'],
   },
 ];
 const FLASHY = {
-  id: 'flashy', name: 'Flashy · אוטומציות ודיוור', price: 2500,
+  id: 'flashy', name: 'Flashy · אוטומציות ודיוור', price: 3000,
   line: 'לגרום לכל מי שקנה מצלמה לבנות סביבה מערכת.',
   points: ['עד 4 ניוזלטרים בחודש: רעיון, קופי, עיצוב ושליחה', 'בנייה וניהול של אוטומציות', 'סגמנטים לפי מערכת, מותג ותחום צילום', 'פופאפים והגדלת רשימת התפוצה', 'דוח הכנסות חודשי מדיוור'],
 };
@@ -158,7 +158,7 @@ const decisions = [
     <div class="module-head">
       <span class="mb-tag">שירות 1</span>
       <h2>Google Ads ו-Merchant Center</h2>
-      <p>להיות שם ברגע שצלם מקליד את שם הדגם. {fmt(2000)} או {fmt(2500)} ₪ לחודש + מע״מ, לפי המסלול.</p>
+      <p>להיות שם ברגע שצלם מקליד את שם הדגם. {fmt(2400)} או {fmt(3000)} ₪ לחודש + מע״מ, לפי המסלול.</p>
       <span class="mb-off">השירות לא נכלל בבחירה הנוכחית</span>
     </div>
   </div>
@@ -206,7 +206,7 @@ const decisions = [
     <div class="module-head">
       <span class="mb-tag">שירות 2</span>
       <h2>Flashy: אוטומציות ודיוור</h2>
-      <p>דיוור שצלמים מחכים לו. {fmt(2500)} ₪ לחודש + מע״מ, כולל עד 4 ניוזלטרים מעוצבים בחודש.</p>
+      <p>דיוור שצלמים מחכים לו. {fmt(3000)} ₪ לחודש + מע״מ, כולל עד 4 ניוזלטרים מעוצבים בחודש.</p>
       <span class="mb-off">השירות לא נכלל בבחירה הנוכחית</span>
     </div>
   </div>
@@ -343,11 +343,11 @@ const decisions = [
 
     <div class="price-card" aria-live="polite">
       <div class="price-row"><span>נבחר</span><strong class="wrap" data-names></strong></div>
-      <div class="price-row sub"><span>סה״כ לחודש לפני מע״מ</span><strong class="plain"><span data-net>5,000</span> ₪</strong></div>
-      <div class="price-row sub"><span>מע״מ (18%)</span><strong class="plain"><span data-vat>900</span> ₪</strong></div>
+      <div class="price-row sub"><span>סה״כ לחודש לפני מע״מ</span><strong class="plain"><span data-net>6,000</span> ₪</strong></div>
+      <div class="price-row sub"><span>מע״מ (18%)</span><strong class="plain"><span data-vat>1,080</span> ₪</strong></div>
       <div class="price-row sub"><span>דמי הקמה</span><strong>ללא</strong></div>
       <div class="price-row sub timeline"><span>התחייבות</span><strong>ללא, חודש לחודש</strong></div>
-      <div class="price-row total"><span>סה״כ לחודש, כולל מע״מ</span><strong><span data-gross>5,900</span> ₪</strong></div>
+      <div class="price-row total"><span>סה״כ לחודש, כולל מע״מ</span><strong><span data-gross>7,080</span> ₪</strong></div>
       <p class="price-empty" data-empty hidden>לא נבחר שירות. בחרו לפחות אחד כדי לאשר.</p>
       <p class="price-note">
         חיוב חודשי בכרטיס אשראי, בתחילת כל חודש עבודה. אפשר לסיים בהודעה של 30 יום מראש, לכל שירות בנפרד.
@@ -373,7 +373,7 @@ const decisions = [
       </div>
       <fieldset class="confirms">
         <label class="check"><input type="checkbox" name="confirm_scope" required /><span>הריני לאשר את היקף העבודה עבור: <strong data-names></strong>.</span></label>
-        <label class="check"><input type="checkbox" name="confirm_price" required /><span>הריני לאשר דמי ניהול של <strong><span data-net>5,000</span> ₪ לחודש + מע״מ</strong> (<span data-gross>5,900</span> ₪ כולל מע״מ). ידוע לי שתשלומים לגוגל ול-Flashy אינם כלולים.</span></label>
+        <label class="check"><input type="checkbox" name="confirm_price" required /><span>הריני לאשר דמי ניהול של <strong><span data-net>6,000</span> ₪ לחודש + מע״מ</strong> (<span data-gross>7,080</span> ₪ כולל מע״מ). ידוע לי שתשלומים לגוגל ול-Flashy אינם כלולים.</span></label>
         <label class="check"><input type="checkbox" name="confirm_terms" required /><span>הריני לאשר את תנאי ההתקשרות ולהתחייב לספק את הרשאות הגישה הנדרשות.</span></label>
       </fieldset>
       <div class="signature-block">
