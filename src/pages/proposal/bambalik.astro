@@ -1,0 +1,651 @@
+---
+import Layout from '../../layouts/Layout.astro';
+
+/* ---------------------------------------------------------------------------
+ * הצעה לבמבליק הדפסות (ע.מ 059704114). מחירים לפני מע״מ, נקבעו מול שרון:
+ * Google Ads 1,000 ₪ + SEO 1,000 ₪ לחודש. תקציב מדיה לגוגל: מינימום התחלתי 1,500–2,000 ₪,
+ * משולם ישירות לגוגל מכרטיס האשראי של הלקוח.
+ * האתר נבנה על ידינו (וורדפרס + ווקומרס, תבנית bombalik-pro), ולכן SEO כולל עבודה באתר עצמו.
+ * לא להשתמש ב-class/id עם "ads": חוסמי פרסומות מסתירים אותם.
+ * ------------------------------------------------------------------------- */
+const VAT = 0.18;
+const fmt = (n: number) => n.toLocaleString('he-IL');
+
+const GOOGLE = {
+  id: 'google', name: 'Google Ads · ניהול קמפיינים', price: 1000,
+  line: 'להופיע ברגע שעסק מחפש מוצר ממותג.',
+  points: ['מחקר מילות מפתח לפי קטגוריה וצורך', 'קמפייני חיפוש לקטגוריות המובילות', 'קמפיין הגנה על השם במבליק', 'מדידת פניות: סל הצעת מחיר, טלפון ווואטסאפ', 'מילות שלילה וניקוי חיפושים לא רלוונטיים', 'דוח חודשי ושיחת עבודה'],
+};
+const SEO = {
+  id: 'seo', name: 'SEO · קידום אורגני', price: 1000,
+  line: 'לעלות בגוגל בלי לשלם על כל קליק.',
+  points: ['מיפוי מילות מפתח לעמודי הקטגוריות', 'אופטימיזציה לעמודים באתר עצמו', 'תוכן: מדריכים חדשים ועדכון הקיימים', 'קישורים פנימיים ממדריכים לקטגוריות', 'Search Console, מהירות ותקינות טכנית', 'דוח מיקומים חודשי'],
+};
+const BUDGET = { min: 1500, max: 2000 };
+
+const kpis = [
+  { k: 'מוצרים בקטלוג', v: '2,184', d: 'כל אחד עמוד שגוגל יכול למצוא' },
+  { k: 'קטגוריות', v: '85', d: 'ב-13 תחומים ראשיים' },
+  { k: 'מדריכים', v: '40', d: 'תוכן שכבר באוויר' },
+  { k: 'עמודי "לפי צורך"', v: '8', d: 'חגים, קליטת עובדים, אירועים' },
+  { k: 'ניסיון', v: '25+', d: 'שנים בהדפסה וממותג' },
+];
+
+const findings = [
+  { n: '01', title: 'לא מתחילים מאפס. בנינו את הבסיס.', body: 'את האתר בנינו אנחנו: מפת אתר, נתונים מובנים לגוגל, כותרות ותיאורים לכל מוצר וכתובות נקיות. בדרך כלל חודשי ה-SEO הראשונים הולכים על תיקונים. אצלכם אפשר להתחיל ישר במה שמזיז מיקומים.' },
+  { n: '02', title: 'ההמרה היא בקשת הצעת מחיר, לא רכישה', body: 'באתר אין מחירים. הלקוח ממלא סל הצעת מחיר, מתקשר ל-1700 או כותב בוואטסאפ. לכן מודדים פניות ולא מכירות, ומלמדים את גוגל להביא עוד עסקים שפונים, ולא סתם גולשים.' },
+  { n: '03', title: '40 מדריכים שעוד לא עובדים עד הסוף', body: 'מדריך לחולצות ממותגות, לבקבוקים, למתנות לעובדים ולשיטות מיתוג. זה בדיוק התוכן שגוגל אוהב. צריך לחבר כל מדריך לקטגוריה שהוא משרת ולוודא שהוא מכוון לחיפוש אמיתי.' },
+  { n: '04', title: 'עמודי הקטגוריות הם עמודי הכסף', body: '"כוסות ממותגות", "חולצות עם לוגו", "שקיות נייר עם הדפסה". מי שמחפש ככה כבר יודע מה הוא צריך. 85 עמודי קטגוריה הם 85 הזדמנויות להופיע בעמוד הראשון.' },
+  { n: '05', title: 'השנה של במבליק בנויה מעונות', body: 'מתנות לעובדים לראש השנה ולפסח, יום העצמאות, קיץ וקליטת עובדים. עסקים מתכננים מראש, ולכן הקמפיינים והתוכן צריכים לעלות שישה עד שמונה שבועות לפני כל עונה.' },
+  { n: '06', title: 'ירושלים, ומשלוח לכל הארץ', body: 'פרופיל עסק בגוגל מסודר תופס חיפושים מקומיים בירושלים, וגם מחזק את האמינות מול עסקים מכל הארץ. נבדוק את הפרופיל ונסדר אותו כחלק מהעבודה.' },
+];
+
+/* ============================ GOOGLE ============================ */
+const campaigns = [
+  { type: 'הגנה על השם', target: '"במבליק", "bambalik"', why: 'מי שמחפש אתכם בשם צריך להגיע אליכם, לא למתחרה שקנה את השם שלכם.' },
+  { type: 'חיפוש · ביגוד ממותג', target: '"חולצות עם לוגו", "הדפסה על חולצות לעסקים"', why: 'קטגוריה עם ביקוש קבוע לאורך כל השנה והזמנות בכמויות.' },
+  { type: 'חיפוש · כוסות ובקבוקים', target: '"כוסות ממותגות", "בקבוקים עם לוגו"', why: 'מוצרי פרסום קלאסיים. מי שמחפש אותם כבר יודע מה הוא רוצה.' },
+  { type: 'חיפוש · אריזות ושקיות', target: '"שקיות נייר עם הדפסה", "אריזות ממותגות למסעדות"', why: 'לקוחות שמזמינים שוב ושוב: מסעדות, מאפיות וחנויות.' },
+  { type: 'עונתי · מתנות לעובדים', target: '"מתנות לעובדים לחג", "מארז לעובדים"', why: 'עולה לפני ראש השנה ופסח, בתקציב מוגבר לתקופה.' },
+];
+
+/* ============================ SEO ============================ */
+const seoWork = [
+  { t: 'עמודי קטגוריה שמדברים כמו הלקוח', b: 'כותרת, פתיח ושאלות נפוצות לכל קטגוריה מובילה, לפי מה שעסקים באמת מקלידים בגוגל.' },
+  { t: 'מדריכים שמובילים לקטגוריה', b: 'כל מדריך מקבל מילת מפתח ברורה וקישור לקטגוריה שהוא משרת, כדי שהכוח שלו יעבור לעמודי הכסף.' },
+  { t: 'תוכן חדש לפי חיפושים', b: 'מדריכים חדשים במקומות שבהם יש חיפוש ועוד אין לכם עמוד. העונות קודם.' },
+  { t: 'עבודה באתר עצמו', b: 'בנינו את האתר, אז אפשר לשנות בו בפועל: מבנה, קישורים פנימיים, נתונים מובנים ומהירות.' },
+  { t: 'פרופיל עסק בגוגל', b: 'בדיקה וסידור של הפרופיל: קטגוריות, תמונות, שעות פעילות וביקורות.' },
+  { t: 'מעקב ודוח', b: 'Search Console ומיקומים של מילות המפתח החשובות, בדוח חודשי אחד.' },
+];
+
+const phases = [
+  { n: 'חודש 1', title: 'הקמה', when: 'תשתית', items: ['<strong>גוגל:</strong> בדיקת החשבון ומדידת פניות: סל הצעת מחיר, טלפון ווואטסאפ.', '<strong>גוגל:</strong> הגנה על השם וקמפייני החיפוש הראשונים.', '<strong>SEO:</strong> מחקר מילות מפתח ומיפוי שלהן לקטגוריות ולמדריכים.'] },
+  { n: 'חודשים 2–3', title: 'הרחבה', when: 'עבודה שוטפת', items: ['<strong>גוגל:</strong> הוספת קטגוריות, ניקוי חיפושים לא רלוונטיים והעברת תקציב למה שמביא פניות.', '<strong>SEO:</strong> אופטימיזציה לעמודי הקטגוריות המובילים וחיבור המדריכים אליהם.'] },
+  { n: 'חודש 4 והלאה', title: 'צמיחה', when: 'לפי עונות', items: ['<strong>לוח עונות אחד</strong> לגוגל ולתוכן: חגים, קיץ, קליטת עובדים.', '<strong>SEO:</strong> תוכן חדש במקומות שבהם יש חיפוש ועוד אין עמוד.'] },
+];
+
+const decisions = [
+  { title: 'גישה לגוגל', body: 'Google Ads, Search Console ו-Analytics. החשבונות נשארים בבעלותכם.' },
+  { title: 'כרטיס אשראי בחשבון Google Ads', body: `תקציב המדיה (מינימום ${fmt(BUDGET.min)}–${fmt(BUDGET.max)} ₪ בחודש) נגבה ישירות על ידי גוגל מהכרטיס שלכם.` },
+  { title: 'פרופיל העסק בגוגל', body: 'הרשאת ניהול לפרופיל העסק, כדי לסדר אותו ולענות על ביקורות.' },
+  { title: 'איש קשר אחד', body: 'גידי מאשר תוכן ומעדכן אותנו על מוצרים חדשים, עונות ולקוחות שכדאי להביא עוד כמותם.' },
+];
+---
+<Layout
+  title="הצעת מחיר · Google Ads + SEO · במבליק — NINJA Digital"
+  description="הצעת מחיר לבמבליק הדפסות: ניהול קמפיינים בגוגל וקידום אורגני (SEO)."
+  noindex={true}
+  hideFloatWA={true}
+  hideNav={true}
+>
+
+<section class="proposal-hero">
+  <div class="container">
+    <span class="eyebrow">הצעת מחיר · NINJA Digital</span>
+    <h1>האתר כבר מוכן.<br /><em>עכשיו צריך שימצאו אותו.</em></h1>
+    <p class="lede">
+      <strong>Google Ads מביא עסקים שמחפשים מוצר ממותג כבר היום. SEO בונה לכם מקום קבוע בתוצאות, בלי לשלם על כל קליק.</strong>
+      את האתר בנינו יחד. ההצעה הזו עוסקת בשלב הבא: להביא אליו פניות.
+    </p>
+    <div class="meta">
+      <div><span>לקוח</span><strong>במבליק הדפסות</strong></div>
+      <div><span>ע.מ</span><strong dir="ltr">059704114</strong></div>
+      <div><span>כתובת</span><strong>אבנר גרשון 13, ירושלים</strong></div>
+      <div><span>איש קשר</span><strong>גידי</strong></div>
+      <div><span>תאריך</span><strong>16.12.2026</strong></div>
+      <div><span>תוקף</span><strong>30 יום</strong></div>
+    </div>
+  </div>
+</section>
+
+<section class="state">
+  <div class="container">
+    <span class="eyebrow">צילום מצב</span>
+    <h2>מה יש לנו ביד.</h2>
+    <p class="lede">עברנו על האתר כמו שגוגל רואה אותו. את חשבונות הפרסום והנתונים עוד לא פתחנו, ולכן כאן יש רק מה שאפשר לראות מבחוץ.</p>
+    <div class="kpis">
+      {kpis.map((k) => (<div class="kpi"><div class="k">{k.k}</div><div class="v">{k.v}</div><div class="d flat">{k.d}</div></div>))}
+    </div>
+    <p class="src">מקור: bambalik.co.il ומפת האתר · דצמבר 2026</p>
+    <div class="finds">
+      {findings.map((f) => (<div class="find"><div class="fn" dir="ltr">{f.n}</div><div><h3>{f.title}</h3><p>{f.body}</p></div></div>))}
+    </div>
+  </div>
+</section>
+
+<!-- ============================ GOOGLE ============================ -->
+<div class="module-block mod-performance" data-section="google">
+  <div class="container">
+    <div class="module-head">
+      <span class="mb-tag">שירות 1</span>
+      <h2>Google Ads</h2>
+      <p>להופיע בראש התוצאות ברגע שעסק מחפש מוצר ממותג. {fmt(GOOGLE.price)} ₪ לחודש + מע״מ, דמי ניהול.</p>
+      <span class="mb-off">השירות לא נכלל בבחירה הנוכחית</span>
+    </div>
+  </div>
+
+  <section>
+    <div class="container">
+      <span class="eyebrow">מפת הקמפיינים</span>
+      <h2>חמישה קמפיינים להתחלה.</h2>
+      <p class="lede">מתחילים מהקטגוריות שבהן החיפוש הכי ברור, ומרחיבים לפי מה שמביא פניות בפועל.</p>
+      <div class="tscroll">
+        <table>
+          <thead><tr><th>קמפיין</th><th>חיפושים לדוגמה</th><th>למה</th></tr></thead>
+          <tbody>
+            {campaigns.map((c) => (<tr><td class="kw">{c.type}</td><td class="miss">{c.target}</td><td class="miss">{c.why}</td></tr>))}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout budget">
+        <h4>תקציב המדיה לגוגל</h4>
+        <p>
+          כדי שהקמפיינים יאספו מספיק נתונים וילמדו, <strong>מינימום התחלתי מומלץ הוא {fmt(BUDGET.min)}–{fmt(BUDGET.max)} ₪ בחודש</strong>.
+          התקציב משולם <strong>ישירות לגוגל מכרטיס האשראי שלכם</strong>, ולא עובר דרכנו. אין עליו עמלה, החשבון בבעלותכם,
+          ואפשר להגדיל או להקטין אותו בכל חודש. הוא נפרד מדמי הניהול.
+        </p>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ============================ SEO ============================ -->
+<div class="module-block mod-seo" data-section="seo">
+  <div class="container">
+    <div class="module-head">
+      <span class="mb-tag">שירות 2</span>
+      <h2>SEO: קידום אורגני</h2>
+      <p>לבנות לבמבליק מקום קבוע בגוגל. {fmt(SEO.price)} ₪ לחודש + מע״מ.</p>
+      <span class="mb-off">השירות לא נכלל בבחירה הנוכחית</span>
+    </div>
+  </div>
+
+  <section>
+    <div class="container">
+      <span class="eyebrow">מה עושים בכל חודש</span>
+      <h2>קטגוריות, מדריכים, ואתר שאנחנו מכירים מבפנים.</h2>
+      <p class="lede">
+        <strong>היתרון שלכם: מי שמקדם את האתר הוא מי שבנה אותו.</strong> לא צריך לבקש ממפתח חיצוני כל שינוי,
+        ואין הפתעות בקוד. הקידום האורגני לוקח זמן, ותוצאות ממשיות מגיעות בדרך כלל אחרי כמה חודשים של עבודה רציפה.
+      </p>
+      <div class="inc-grid">
+        {seoWork.map((m) => (<div class="inc-card"><h3>{m.t}</h3><p>{m.b}</p></div>))}
+      </div>
+      <p class="src">לא נכלל: קניית קישורים, צילום מוצרים ועיצוב מחדש של האתר.</p>
+    </div>
+  </section>
+</div>
+
+<section>
+  <div class="container">
+    <span class="eyebrow">ביחד</span>
+    <h2>למה כדאי את שניהם.</h2>
+    <div class="syn-grid">
+      <div class="syn-card"><h3>גוגל ממומן עובד מהיום הראשון</h3><p>SEO לוקח חודשים. בזמן הזה הקמפיינים מביאים פניות, ואחר כך אפשר להוריד תקציב במקומות שבהם האורגני כבר תופס.</p></div>
+      <div class="syn-card"><h3>הנתונים עוברים בין השניים</h3><p>הקמפיינים מראים אילו חיפושים מביאים פניות. לשם מכוונים את התוכן ואת עמודי הקטגוריות.</p></div>
+      <div class="syn-card"><h3>פעמיים בעמוד הראשון</h3><p>מודעה למעלה ותוצאה אורגנית מתחת. לעסק שמשווה ספקים, זה נראה כמו השם הבולט בתחום.</p></div>
+      <div class="syn-card"><h3>דוח אחד</h3><p>פניות מגוגל הממומן, מיקומים אורגניים ותנועה לאתר, במקום אחד.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="plan">
+  <div class="container">
+    <span class="eyebrow">לוח זמנים</span>
+    <h2>מה קורה, ומתי.</h2>
+    {phases.map((p) => (<article class="phase"><header><span class="pn">{p.n}</span><h3>{p.title}</h3><span class="when">{p.when}</span></header><ul>{p.items.map((i) => <li set:html={i} />)}</ul></article>))}
+    <div class="dec-grid">{decisions.map((d) => (<div class="dec-card"><span class="dec-mod">מה נצטרך מכם</span><h3>{d.title}</h3><p>{d.body}</p></div>))}</div>
+  </div>
+</section>
+
+<section class="price" id="price">
+  <div class="container">
+    <span class="eyebrow">המחיר</span>
+    <h2>בחרו שירותים. המחיר מתעדכן.</h2>
+    <div class="mod-grid">
+      {[GOOGLE, SEO].map((p) => (
+        <label class={`mod-card ${p.id === 'google' ? 'mod-performance' : 'mod-seo'}`} data-card={p.id}>
+          <input class="mod-toggle" type="checkbox" data-pick={p.id} checked />
+          <span class="mod-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7" /></svg></span>
+          <span class="mod-name">{p.name}</span><span class="mod-line">{p.line}</span>
+          <ul class="mod-points">{p.points.map((x) => <li>{x}</li>)}</ul>
+          <span class="mod-price"><strong>{fmt(p.price)} ₪</strong><small>לחודש + מע״מ</small></span>
+          <span class="mod-state" data-on="נכלל בהצעה" data-off="לא נכלל. לחצו להוספה"></span>
+        </label>
+      ))}
+    </div>
+
+    <div class="price-card" aria-live="polite">
+      <div class="price-row"><span>נבחר</span><strong class="wrap" data-names></strong></div>
+      <div class="price-row sub"><span>סה״כ דמי ניהול לחודש, לפני מע״מ</span><strong class="plain"><span data-net>2,000</span> ₪</strong></div>
+      <div class="price-row sub"><span>מע״מ (18%)</span><strong class="plain"><span data-vat>360</span> ₪</strong></div>
+      <div class="price-row sub"><span>דמי הקמה</span><strong>ללא</strong></div>
+      <div class="price-row sub timeline"><span>התחייבות</span><strong>ללא, חודש לחודש</strong></div>
+      <div class="price-row total"><span>סה״כ לחודש, כולל מע״מ</span><strong><span data-gross>2,360</span> ₪</strong></div>
+      <div class="price-row sub budget-row" data-budget-row><span>תקציב מדיה לגוגל (בנפרד, ישירות לגוגל)</span><strong class="plain">מינימום {fmt(BUDGET.min)}–{fmt(BUDGET.max)} ₪ לחודש</strong></div>
+      <p class="price-empty" data-empty hidden>לא נבחר שירות. בחרו לפחות אחד כדי לאשר.</p>
+      <p class="price-note">
+        חיוב חודשי בכרטיס אשראי, בתחילת כל חודש עבודה. אפשר לסיים בהודעה של 30 יום מראש, לכל שירות בנפרד.
+        <strong>לא כלול:</strong> תקציב המדיה לגוגל, שמשולם ישירות לגוגל מכרטיס האשראי של הלקוח (מינימום התחלתי מומלץ {fmt(BUDGET.min)}–{fmt(BUDGET.max)} ₪ בחודש), קניית קישורים, צילום מוצרים ועיצוב מחדש של האתר.
+      </p>
+    </div>
+  </div>
+</section>
+
+<section class="sign">
+  <div class="container">
+    <span class="eyebrow">אישור</span>
+    <h2>מתחילים.</h2>
+    <p class="lede">אתם מאשרים: <strong data-names></strong>.</p>
+    <form id="proposal-sign" class="sign-card">
+      <div class="field-row">
+        <div class="field"><label for="name">שם מלא</label><input id="name" name="name" type="text" required maxlength="200" autocomplete="name" /></div>
+        <div class="field"><label for="email">אימייל</label><input id="email" name="email" type="email" required maxlength="200" autocomplete="email" dir="ltr" /></div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label for="phone">טלפון</label><input id="phone" name="phone" type="tel" maxlength="200" autocomplete="tel" dir="ltr" /></div>
+        <div class="field"><label for="title">תפקיד</label><input id="title" name="title" type="text" maxlength="200" placeholder="לדוגמה: בעלים" /></div>
+      </div>
+      <fieldset class="confirms">
+        <label class="check"><input type="checkbox" name="confirm_scope" required /><span>הריני לאשר את היקף העבודה עבור: <strong data-names></strong>.</span></label>
+        <label class="check"><input type="checkbox" name="confirm_price" required /><span>הריני לאשר דמי ניהול של <strong><span data-net>2,000</span> ₪ לחודש + מע״מ</strong> (<span data-gross>2,360</span> ₪ כולל מע״מ).</span></label>
+        <label class="check" data-budget-row><input type="checkbox" name="confirm_budget" data-budget-check required /><span>ידוע לי שתקציב המדיה לגוגל אינו כלול בדמי הניהול, ומשולם ישירות לגוגל מכרטיס האשראי שלי. <strong>מינימום התחלתי מומלץ: {fmt(BUDGET.min)}–{fmt(BUDGET.max)} ₪ בחודש.</strong></span></label>
+        <label class="check"><input type="checkbox" name="confirm_terms" required /><span>הריני לאשר את תנאי ההתקשרות ולהתחייב לספק את הרשאות הגישה הנדרשות.</span></label>
+      </fieldset>
+      <div class="signature-block">
+        <label for="signature">חתימה דיגיטלית</label>
+        <p class="hint">ציירו את החתימה בתוך הריבוע.</p>
+        <div class="sig-wrap"><canvas id="signature" aria-label="אזור חתימה"></canvas><span class="sig-line" aria-hidden="true"></span><span class="sig-x" aria-hidden="true">×</span></div>
+        <div class="sig-actions"><button type="button" id="sig-clear" class="btn-ghost">ניקוי החתימה</button></div>
+      </div>
+      <div class="sign-actions">
+        <button type="submit" class="btn-primary" id="sign-submit">אישור ושליחה <span aria-hidden="true">←</span></button>
+        <p class="legal">בלחיצה על האישור, הריני לקבל את תנאי ההצעה עבור השירותים שנבחרו ולהסמיך את NINJA Digital להתחיל בעבודה.</p>
+      </div>
+    </form>
+    <div id="sign-success" class="sign-success" hidden><h3>תודה, קיבלנו!</h3><p>שרון יחזור אליכם תוך יום עסקים אחד לתיאום ההתחלה.</p></div>
+  </div>
+</section>
+
+<script is:inline define:vars={{ GOOGLE, SEO, BUDGET, VAT }}>
+(() => {
+  const nf = (n) => Math.round(n).toLocaleString('he-IL');
+  const all = (s) => document.querySelectorAll(s);
+  const ITEMS = [GOOGLE, SEO];
+  const chosenList = () => ITEMS.filter((x) => document.querySelector(`[data-pick="${x.id}"]`).checked);
+  function render() {
+    const c = chosenList();
+    const ids = c.map((x) => x.id);
+    const net = c.reduce((s, x) => s + x.price, 0);
+    const hasG = ids.includes('google');
+    all('[data-card]').forEach((el) => el.classList.toggle('is-on', ids.includes(el.dataset.card)));
+    document.querySelector('[data-section="google"]').classList.toggle('is-off', !hasG);
+    document.querySelector('[data-section="seo"]').classList.toggle('is-off', !ids.includes('seo'));
+    all('[data-budget-row]').forEach((el) => { el.hidden = !hasG; });
+    const bc = document.querySelector('[data-budget-check]');
+    if (bc) bc.required = hasG;
+    all('[data-net]').forEach((el) => { el.textContent = nf(net); });
+    all('[data-vat]').forEach((el) => { el.textContent = nf(net * VAT); });
+    all('[data-gross]').forEach((el) => { el.textContent = nf(net * (1 + VAT)); });
+    all('[data-names]').forEach((el) => { el.textContent = c.map((x) => x.name).join(' + ') || 'לא נבחר שירות'; });
+    document.querySelector('[data-empty]').hidden = c.length > 0;
+    document.getElementById('sign-submit').disabled = !c.length;
+  }
+  all('[data-pick]').forEach((el) => el.addEventListener('change', render));
+  render();
+
+  // ---------- חתימה ----------
+  const form = document.getElementById('proposal-sign');
+  const success = document.getElementById('sign-success');
+  const canvas = document.getElementById('signature');
+  const ctx = canvas?.getContext('2d');
+  let drawing = false;
+  let hasInk = false;
+
+  if (canvas && ctx) {
+    const dpr = Math.max(1, window.devicePixelRatio || 1);
+    function setupCanvas() {
+      const rect = canvas.getBoundingClientRect();
+      canvas.width = Math.round(rect.width * dpr);
+      canvas.height = Math.round(rect.height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.lineWidth = 2.2;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.strokeStyle = '#1a1a1a';
+    }
+    setupCanvas();
+    let resizeTimer;
+    window.addEventListener('resize', () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => {
+        const data = canvas.toDataURL();
+        setupCanvas();
+        const img = new Image();
+        img.onload = () => ctx.drawImage(img, 0, 0, canvas.width / dpr, canvas.height / dpr);
+        img.src = data;
+      }, 150);
+    });
+    const pos = (e) => { const r = canvas.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+    canvas.addEventListener('pointerdown', (e) => { drawing = true; canvas.setPointerCapture?.(e.pointerId); const { x, y } = pos(e); ctx.beginPath(); ctx.moveTo(x, y); e.preventDefault(); });
+    canvas.addEventListener('pointermove', (e) => { if (!drawing) return; const { x, y } = pos(e); ctx.lineTo(x, y); ctx.stroke(); hasInk = true; e.preventDefault(); });
+    const onUp = (e) => { if (!drawing) return; drawing = false; canvas.releasePointerCapture?.(e.pointerId); };
+    canvas.addEventListener('pointerup', onUp);
+    canvas.addEventListener('pointercancel', onUp);
+    canvas.addEventListener('pointerleave', onUp);
+    document.getElementById('sig-clear')?.addEventListener('click', () => { ctx.clearRect(0, 0, canvas.width, canvas.height); hasInk = false; });
+  }
+
+  form?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const c = chosenList();
+    if (!c.length) return;
+    if (!hasInk) { alert('נדרשת חתימה לפני האישור.'); return; }
+    const data = Object.fromEntries(new FormData(form).entries());
+    const net = c.reduce((s, x) => s + x.price, 0);
+    const names = c.map((x) => x.name).join(' + ');
+    const hasG = c.some((x) => x.id === 'google');
+    const budget = `${nf(BUDGET.min)}–${nf(BUDGET.max)} ₪`;
+    const extras = ['קניית קישורים, צילום מוצרים ועיצוב מחדש של האתר'];
+    if (hasG) extras.unshift(`תקציב מדיה לגוגל: משולם ישירות לגוגל מכרטיס האשראי של הלקוח. מינימום התחלתי מומלץ ${budget} בחודש`);
+    const confirms = [`אישור היקף העבודה: ${names}`, `אישור דמי ניהול: ${nf(net)} ₪ לחודש + מע״מ`];
+    if (hasG) confirms.push(`ידוע לי שתקציב המדיה לגוגל (מינימום ${budget} בחודש) משולם בנפרד, ישירות לגוגל מכרטיס האשראי שלי`);
+    confirms.push('אישור תנאי ההתקשרות ומתן הרשאות הגישה');
+    const summary = {
+      title: `${names} לבמבליק`, client: 'במבליק הדפסות · ע.מ 059704114', project: names,
+      lede: 'השירותים שנבחרו ואושרו על ידי החותם.',
+      items: c.map((x) => ({ label: x.name, detail: x.points.join(' · '), amount: `${nf(x.price)} ₪ / חודש` })),
+      totals: [{ label: 'סה״כ חודשי לפני מע״מ', amount: `${nf(net)} ₪` }, { label: `מע״מ (${Math.round(VAT * 100)}%)`, amount: `${nf(net * VAT)} ₪` }],
+      total: { label: 'סה״כ חודשי כולל מע״מ', amount: `${nf(net * (1 + VAT))} ₪` },
+      extras,
+      terms: 'חיוב חודשי בכרטיס אשראי בתחילת כל חודש עבודה. ללא דמי הקמה וללא תקופת התחייבות. ניתן לסיום בהודעה של 30 יום מראש משני הצדדים, לכל שירות בנפרד.',
+      confirms,
+    };
+    const btn = document.getElementById('sign-submit');
+    btn.disabled = true;
+    try {
+      const res = await fetch('/api/proposal-sign', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ proposal: 'bambalik', ...data, signature: canvas.toDataURL('image/png'), modules: c.map((x) => x.id), summary, signedAt: new Date().toISOString() }),
+      });
+      if (res.ok) {
+        form.style.display = 'none';
+        success.removeAttribute('hidden');
+        success.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
+      alert('משהו השתבש. נסו שוב או כתבו לנו במייל.');
+    } catch { alert('משהו השתבש בחיבור. נסו שוב.'); }
+    btn.disabled = false;
+  });
+})();
+</script>
+
+<style>
+/* ---------- HERO ---------- */
+.proposal-hero { padding: 120px 0 70px; position: relative; z-index: 2; }
+.proposal-hero h1 { font-size: clamp(2.4rem, 5.5vw, 4.4rem); font-weight: 800; letter-spacing: -0.02em; margin-top: 12px; line-height: 1.08; }
+.proposal-hero h1 em { font-style: normal; color: var(--gold, #ffd166); }
+.lede { color: rgba(255,255,255,0.78); max-width: 760px; margin-top: 18px; font-size: 1.05rem; line-height: 1.7; }
+.lede strong { color: #fff; font-weight: 700; }
+.meta { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; margin-top: 48px; padding: 22px 26px; border: 1px solid rgba(255,255,255,0.08); border-radius: 18px; background: rgba(255,255,255,0.02); }
+@media (min-width: 860px) { .meta { grid-template-columns: repeat(5, 1fr); } }
+.meta > div { display: flex; flex-direction: column; gap: 4px; }
+.meta span { font-size: 0.72rem; letter-spacing: 0.18em; text-transform: uppercase; color: rgba(255,255,255,0.45); }
+.meta strong { font-size: 1.02rem; color: #fff; }
+
+section { padding: 60px 0; }
+.eyebrow { font-size: 0.78rem; letter-spacing: 0.22em; text-transform: uppercase; color: rgba(255,255,255,0.55); display: inline-block; }
+section h2 { font-size: clamp(1.9rem, 4vw, 2.8rem); font-weight: 800; letter-spacing: -0.02em; margin-top: 12px; }
+
+/* ---------- KPI STRIP ---------- */
+.kpis { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin-top: 34px; }
+@media (min-width: 900px) { .kpis { grid-template-columns: repeat(5, 1fr); } }
+.kpi { padding: 22px 18px; border: 1px solid rgba(255,255,255,0.08); border-radius: 14px; background: rgba(255,255,255,0.02); }
+.kpi .k { font-size: 0.7rem; letter-spacing: 0.14em; text-transform: uppercase; color: rgba(255,255,255,0.45); }
+.kpi .v { font-size: 1.7rem; font-weight: 800; color: #fff; line-height: 1.2; margin-top: 8px; font-variant-numeric: tabular-nums; }
+.kpi .d { font-size: 0.8rem; margin-top: 4px; }
+.kpi .d.up { color: rgb(74, 222, 128); }
+.kpi .d.flat { color: rgba(255,255,255,0.5); }
+.src { margin-top: 16px; font-size: 0.8rem; color: rgba(255,255,255,0.42); }
+
+/* ---------- FINDINGS ---------- */
+.finds { display: grid; gap: 14px; margin-top: 34px; }
+@media (min-width: 900px) { .finds { grid-template-columns: 1fr 1fr; } }
+.find { display: grid; grid-template-columns: auto 1fr; gap: 0 18px; align-items: start; padding: 24px 26px; border: 1px solid rgba(255,255,255,0.08); border-radius: 16px; background: rgba(255,255,255,0.02); }
+.find .fn { font-family: 'Rubik', sans-serif; font-size: 1.1rem; font-weight: 700; color: var(--gold, #ffd166); padding-top: 3px; min-width: 2.2em; }
+.find h3 { font-size: 1.2rem; font-weight: 700; line-height: 1.35; }
+.find p { margin-top: 8px; color: rgba(255,255,255,0.72); line-height: 1.65; font-size: 0.95rem; }
+
+/* ---------- CALLOUT ---------- */
+.callout { margin-top: 26px; padding: 22px 26px; border: 1px solid rgba(255,209,102,0.22); border-inline-start: 3px solid var(--gold, #ffd166); border-radius: 0 16px 16px 0; background: rgba(255,209,102,0.05); }
+.callout h4 { font-size: 1.05rem; font-weight: 700; margin-bottom: 8px; color: #fff; }
+.callout p { color: rgba(255,255,255,0.78); line-height: 1.7; font-size: 0.97rem; }
+.callout strong { color: var(--gold, #ffd166); }
+
+/* ---------- MODULE PICKER ---------- */
+.mod-performance { --mc: 255, 209, 102; }
+.mod-flashy { --mc: 255, 122, 182; }
+.mod-grid { display: grid; grid-template-columns: 1fr; gap: 18px; margin-top: 34px; }
+@media (min-width: 900px) { .mod-grid { grid-template-columns: 1fr 1fr; } }
+.mod-card { position: relative; display: flex; flex-direction: column; gap: 10px; padding: 30px 28px 26px; border: 1.5px solid rgba(255,255,255,0.1); border-radius: 22px; background: rgba(255,255,255,0.02); cursor: pointer; transition: border-color 0.2s, background 0.2s, transform 0.2s, opacity 0.2s; opacity: 0.6; }
+.mod-card:hover { transform: translateY(-2px); opacity: 0.85; }
+.mod-card.is-on { opacity: 1; border-color: rgba(var(--mc), 0.55); background: linear-gradient(180deg, rgba(var(--mc), 0.1), rgba(255,255,255,0.015)); }
+.mod-toggle { position: absolute; opacity: 0; pointer-events: none; }
+.mod-card:focus-within { outline: 2px solid rgba(var(--mc), 0.8); outline-offset: 3px; }
+.mod-check { position: absolute; top: 24px; inset-inline-end: 24px; width: 32px; height: 32px; border-radius: 10px; border: 1.5px solid rgba(255,255,255,0.25); display: grid; place-items: center; color: transparent; transition: all 0.2s; }
+.mod-check svg { width: 18px; height: 18px; }
+.mod-card.is-on .mod-check { background: rgb(var(--mc)); border-color: rgb(var(--mc)); color: #0a0a0a; }
+.mod-tag { align-self: flex-start; font-family: 'Rubik', sans-serif; font-size: 0.68rem; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: rgb(var(--mc)); border: 1px solid rgba(var(--mc), 0.4); border-radius: 999px; padding: 4px 13px; }
+.mod-name { font-size: 1.55rem; font-weight: 800; letter-spacing: -0.01em; line-height: 1.25; color: #fff; padding-inline-end: 44px; }
+.mod-line { color: rgb(var(--mc)); font-weight: 600; font-size: 0.98rem; }
+.mod-points { list-style: none; margin: 6px 0 0; padding: 14px 0 0; border-top: 1px solid rgba(255,255,255,0.08); display: grid; gap: 8px; }
+.mod-points li { position: relative; padding-inline-start: 20px; color: rgba(255,255,255,0.75); font-size: 0.93rem; line-height: 1.55; }
+.mod-points li::before { content: ''; position: absolute; inset-inline-start: 0; top: 8px; width: 7px; height: 7px; border-radius: 50%; background: rgba(var(--mc), 0.7); }
+.mod-price { display: flex; align-items: baseline; gap: 10px; margin-top: 12px; padding-top: 16px; border-top: 1px solid rgba(255,255,255,0.08); }
+.mod-price strong { font-family: 'Rubik', sans-serif; font-size: 2.1rem; font-weight: 800; color: #fff; font-variant-numeric: tabular-nums; }
+.mod-price small { color: rgba(255,255,255,0.55); font-size: 0.88rem; }
+.mod-state::after { content: attr(data-off); font-size: 0.8rem; letter-spacing: 0.08em; color: rgba(255,255,255,0.5); }
+.mod-card.is-on .mod-state::after { content: '✓ ' attr(data-on); color: rgb(var(--mc)); font-weight: 700; }
+
+.live-total { display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap; margin-top: 18px; padding: 18px 26px; border: 1px solid rgba(255,255,255,0.12); border-radius: 16px; background: rgba(255,255,255,0.03); }
+.live-total > span { color: rgba(255,255,255,0.7); font-size: 0.95rem; }
+.live-total strong { font-family: 'Rubik', sans-serif; font-size: 1.7rem; color: var(--gold, #ffd166); font-variant-numeric: tabular-nums; }
+.live-total small { font-size: 0.85rem; color: rgba(255,255,255,0.55); font-weight: 500; }
+
+/* ---------- MODULE BLOCKS ---------- */
+.module-block { position: relative; padding-top: 40px; transition: opacity 0.3s, filter 0.3s; }
+.module-head { position: relative; padding: 34px 32px; border-radius: 24px; border: 1px solid rgba(var(--mc), 0.35); background: linear-gradient(135deg, rgba(var(--mc), 0.16), rgba(var(--mc), 0.03) 60%, transparent); }
+.mb-tag { font-family: 'Rubik', sans-serif; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: rgb(var(--mc)); }
+.module-head h2 { font-size: clamp(2rem, 4.5vw, 3.2rem); font-weight: 800; letter-spacing: -0.02em; margin-top: 8px; line-height: 1.1; }
+.module-head p { color: rgba(255,255,255,0.75); margin-top: 10px; font-size: 1rem; line-height: 1.6; }
+.mb-off { display: none; margin-top: 14px; font-size: 0.82rem; letter-spacing: 0.06em; color: rgba(255,255,255,0.6); border: 1px dashed rgba(255,255,255,0.3); border-radius: 999px; padding: 5px 14px; }
+.module-block.is-off { opacity: 0.38; filter: grayscale(0.8); }
+.module-block.is-off .mb-off { display: inline-block; }
+
+/* ---------- ENGINES ---------- */
+.eng-grid { display: grid; grid-template-columns: 1fr; gap: 18px; margin-top: 34px; }
+@media (min-width: 900px) { .eng-grid { grid-template-columns: repeat(3, 1fr); } }
+.eng-card { padding: 28px 26px; border: 1px solid rgba(var(--mc), 0.22); border-radius: 18px; background: linear-gradient(180deg, rgba(var(--mc), 0.07), rgba(255,255,255,0.015)); }
+.eng-tag { display: inline-block; font-family: 'Rubik', sans-serif; font-size: 0.68rem; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: rgb(var(--mc)); border: 1px solid rgba(var(--mc), 0.35); border-radius: 999px; padding: 4px 13px; margin-bottom: 16px; }
+.eng-card h3 { font-size: 1.45rem; font-weight: 800; letter-spacing: -0.01em; line-height: 1.25; }
+.eng-line { color: rgb(var(--mc)); font-size: 0.97rem; font-weight: 600; line-height: 1.5; margin-top: 8px; }
+.eng-card > p:last-child { color: rgba(255,255,255,0.72); line-height: 1.68; font-size: 0.93rem; margin-top: 12px; padding-top: 14px; border-top: 1px solid rgba(255,255,255,0.08); }
+
+/* ---------- TABLES ---------- */
+.tscroll { overflow-x: auto; margin-top: 30px; border: 1px solid rgba(255,255,255,0.08); border-radius: 16px; background: rgba(255,255,255,0.02); }
+table { border-collapse: collapse; width: 100%; min-width: 640px; font-size: 0.92rem; }
+th { text-align: start; font-size: 0.68rem; letter-spacing: 0.14em; text-transform: uppercase; color: rgba(255,255,255,0.45); font-weight: 600; padding: 14px 18px; border-bottom: 1px solid rgba(255,255,255,0.12); white-space: nowrap; }
+td { padding: 13px 18px; border-bottom: 1px solid rgba(255,255,255,0.06); vertical-align: top; color: rgba(255,255,255,0.8); line-height: 1.55; }
+tbody tr:last-child td { border-bottom: none; }
+tbody tr:hover { background: rgba(255,255,255,0.025); }
+td.kw { font-weight: 700; color: #fff; }
+td.num, th.num { font-variant-numeric: tabular-nums; white-space: nowrap; text-align: start; }
+td.num.accent { color: var(--gold, #ffd166); font-weight: 700; }
+.module-block td.num.accent { color: rgb(var(--mc)); }
+td.miss { color: rgba(255,255,255,0.65); font-size: 0.88rem; }
+tr.is-off { opacity: 0.35; }
+
+/* ---------- PHASES ---------- */
+.phase { margin-top: 18px; border: 1px solid rgba(255,255,255,0.08); border-radius: 18px; background: rgba(255,255,255,0.02); overflow: hidden; }
+.phase > header { display: flex; align-items: baseline; gap: 16px; padding: 18px 26px; border-bottom: 1px solid rgba(255,255,255,0.08); background: rgba(255,255,255,0.02); flex-wrap: wrap; }
+.phase .pn { font-family: 'Rubik', sans-serif; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.08em; color: rgb(var(--mc, 255,209,102)); border: 1px solid rgba(var(--mc, 255,209,102), 0.35); border-radius: 999px; padding: 4px 12px; white-space: nowrap; }
+.phase h3 { font-size: 1.3rem; font-weight: 700; letter-spacing: -0.01em; }
+.phase .when { margin-inline-start: auto; font-size: 0.78rem; letter-spacing: 0.12em; text-transform: uppercase; color: rgba(255,255,255,0.42); }
+.phase ul { list-style: none; padding: 20px 26px; display: grid; gap: 13px; margin: 0; }
+.phase li { position: relative; padding-inline-start: 22px; color: rgba(255,255,255,0.75); line-height: 1.68; font-size: 0.96rem; }
+.phase li::before { content: ''; position: absolute; inset-inline-start: 0; top: 10px; width: 8px; height: 8px; border-radius: 50%; background: rgba(var(--mc, 255,209,102), 0.65); }
+.phase li :global(strong) { color: #fff; font-weight: 700; }
+
+/* ---------- MONTHLY INCLUDES ---------- */
+.inc-grid { display: grid; grid-template-columns: 1fr; gap: 18px; margin-top: 34px; }
+@media (min-width: 700px) { .inc-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 1000px) { .inc-grid { grid-template-columns: repeat(3, 1fr); } }
+.inc-card { padding: 28px 26px; border: 1px solid rgba(255,255,255,0.08); border-radius: 18px; background: rgba(255,255,255,0.02); }
+.inc-icon { width: 46px; height: 46px; border-radius: 13px; display: grid; place-items: center; color: rgb(var(--mc)); background: rgba(var(--mc), 0.1); border: 1px solid rgba(var(--mc), 0.22); margin-bottom: 16px; }
+.inc-icon svg { width: 23px; height: 23px; }
+.inc-card h3 { font-size: 1.15rem; font-weight: 700; margin-bottom: 8px; line-height: 1.35; }
+.inc-card p { color: rgba(255,255,255,0.7); line-height: 1.65; font-size: 0.94rem; }
+
+/* ---------- SYNERGY ---------- */
+.synergy { transition: opacity 0.3s; }
+.synergy.is-off { opacity: 0.45; }
+.syn-grid { display: grid; grid-template-columns: 1fr; gap: 16px; margin-top: 30px; }
+@media (min-width: 800px) { .syn-grid { grid-template-columns: repeat(2, 1fr); } }
+.syn-card { padding: 26px; border-radius: 18px; border: 1px solid rgba(255,255,255,0.1); background: linear-gradient(135deg, rgba(255,209,102,0.08), rgba(255,122,182,0.08)); }
+.syn-card h3 { font-size: 1.15rem; font-weight: 700; margin-bottom: 8px; color: #fff; }
+.syn-card p { color: rgba(255,255,255,0.72); line-height: 1.65; font-size: 0.94rem; }
+
+/* ---------- DECISIONS ---------- */
+.dec-grid { display: grid; grid-template-columns: 1fr; gap: 16px; margin-top: 34px; }
+@media (min-width: 900px) { .dec-grid { grid-template-columns: repeat(2, 1fr); } }
+.dec-card { padding: 26px; border: 1px solid rgba(120,180,255,0.18); border-radius: 18px; background: linear-gradient(180deg, rgba(120,180,255,0.05), rgba(255,255,255,0.01)); transition: opacity 0.2s; }
+.dec-card.is-off { opacity: 0.35; }
+.dec-mod { font-size: 0.68rem; letter-spacing: 0.16em; text-transform: uppercase; color: rgba(255,255,255,0.45); }
+.dec-card h3 { font-size: 1.1rem; font-weight: 700; margin: 6px 0 10px; color: rgb(170, 200, 255); line-height: 1.35; }
+.dec-card p { color: rgba(255,255,255,0.72); line-height: 1.65; font-size: 0.92rem; }
+
+/* ---------- EXTRAS ---------- */
+.media-sec { padding-top: 10px; }
+.extras { padding: 28px 32px; border: 1px solid rgba(255,255,255,0.1); border-radius: 22px; background: rgba(255,255,255,0.02); }
+.extras-head { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 14px; }
+.extras-tag { font-family: 'Rubik', sans-serif; font-size: 0.68rem; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: rgb(170, 200, 255); border: 1px solid rgba(120,180,255,0.32); border-radius: 999px; padding: 4px 13px; white-space: nowrap; }
+.extras-head h3 { font-size: 1.3rem; font-weight: 700; letter-spacing: -0.01em; }
+.extras > p { color: rgba(255,255,255,0.72); line-height: 1.7; font-size: 0.96rem; }
+.extras > p strong { color: #fff; }
+.extras-list { list-style: none; padding: 18px 0 0; margin: 18px 0 0; display: grid; gap: 12px; border-top: 1px solid rgba(255,255,255,0.07); }
+.extras-list li { position: relative; padding-inline-start: 22px; color: rgba(255,255,255,0.72); line-height: 1.65; font-size: 0.93rem; }
+.extras-list li::before { content: ''; position: absolute; inset-inline-start: 0; top: 9px; width: 7px; height: 7px; border-radius: 50%; background: rgba(120,180,255,0.6); }
+.extras-list strong { color: #fff; font-weight: 700; }
+
+/* ---------- PRICE ---------- */
+.price h2 { margin-bottom: 28px; }
+.price-card { border: 1px solid rgba(255,255,255,0.12); border-radius: 22px; padding: 30px 36px; background: linear-gradient(180deg, rgba(255,209,102,0.08), rgba(255,255,255,0.02)); }
+.price-row { display: flex; justify-content: space-between; align-items: center; padding: 14px 0; border-top: 1px solid rgba(255,255,255,0.06); gap: 14px; transition: opacity 0.2s; }
+.price-row:first-of-type { border-top: none; }
+.price-row span { line-height: 1.55; }
+.price-row strong { font-weight: 700; color: #fff; font-size: 1.05rem; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.price-row.is-off { opacity: 0.4; }
+.price-row.is-off strong { text-decoration: line-through; }
+.pr-toggle { display: flex; align-items: center; gap: 12px; cursor: pointer; font-weight: 600; }
+.pr-toggle input { width: 20px; height: 20px; accent-color: var(--gold, #ffd166); cursor: pointer; flex-shrink: 0; }
+.price-row.sub { color: rgba(255,255,255,0.7); }
+.price-row.sub strong { color: rgb(74, 222, 128); font-size: 0.95rem; }
+.price-row.sub strong.plain { color: #fff; }
+.price-row.timeline strong { color: var(--gold, #ffd166); }
+.price-row.total { border-top: 1px solid rgba(255,209,102,0.4); padding-top: 22px; margin-top: 12px; }
+.price-row.total strong { font-size: 2rem; color: var(--gold, #ffd166); }
+.price-note { color: rgba(255,255,255,0.55); font-size: 0.85rem; margin-top: 16px; line-height: 1.7; }
+.price-note strong { color: rgba(255,255,255,0.8); }
+.price-empty { margin-top: 14px; padding: 12px 16px; border: 1px dashed rgba(255,42,60,0.5); border-radius: 10px; background: rgba(255,42,60,0.08); color: #ff9aa4; font-size: 0.9rem; }
+
+/* ---------- SIGN ---------- */
+.sign-card { margin-top: 32px; padding: 32px; border: 1px solid rgba(255,255,255,0.12); border-radius: 22px; background: rgba(255,255,255,0.03); display: grid; gap: 20px; }
+.field-row { display: grid; grid-template-columns: 1fr; gap: 16px; }
+@media (min-width: 768px) { .field-row { grid-template-columns: 1fr 1fr; } }
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field label { font-size: 0.78rem; letter-spacing: 0.16em; text-transform: uppercase; color: rgba(255,255,255,0.55); }
+.field input { height: 48px; padding: 0 14px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.12); border-radius: 10px; color: #fff; font-size: 1rem; transition: border-color 0.2s; }
+.field input:focus { outline: none; border-color: var(--gold, #ffd166); }
+.confirms { display: grid; gap: 8px; padding: 14px 16px; border: 1px solid rgba(255,255,255,0.08); border-radius: 14px; background: rgba(0,0,0,0.2); }
+.check { display: grid; grid-template-columns: 22px 1fr; gap: 12px; align-items: start; cursor: pointer; padding: 10px 8px; border-radius: 10px; transition: background 0.15s; }
+.check:hover { background: rgba(255,255,255,0.04); }
+.check input[type=checkbox] { width: 18px; height: 18px; margin: 2px 0 0; accent-color: var(--gold, #ffd166); cursor: pointer; flex-shrink: 0; }
+.check span { line-height: 1.55; color: rgba(255,255,255,0.88); font-size: 0.95rem; }
+.check strong { color: #fff; }
+
+.signature-block { display: grid; gap: 10px; padding: 18px 20px; border: 1px solid rgba(255,255,255,0.12); border-radius: 14px; background: rgba(0,0,0,0.25); }
+.signature-block label { font-size: 0.78rem; letter-spacing: 0.16em; text-transform: uppercase; color: rgba(255,255,255,0.65); }
+.signature-block .hint { font-size: 0.85rem; color: rgba(255,255,255,0.55); margin: 0; }
+.sig-wrap { position: relative; width: 100%; }
+canvas#signature { display: block; width: 100%; height: 200px; background: #ffffff; border-radius: 10px; border: 1px solid rgba(255,255,255,0.16); cursor: crosshair; touch-action: none; }
+.sig-line { position: absolute; inset-inline: 24px; bottom: 38px; height: 1px; background: rgba(0,0,0,0.18); pointer-events: none; }
+.sig-x { position: absolute; inset-inline-start: 24px; bottom: 26px; font-size: 0.85rem; color: rgba(0,0,0,0.45); letter-spacing: 0.05em; pointer-events: none; font-family: 'Rubik', sans-serif; }
+.sig-actions { display: flex; justify-content: flex-end; }
+.btn-ghost { background: transparent; border: 1px solid rgba(255,255,255,0.18); color: rgba(255,255,255,0.7); padding: 8px 16px; border-radius: 8px; font-size: 0.85rem; cursor: pointer; transition: border-color 0.2s; }
+.btn-ghost:hover { border-color: rgba(255,255,255,0.4); color: #fff; }
+
+.sign-actions { margin-top: 12px; display: flex; flex-direction: column; gap: 14px; align-items: stretch; }
+.btn-primary { height: 56px; background: linear-gradient(135deg, var(--gold, #ffd166), #d4a534); color: #0a0a0a; border: none; font-size: 1.05rem; font-weight: 700; border-radius: 12px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 10px; transition: transform 0.2s, box-shadow 0.2s, opacity 0.2s; }
+.btn-primary:hover { transform: translateY(-1px); box-shadow: 0 14px 30px -10px rgba(255,209,102,0.3); }
+.btn-primary:disabled { opacity: 0.4; cursor: not-allowed; transform: none; box-shadow: none; }
+.legal { color: rgba(255,255,255,0.5); font-size: 0.82rem; text-align: center; }
+
+.sign-success { margin-top: 32px; padding: 36px; border: 1px solid rgba(74,222,128,0.3); background: rgba(74,222,128,0.06); border-radius: 22px; text-align: center; }
+.sign-success h3 { font-size: 1.8rem; font-weight: 700; color: rgb(134, 239, 172); margin-bottom: 10px; }
+.sign-success p { color: rgba(255,255,255,0.85); line-height: 1.6; }
+
+@media (max-width: 720px) {
+  .proposal-hero { padding: 36px 0 50px; }
+  .proposal-hero h1 { font-size: 2.1rem; line-height: 1.15; }
+  .proposal-hero .lede { font-size: 0.98rem; }
+  .meta { gap: 12px; padding: 16px; margin-top: 24px; }
+  .meta strong { font-size: 0.92rem; }
+  section { padding: 44px 0; }
+  .mod-card { padding: 24px 20px 22px; }
+  .mod-name { font-size: 1.3rem; }
+  .module-head { padding: 26px 20px; }
+  .extras { padding: 22px 20px; }
+  .price-card { padding: 22px 20px; }
+  .price-row { flex-direction: column; align-items: flex-start; gap: 6px; }
+  .sign-card { padding: 22px 18px; }
+
+  /* טבלאות → כרטיסים במובייל, בלי גלילה לצדדים */
+  .tscroll { overflow: visible; border: none; background: none; }
+  .tscroll table { min-width: 0; }
+  .tscroll thead { display: none; }
+  .tscroll table, .tscroll tbody, .tscroll tr, .tscroll td { display: block; width: 100%; }
+  .tscroll tr { padding: 16px 18px; margin-bottom: 12px; border: 1px solid rgba(255,255,255,0.08); border-radius: 14px; background: rgba(255,255,255,0.02); }
+  .tscroll tbody tr:hover { background: rgba(255,255,255,0.02); }
+  .tscroll td { padding: 3px 0; border: none; }
+  .tscroll td.kw { font-size: 1.02rem; padding-bottom: 6px; }
+  .tscroll td.num { display: inline-block; width: auto; margin-top: 8px; padding: 3px 12px; border: 1px solid currentColor; border-radius: 999px; font-size: 0.78rem; }
+}
+
+/* ---------- BAMBALIK ---------- */
+.mod-performance { --mc: 106, 168, 255; }
+.mod-seo { --mc: 74, 222, 128; }
+.proposal-hero { padding-top: 90px; }
+.proposal-hero h1 em { color: rgb(74, 222, 128); }
+@media (min-width: 860px) { .meta { grid-template-columns: repeat(3, 1fr); } }
+@media (min-width: 1100px) { .meta { grid-template-columns: repeat(6, 1fr); } }
+.find .fn { color: rgb(106, 168, 255); }
+.callout.budget { margin-top: 30px; border-color: rgba(106,168,255,0.3); border-inline-start-color: rgb(106,168,255); background: rgba(106,168,255,0.06); }
+.callout.budget strong { color: rgb(150, 195, 255); }
+.price-row.budget-row strong.plain { color: rgb(150, 195, 255); white-space: normal; }
+.price-row.wrap, .price-row strong.wrap { white-space: normal; text-align: end; }
+.syn-card { background: linear-gradient(135deg, rgba(106,168,255,0.08), rgba(74,222,128,0.08)); }
+[hidden] { display: none !important; }
+@media (max-width: 720px) {
+  .price-row strong.wrap { text-align: start; }
+}
+</style>
+
+<style is:global>
+/* site.js מצפה לניווט שהוסתר בעמוד הזה — לכן כופים נראות. */
+[data-reveal] { opacity: 1 !important; transform: none !important; }
+html, body { overflow-x: clip; }
+</style>
+</Layout>
